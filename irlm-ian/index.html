@@ -91,7 +91,7 @@ button:not(:disabled):active{opacity:.85}
     <img src="icon-180.png" alt="">
     <div>
       <h1>IAN-Monitor</h1>
-      <p>iRLM-Zähler über die IAN-Schnittstelle auslesen – Werte, Zeigerdiagramm, Mitschnitt. Android-App.</p>
+      <p>iRLM-Zähler über IAN und Smart-Meter-Gateways über HAN auslesen – Werte, Zeigerdiagramm, Mitschnitt. Android-App.</p>
     </div>
   </div>
 
@@ -128,7 +128,18 @@ button:not(:disabled):active{opacity:.85}
     <div class="kv"><span>Werte</span><span>U, I, f, P, Q, cos φ, Zählerstände, Periodenwerte, Mittelwerte</span></div>
     <div class="kv"><span>Zeiger</span><span>Zeigerdiagramm, Drehfeld, φ und P je Phase, Hinweise auf Verpolung</span></div>
     <div class="kv"><span>Rohdaten</span><span>dekodiertes Telegramm, Hex-Mitschnitt zum Teilen</span></div>
+    <div class="kv"><span>HAN (SMGW)</span><span>Kundenschnittstelle des Gateways: Anmeldung mit Zugangsdaten, Werte mit OBIS werden ausgelesen</span></div>
     <div class="kv"><span>Ohne OBIS</span><span>Werte antippen und Größe + Skalierung zuordnen</span></div>
+  </div>
+
+  <div class="card">
+    <h2>HAN am Smart-Meter-Gateway</h2>
+    <ol>
+      <li>Zugangsdaten für die HAN-Anzeige vom Gateway-Administrator besorgen.</li>
+      <li>PPC-Gateways haben meist fest <code>192.168.1.200</code>. Dann den Access Point auf <code>192.168.1.254</code> stellen (DHCP 192.168.1.100–199).</li>
+      <li>In der App Tab <b>HAN</b> → Adresse, Benutzer, Passwort → <b>Anmelden</b>. Oder „Gateway suchen“.</li>
+      <li>Erkannte Werte erscheinen unter der Seite. Sonst „Werte aus der Seite lesen“ tippen.</li>
+    </ol>
   </div>
 
   <div class="card">
