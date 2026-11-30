@@ -45,7 +45,7 @@ def load_pdf(path=None):
 
 def parse(pdf_path):
     events, stands = [], []
-    semester, day = None, None
+    semester, day, stand = None, None, ""
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
             for line in (page.extract_text(layout=True) or "").splitlines():
@@ -53,7 +53,8 @@ def parse(pdf_path):
                     semester = m.group(1)
                     continue
                 if m := RE_STAND.search(line):
-                    stands.append(m.group(1))
+                    stand = m.group(1)
+                    stands.append(stand)
                     continue
                 if m := RE_DATE.search(line):
                     day = dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
@@ -79,6 +80,7 @@ def parse(pdf_path):
                     "subject": subject,
                     "room": room,
                     "semester": semester,
+                    "stand": stand,
                 })
     events.sort(key=lambda e: (e["date"], e["start"]))
     return events, stands
@@ -124,7 +126,9 @@ def to_ics(events):
         n = seen.get(slot, 0)
         seen[slot] = n + 1
         uid = f"fet2025-{slot}{'-' + str(n) if n else ''}@stundenplan-sync"
-        desc = f"{e['semester']}. Semester FET Matrikel 2025" if e["semester"] else ""
+        desc = f"{e['semester']}. Semester FET Matrikel 2025" if e["semester"] else "FET Matrikel 2025"
+        if e.get("stand"):
+            desc += f"\nStundenplan-Stand: {e['stand']}"
         loc = f"Raum {e['room']}, Hochschule Anhalt" if e["room"] else "Hochschule Anhalt"
         lines += [
             "BEGIN:VEVENT",
@@ -144,7 +148,8 @@ def to_ics(events):
 
 def diff(old, new):
     k = lambda e: f"{e['date']} {e['start']}"
-    o, n = {k(e): e for e in old}, {k(e): e for e in new}
+    strip = lambda e: {x: y for x, y in e.items() if x != "stand"}
+    o, n = {k(e): strip(e) for e in old}, {k(e): strip(e) for e in new}
     out = []
     for key in sorted(set(o) | set(n)):
         a, b = o.get(key), n.get(key)
@@ -166,12 +171,15 @@ def main():
         raise SystemExit(f"Nur {len(events)} Termine erkannt – PDF-Layout geändert?")
 
     jpath = os.path.join(outdir, "events.json")
-    old = []
+    old, old_stands = [], []
     if os.path.exists(jpath):
         with open(jpath, encoding="utf-8") as f:
-            old = json.load(f).get("events", [])
+            j = json.load(f)
+        old, old_stands = j.get("events", []), j.get("stand", [])
     changes = diff(old, events)
-    if old and not changes:
+    if stands != old_stands:
+        changes.insert(0, f"- PDF-Stand: {', '.join(old_stands) or '–'} → {', '.join(stands)}")
+    if old and not changes and all("stand" in e for e in old):
         print("Keine Änderungen.")
         return
 
