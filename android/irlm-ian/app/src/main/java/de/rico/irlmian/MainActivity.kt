@@ -8,6 +8,15 @@ import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
+import android.net.Uri
+import android.net.http.SslError
+import android.webkit.HttpAuthHandler
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONArray
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -57,6 +66,16 @@ class MainActivity : Activity(), Mapping {
     private lateinit var treeTv: TextView
     private lateinit var rawTv: TextView
     private var scanner: Scanner? = null
+    private var hanScanner: Scanner? = null
+    private lateinit var hanUrl: EditText
+    private lateinit var hanUser: EditText
+    private lateinit var hanPass: EditText
+    private lateinit var hanInfo: TextView
+    private lateinit var hanFound: LinearLayout
+    private lateinit var hanScanBtn: Button
+    private lateinit var hanWeb: WebView
+    private lateinit var hanValues: LinearLayout
+    private var hanAuthTries = 0
     private val myListener: () -> Unit = { render() }
 
     // ---------- Zuordnung (Mapping) ----------
@@ -93,6 +112,8 @@ class MainActivity : Activity(), Mapping {
         super.onDestroy()
         if (State.listener === myListener) State.listener = null
         scanner?.cancelled = true
+        hanScanner?.cancelled = true
+        try { getSystemService(ConnectivityManager::class.java).bindProcessToNetwork(null) } catch (_: Exception) {}
     }
 
     // ---------- UI-Bausteine ----------
@@ -260,7 +281,7 @@ class MainActivity : Activity(), Mapping {
             background = rounded(if (pal.dark) pal.card else 0xFFE3E3E8.toInt(), 10)
             setPadding(dp(3), dp(3), dp(3), dp(3))
         }
-        listOf("Werte", "Zeiger", "Rohdaten").forEachIndexed { i, s ->
+        listOf("Werte", "Zeiger", "Rohdaten", "HAN").forEachIndexed { i, s ->
             val b = tv(s, 14f, pal.fg, false).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(7), 0, dp(7))
@@ -337,6 +358,7 @@ class MainActivity : Activity(), Mapping {
         hc.addView(rawTv, lp(MP, WC).apply { topMargin = dp(8) })
         tv2.addView(hc)
         tabs.add(tv2)
+        tabs.add(buildHanTab())
 
         tabs.forEach { col.addView(it, lp(MP, WC)) }
         selectTab(tab)
@@ -655,6 +677,196 @@ class MainActivity : Activity(), Mapping {
             putExtra(Intent.EXTRA_TEXT, sb.toString())
         }
         startActivity(Intent.createChooser(i, "Mitschnitt teilen"))
+    }
+
+    // ---------- HAN (Smart-Meter-Gateway) ----------
+    private fun isPrivateHost(h: String): Boolean {
+        if (h.startsWith("10.") || h.startsWith("192.168.") || h.startsWith("169.254.") || h.endsWith(".local")) return true
+        if (h.startsWith("172.")) {
+            val b = h.split('.').getOrNull(1)?.toIntOrNull() ?: return false
+            return b in 16..31
+        }
+        return h.startsWith("[fe80") || h.startsWith("fe80")
+    }
+
+    @Suppress("SetJavaScriptEnabled", "ClickableViewAccessibility")
+    private fun buildHanTab(): LinearLayout {
+        val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val c = card()
+        c.addView(tv("Smart-Meter-Gateway (HAN)", 17f, pal.fg, true))
+        c.addView(tv("Kundenschnittstelle des SMGW: HTTPS mit Anmeldung. Die Zugangsdaten vergibt der Gateway-Administrator.", 12.5f, pal.mut).apply {
+            setPadding(0, dp(2), 0, dp(4))
+        })
+        hanUrl = edit("https://192.168.1.200/cgi-bin/hanservice.cgi").apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setText(prefs.getString("han_url", "https://192.168.1.200/cgi-bin/hanservice.cgi"))
+            textSize = 14f
+        }
+        c.addView(hanUrl, lp(MP, WC).apply { topMargin = dp(8) })
+        val up = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        hanUser = edit("Benutzername").apply { setText(prefs.getString("han_user", "")) }
+        hanPass = edit("Passwort").apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(prefs.getString("han_pass", ""))
+        }
+        up.addView(hanUser, lp(0, WC, 1f).apply { rightMargin = dp(8) })
+        up.addView(hanPass, lp(0, WC, 1f))
+        c.addView(up, lp(MP, WC).apply { topMargin = dp(8) })
+        val br = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        hanScanBtn = button("Gateway suchen").apply { setOnClickListener { hanScan() } }
+        br.addView(hanScanBtn, lp(0, WC, 1f).apply { rightMargin = dp(8) })
+        br.addView(button("Anmelden", true).apply { setOnClickListener { hanLoad() } }, lp(0, WC, 1f))
+        c.addView(br, lp(MP, WC).apply { topMargin = dp(8) })
+        hanInfo = tv("PPC-Gateways: Standard-IP 192.168.1.200 – der Access Point muss dann im Netz 192.168.1.x laufen.", 13f, pal.mut).apply {
+            setPadding(0, dp(8), 0, 0)
+        }
+        c.addView(hanInfo)
+        hanFound = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        c.addView(hanFound)
+        t.addView(c)
+
+        val wc = card().apply { setPadding(dp(4), dp(4), dp(4), dp(10)) }
+        hanWeb = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            settings.builtInZoomControls = true
+            settings.displayZoomControls = false
+            setBackgroundColor(pal.card)
+            setOnTouchListener { v, _ -> v.parent.requestDisallowInterceptTouchEvent(true); false }
+            webViewClient = object : WebViewClient() {
+                override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                    // SMGW nutzen ein eigenes Zertifikat – nur bei lokalen Adressen akzeptieren
+                    val host = Uri.parse(error.url).host ?: ""
+                    if (isPrivateHost(host)) handler.proceed() else {
+                        handler.cancel()
+                        hanInfo.text = "Zertifikatsfehler bei $host – nur lokale Adressen werden akzeptiert."
+                    }
+                }
+
+                override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String) {
+                    hanAuthTries++
+                    val u = hanUser.text.toString()
+                    if (hanAuthTries <= 2 && u.isNotEmpty()) handler.proceed(u, hanPass.text.toString())
+                    else {
+                        handler.cancel()
+                        hanInfo.text = if (u.isEmpty()) "Das Gateway verlangt eine Anmeldung – bitte Benutzername und Passwort eintragen."
+                        else "Anmeldung abgelehnt – Benutzername/Passwort prüfen."
+                    }
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    hanInfo.text = "Geladen: $url"
+                    hanExtract(true)
+                }
+
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame) hanInfo.text = "Fehler: ${error.description} – erreichbar? IP/Netz prüfen."
+                }
+            }
+        }
+        wc.addView(hanWeb, lp(MP, dp(520)))
+        wc.addView(button("Werte aus der Seite lesen").apply { setOnClickListener { hanExtract(false) } },
+            lp(MP, WC).apply { topMargin = dp(8); leftMargin = dp(10); rightMargin = dp(10) })
+        t.addView(wc)
+        hanValues = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        t.addView(hanValues)
+        return t
+    }
+
+    private fun hanLoad() {
+        val url = hanUrl.text.toString().trim()
+        if (url.isEmpty()) { toast("Bitte Adresse eintragen"); return }
+        val full = if (url.startsWith("http")) url else "https://$url"
+        prefs.edit().putString("han_url", full).putString("han_user", hanUser.text.toString())
+            .putString("han_pass", hanPass.text.toString()).apply()
+        val cm = getSystemService(ConnectivityManager::class.java)
+        // Webseite über das WLAN laden, nicht über mobile Daten
+        NetUtil.lanNetwork(cm)?.let { cm.bindProcessToNetwork(it) }
+        hanAuthTries = 0
+        hanValues.removeAllViews()
+        hanInfo.text = "Lade $full …"
+        hanWeb.clearCache(true)
+        hanWeb.loadUrl(full)
+    }
+
+    private fun hanExtract(auto: Boolean) {
+        hanWeb.evaluateJavascript("(function(){var t=document.body?document.body.innerText:'';" +
+            "var f=document.querySelectorAll('iframe,frame');for(var i=0;i<f.length;i++){try{t+='\\n'+f[i].contentDocument.body.innerText}catch(e){}}return t;})()") { res ->
+            val text = try { if (res == null || res == "null") "" else JSONArray("[$res]").getString(0) } catch (e: Exception) { "" }
+            val vals = HanParser.parse(text)
+            hanValues.removeAllViews()
+            if (vals.isEmpty()) {
+                if (!auto) hanValues.addView(tv("Keine OBIS-Kennzahlen auf dieser Seite gefunden. In der Seite ggf. Zähler/Zeitraum auswählen und erneut lesen.", 14f, pal.mut).apply {
+                    setPadding(dp(6), 0, dp(6), dp(12))
+                })
+                return@evaluateJavascript
+            }
+            hanValues.addView(section("Erkannte Werte (${vals.size})"))
+            val c = card().apply { setPadding(dp(14), dp(2), dp(14), dp(2)) }
+            vals.forEachIndexed { k, v ->
+                if (k > 0) c.addView(sep())
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(9), 0, dp(9))
+                }
+                val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                left.addView(tv(v.name, 15f, pal.fg))
+                left.addView(tv("OBIS ${v.obis}", 11.5f, pal.mut))
+                row.addView(left, lp(0, WC, 1f))
+                val disp = v.value?.let { String.format(Locale.GERMANY, "%,.3f", it) + if (v.unit.isNotEmpty()) " ${v.unit}" else "" } ?: v.rawText
+                row.addView(tv(disp, 16f, pal.fg, true).apply { gravity = Gravity.END; setPadding(dp(8), 0, 0, 0) })
+                c.addView(row, lp(MP, WC))
+            }
+            hanValues.addView(c)
+        }
+    }
+
+    private fun hanScan() {
+        val running = hanScanner
+        if (running != null) {
+            running.cancelled = true; hanScanner = null
+            hanScanBtn.text = "Gateway suchen"; hanInfo.text = "Suche abgebrochen"; return
+        }
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val net = NetUtil.lanNetwork(cm) ?: run { hanInfo.text = "Kein WLAN verbunden."; return }
+        val ip = NetUtil.localIpv4(cm, net) ?: run { hanInfo.text = "Keine IPv4-Adresse im WLAN."; return }
+        hanFound.removeAllViews()
+        val a = ip.first.address.map { it.toInt() and 0xFF }
+        hanInfo.text = "Suche HTTPS (Port 443) in ${a[0]}.${a[1]}.${a[2]}.x …"
+        hanScanBtn.text = "Suche abbrechen"
+        var found = 0
+        lateinit var s: Scanner
+        s = Scanner(net, ip.first, listOf(443),
+            onFound = { host, _ ->
+                runOnUiThread {
+                    found++
+                    hanFound.addView(button("$host  →  übernehmen").apply {
+                        setOnClickListener {
+                            val cur = hanUrl.text.toString().trim()
+                            val u = if (cur.startsWith("http")) Uri.parse(cur).buildUpon().encodedAuthority(host).build().toString()
+                            else "https://$host/cgi-bin/hanservice.cgi"
+                            hanUrl.setText(u)
+                            hanLoad()
+                        }
+                    }, lp(MP, WC).apply { topMargin = dp(6) })
+                }
+            },
+            onProgress = { _, _ -> },
+            onDone = {
+                runOnUiThread {
+                    if (hanScanner === s) {
+                        hanScanner = null
+                        hanScanBtn.text = "Gateway suchen"
+                        hanInfo.text = if (found == 0) "Kein Gerät mit HTTPS gefunden. Liegt das Gateway in einem anderen Netz (z. B. 192.168.1.x)?"
+                        else "$found Gerät(e) gefunden – antippen. Der Access Point selbst (192.168.x.254) ist auch dabei."
+                    }
+                }
+            })
+        hanScanner = s
+        s.start()
     }
 
     // ---------- Zuordnungs-Dialog ----------
