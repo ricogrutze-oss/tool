@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v35<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v36<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -554,7 +554,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
       <h2>NA-Schutz</h2>
       <div class="hint" style="margin-top:0;">Netz- und Anlagenschutz mit Kuppelschalter (Erzeugungsanlagen über 30 kW).</div>
       <label>Ergebnis</label>
-      <div class="fm" id="naStatus" style="flex-direction:column"><span data-s="ok">NA-Schutz funktioniert</span><span data-s="defekt">NA-Schutz funktioniert nicht</span><span data-s="fehlt">NA-Schutz nicht verbaut</span></div>
+      <div class="fm" id="naStatus" style="flex-direction:column"><span data-s="da">NA-Schutz vorhanden (ohne Spannung nicht prüfbar)</span><span data-s="ok">NA-Schutz funktioniert</span><span data-s="defekt">NA-Schutz funktioniert nicht</span><span data-s="fehlt">NA-Schutz nicht verbaut</span></div>
       <div id="naFields">
       <label style="margin-top:10px;">Foto NA-Schutz</label>
       <div id="naPhoto"></div>
@@ -669,7 +669,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 35</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 36</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -2913,7 +2913,7 @@ function collectPhotos(){
   if(hasCtPanel()) grp(state.ct);
   if(hasVtPanel()) grp(state.vt);
   if(hasKombiPanel()) grp(state.kombi);
-  if(faeShown()){ if(!faeS().keins) (faeS().photos||[]).forEach(p=>add(p,'FAE')); if(naNeeded() && naS().status!=='fehlt') (naS().photos||[]).forEach(p=>add(p,'NA-Schutz')); }
+  if(faeShown()){ if(!faeSkip()) (faeS().photos||[]).forEach(p=>add(p,'FAE')); if(naNeeded() && naSt()!=='fehlt') (naS().photos||[]).forEach(p=>add(p,'NA-Schutz')); }
   (state.abschluss.weitereFotos||[]).forEach(p=>add(p,'Weiteres Foto'));
   return out;
 }
@@ -3242,10 +3242,12 @@ function faeCalc(){
   });
   return {P, base, tol, tolPct, drossel, ueb, last, rows};
 }
-function faeComplete(){ const f = faeS(); if(f.keins) return true; const rs = faeCalc().rows; return !!f.nr && rs.every(r=>r.status!=='offen') && rs.some(r=>r.status!=='na'); }
+function faeSkip(){ return !!(state.ohneSpannung || faeS().keins); }
+function faeComplete(){ const f = faeS(); if(faeSkip()) return true; const rs = faeCalc().rows; return !!f.nr && rs.every(r=>r.status!=='offen') && rs.some(r=>r.status!=='na'); }
 function faeMaengel(list){
   if(!faeShown()) return;
   naMaengel(list);
+  if(!faeS().keins && state.ohneSpannung) return;
   if(faeS().keins){
     const m0 = mkMangel('fae:keins', 'Einspeisemanagement (FRE/FAE) ist nicht verbaut', true, {req:'Ferngesteuerte Leistungsreduzierung auf 100 / 60 / 30 / 0 % bei Erzeugungsanlagen über 25 kW', quelle:'EEG § 9'});
     m0.cls = 'frist'; m0.massn = 'Einspeisemanagement (FRE/FAE) fachgerecht errichten und die Funktion nachweisen.'; m0.begr = 'Technische Einrichtung zur ferngesteuerten Reduzierung der Einspeiseleistung.';
@@ -3264,7 +3266,7 @@ function faeMaengel(list){
 function faeOffen(o){
   if(!faeShown()) return;
   naOffen(o);
-  if(faeS().keins) return;
+  if(faeSkip()) return;
   const f = faeS(), c = faeCalc();
   if(!f.nr) o.push('FRE/FAE: Seriennummer fehlt');
   c.rows.forEach(r=>{
@@ -3276,6 +3278,7 @@ function faeBlockHtml(){
   if(!faeShown()) return '';
   const f = faeS(), c = faeCalc();
   const naH = naBlockHtml();
+  if(state.ohneSpannung && !f.keins) return '<div class="blk"><div class="blkh">FRE – Einspeisemanagement<span>FAE vorhanden · Stufenprüfung ohne Spannung nicht möglich</span></div></div>' + naH;
   if(f.keins) return '<div class="blk"><div class="blkh">FRE – Einspeisemanagement<span><b class="bad">FAE nicht verbaut</b> · Einspeiseleistung '+fmtKw(c.P,1)+' kW</span></div></div>' + naH;
   const lbl = {ok:'bestanden', hoch:'zu hoch', niedrig:'zu niedrig', offen:'nicht gemessen', na:'nicht prüfbar (zu wenig Einstrahlung)'};
   let h = '<div class="blk"><div class="blkh">FRE – Einspeisemanagement<span>FAE-Nr.: '+esc(f.nr||'–')+' · '+(c.ueb?'Überschusseinspeisung':'Volleinspeisung')+' · Einspeiseleistung '+fmtKw(c.P,1)+' kW'
@@ -3322,9 +3325,10 @@ function faeRefresh(){
   document.querySelectorAll('#faeModus span').forEach(sp=>sp.classList.toggle('on', sp.dataset.m===f.modus));
   const kn = !!f.keins;
   document.getElementById('fae_keins').checked = kn;
-  document.getElementById('faeFields').style.display = kn ? 'none' : '';
+  const sk = kn || !!state.ohneSpannung;
+  document.getElementById('faeFields').style.display = sk ? 'none' : '';
   document.getElementById('faeKeinsHint').style.display = kn ? '' : 'none';
-  document.getElementById('faeStages').style.display = kn ? 'none' : '';
+  document.getElementById('faeStages').style.display = sk ? 'none' : '';
   document.getElementById('faeUeberschussBox').style.display = c.ueb ? '' : 'none';
   document.getElementById('faeInfo').textContent = 'Einspeiseleistung: '+fmtKw(c.P,1)+' kW'
     + (c.drossel ? '\nAnlagen bis 100 kW sind gesetzlich auf 60 % begrenzt: 100 % entspricht hier '+fmtKw(c.base,1)+' kW.' : (c.P>100 ? '\nÜber 100 kW: 100 % entspricht '+fmtKw(c.base,1)+' kW.' : ''))
@@ -3347,6 +3351,7 @@ function faeRefresh(){
   const bad = c.rows.filter(r=>r.status==='hoch'||r.status==='niedrig').length, open = c.rows.filter(r=>r.status==='offen').length + (c.rows.every(r=>r.status==='na'||r.status==='offen') && c.rows.some(r=>r.status==='na') ? 1 : 0), nna = c.rows.filter(r=>r.status==='na').length;
   const sm = document.getElementById('faeSummary');
   if(kn){ sm.innerHTML = '<h2>Ergebnis FRE</h2><div class="status-line err">FAE nicht verbaut – wird als Mangel geführt.</div>'; return; }
+  if(state.ohneSpannung){ sm.innerHTML = '<h2>Ergebnis FRE</h2><div class="status-line">Anlage ohne Spannung – die Stufenprüfung entfällt. Ist ein FAE vorhanden, ist hier nichts weiter einzutragen.</div>'; return; }
   sm.innerHTML = '<h2>Ergebnis FRE</h2><div class="status-line '+(bad?'err':(open?'':'ok'))+'">'+(bad ? bad+' Stufe(n) außerhalb der Toleranz – wird als Mangel geführt.' : open ? 'Noch nicht alle Stufen gemessen bzw. prüfbar.' : '✓ Alle geprüften Stufen innerhalb der Toleranz.'+(nna?' ('+nna+' Stufe(n) wegen zu wenig Einstrahlung nicht prüfbar – im Protokoll vermerkt.)':''))+'</div>';
 }
 document.getElementById('faeModus').addEventListener('click', e=>{ const m = e.target.dataset && e.target.dataset.m; if(!m) return; faeS().modus = m; faeChanged(); });
@@ -3430,7 +3435,7 @@ function faePulseOpen(k){
 
 
 /* ---------------- NA-Schutz (Einspeiseleistung über 30 kW) – eigener Reiter, bewusst einfach ---------------- */
-const NA_STATUS = [['ok','NA-Schutz funktioniert'],['defekt','NA-Schutz funktioniert nicht'],['fehlt','NA-Schutz nicht verbaut']];
+const NA_STATUS = [['da','NA-Schutz vorhanden (ohne Spannung nicht prüfbar)'],['ok','NA-Schutz funktioniert'],['defekt','NA-Schutz funktioniert nicht'],['fehlt','NA-Schutz nicht verbaut']];
 function naS(){
   const f = faeS(); if(!f.na) f.na = {};
   const n = f.na; if(!Array.isArray(n.photos)) n.photos = [];
@@ -3438,21 +3443,22 @@ function naS(){
   return n;
 }
 function naNeeded(){ return faeNeeded() && F('na') && (parseNum(state.standort.einspeise)||0) > 30; }
-function naComplete(){ return !naNeeded() || !!naS().status; }
+function naSt(){ const s = naS().status; if(state.ohneSpannung) return (s==='da'||s==='fehlt') ? s : ''; return s==='da' ? '' : s; }
+function naComplete(){ return !naNeeded() || !!naSt(); }
 function naMaengel(list){
   if(!naNeeded()) return; const n = naS();
-  if(n.status!=='defekt' && n.status!=='fehlt') return;
-  const t = n.status==='fehlt' ? 'NA-Schutz (Netz- und Anlagenschutz mit Kuppelschalter) ist nicht verbaut' : 'NA-Schutz (Netz- und Anlagenschutz mit Kuppelschalter) funktioniert nicht';
+  const st = naSt(); if(st!=='defekt' && st!=='fehlt') return;
+  const t = st==='fehlt' ? 'NA-Schutz (Netz- und Anlagenschutz mit Kuppelschalter) ist nicht verbaut' : 'NA-Schutz (Netz- und Anlagenschutz mit Kuppelschalter) funktioniert nicht';
   const m = mkMangel('fae:na', t+(n.typ?' (Typ: '+n.typ+')':''), true, {req:'Zentraler NA-Schutz mit Kuppelschalter bei Erzeugungsanlagen über 30 kVA', quelle:'VDE-AR-N 4105'});
-  m.cls = 'frist'; m.massn = n.status==='fehlt' ? 'NA-Schutz mit Kuppelschalter fachgerecht errichten und die Funktion nachweisen.' : 'NA-Schutz und Kuppelschalter instand setzen und die Funktion nachweisen.';
+  m.cls = 'frist'; m.massn = st==='fehlt' ? 'NA-Schutz mit Kuppelschalter fachgerecht errichten und die Funktion nachweisen.' : 'NA-Schutz und Kuppelschalter instand setzen und die Funktion nachweisen.';
   m.begr = 'Zentraler Netz- und Anlagenschutz mit Kuppelschalter.';
   list.push(m);
 }
-function naOffen(o){ if(naNeeded() && !naS().status) o.push('NA-Schutz: Ergebnis wählen (funktioniert / funktioniert nicht / nicht verbaut)'); }
+function naOffen(o){ if(naNeeded() && !naSt()) o.push(state.ohneSpannung ? 'NA-Schutz: vorhanden oder nicht verbaut wählen' : 'NA-Schutz: Ergebnis wählen (funktioniert / funktioniert nicht / nicht verbaut)'); }
 function naBlockHtml(){
   if(!naNeeded()) return ''; const n = naS();
-  const lbl = (NA_STATUS.find(x=>x[0]===n.status)||[0,'nicht angegeben'])[1];
-  return '<div class="blk"><div class="blkh">NA-Schutz (Kuppelschalter)<span>'+(n.typ?'Hersteller / Typ: '+esc(n.typ)+' · ':'')+'<b'+((n.status==='defekt'||n.status==='fehlt')?' class="bad"':'')+'>'+esc(lbl)+'</b></span></div></div>';
+  const lbl = (NA_STATUS.find(x=>x[0]===naSt())||[0,'nicht angegeben'])[1];
+  return '<div class="blk"><div class="blkh">NA-Schutz (Kuppelschalter)<span>'+(n.typ?'Hersteller / Typ: '+esc(n.typ)+' · ':'')+'<b'+((naSt()==='defekt'||naSt()==='fehlt')?' class="bad"':'')+'>'+esc(lbl)+'</b></span></div></div>';
 }
 function naTypen(){ try{ const l = profilLoad().naTypen; return Array.isArray(l) ? l : []; }catch(e){ return []; } }
 function naTypMerken(t){
@@ -3470,7 +3476,7 @@ function buildNa(){
   document.getElementById('naTypList').innerHTML = naTypen().map(t=>'<option value="'+esc(t)+'">').join('');
   typ.oninput = e=>{ n.typ = e.target.value; saveDraft(); };
   typ.onchange = e=>{ naTypMerken(e.target.value); };
-  const paint = ()=>{ document.querySelectorAll('#naStatus span').forEach(sp=>sp.classList.toggle('on', sp.dataset.s===n.status)); document.getElementById('naFields').style.display = n.status==='fehlt' ? 'none' : ''; };
+  const paint = ()=>{ document.querySelectorAll('#naStatus span').forEach(sp=>sp.classList.toggle('on', sp.dataset.s===naSt())); document.querySelectorAll('#naStatus span').forEach(sp=>{ const d = sp.dataset.s; sp.style.display = (state.ohneSpannung ? (d==='ok'||d==='defekt') : d==='da') ? 'none' : ''; }); document.getElementById('naFields').style.display = naSt()==='fehlt' ? 'none' : ''; };
   paint();
   document.querySelectorAll('#naStatus span').forEach(sp=> sp.onclick = ()=>{ n.status = (n.status===sp.dataset.s ? '' : sp.dataset.s); if(n.status && n.typ) naTypMerken(n.typ); paint(); saveDraft(); try{ updateStepCompletionUI(); }catch(e){} });
 }
@@ -4158,7 +4164,7 @@ function syncVorVorhanden(){
   const cb = document.getElementById('vorVorhanden'); cb.checked = !!state.vorVorhanden;
   cb.onchange = ()=>{ state.vorVorhanden = cb.checked; saveDraft(); syncVorVorhanden(); renderStepNav(); };
   const os = document.getElementById('ohneSpg'), osc = document.getElementById('ohneSpgCard');
-  if(os){ osc.hidden = !state.vorgang; os.checked = !!state.ohneSpannung; os.onchange = ()=>{ state.ohneSpannung = os.checked; saveDraft(); try{ renderStepNav(); updateStepCompletionUI(); }catch(e){} }; }
+  if(os){ osc.hidden = !state.vorgang; os.checked = !!state.ohneSpannung; os.onchange = ()=>{ state.ohneSpannung = os.checked; saveDraft(); try{ buildNa(); faeRefresh(); }catch(e){} try{ renderStepNav(); updateStepCompletionUI(); }catch(e){} }; }
   const h = document.getElementById('vorVorhandenHint');
   h.textContent = !state.vorVorhanden ? 'Ohne Haken wird alles abgefragt (Inbetriebnahme und Vorinbetriebnahme zusammen).'
     : vorDatenOk() ? 'Wandlerdaten, Bürde und Riso stammen aus der Vorinbetriebnahme und werden nicht erneut abgefragt.'
