@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v36<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v37<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -622,8 +622,10 @@ header>div:first-child{max-width:calc(100% - 170px)}
         <label>Frist zur Beseitigung (automatisch: 4 Wochen ab Prüfdatum)</label>
         <input type="date" id="fristDate" readonly>
       </div>
-      <label>Weitere Mängel (je Zeile ein Mangel, erscheinen im Mängelschein)</label>
-      <textarea id="maengelText"></textarea>
+      <label>Weitere Mängel (vor Ort festgestellt, erscheinen im Mängelschein)</label>
+      <div id="eigeneListe"></div>
+      <button type="button" class="btn btn-block" id="eigeneAdd" style="margin-top:8px;">+ Mangel hinzufügen</button>
+      <textarea id="maengelText" style="display:none"></textarea>
       <label>Interne Bemerkung</label>
       <textarea id="bemerkungText"></textarea>
       <label>Unterschrift Prüfer (wird für die nächsten Protokolle gemerkt)</label>
@@ -669,7 +671,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 36</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 37</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -870,6 +872,7 @@ const CHECKLIST = [
   ]},
   { cat:'Zähler', items:[
     ['z_bedienbereich','Bedienbereich ausreichend','Frei zu haltender Arbeits- und Bedienbereich: min. 1,2 m Tiefe, je 0,3 m seitlich, min. 2 m durchgängige Höhe.','all'],
+    ['z_hoehe','Einbauhöhe Zählerschrank ordnungsgemäß','Bedien- und Ablesehöhe des Zählerschranks gemäß TAB (nicht zu hoch oder zu tief montiert).','all'],
   ]},
   { cat:'Plombierung', items:[
     ['p_spannungspfad','Spannungspfadsicherung','','ms'],
@@ -913,6 +916,7 @@ const EXT_ITEMS = {
   w_erdung_min4:'Erdung mit mindestens 4 mm² Cu',
   w_erdung_ks_strom:'Gemäß TAB ist die Verwendung von Stromwandlern für Schutzgeräte nicht zulässig. Nicht benötigte Kerne sind am Wandler kurzgeschlossen; für Schutzgeräte sind Kabelumbauwandler einzusetzen.',
   w_erdung_spannung:'Nicht verwendete Kerne der Spannungswandler geerdet',
+  z_hoehe:'Zählerschrank in der nach TAB zulässigen Bedien- und Ablesehöhe montiert',
   z_bedienbereich:'Frei zu haltender Arbeits- und Bedienbereich: Tiefe min. 1,2 m, seitlich je 0,3 m, durchgängige Höhe min. 2 m',
   v_phasengleich:'Strom- und Spannungspfad phasengleich zugeordnet',
   v_geschirmt:'Geschirmte Leitung geerdet',
@@ -996,7 +1000,7 @@ const FELD_MATRIX = {"NS":{"Ibn":{"ct_sn":1,"ct_data":1,"c_wandler":1,"c_verdr":
 const FELD_ITEM = {
   w_einbaulage:'c_wandler', w_klemmverbindung:'c_wandler', w_erdung_min4:'c_erdung', w_erdung_ks_strom:'c_erdung', w_erdung_spannung:'c_erdung',
   v_phasengleich:'c_verdr', v_geschirmt:'c_verdr', v_querschnitt:'c_verdr', v_kabelverlegung:'c_verdr',
-  pk_klemmverbindung:'c_pk', pk_geschlossen:'c_pk', pk_bruecken_offen:'c_pk', z_bedienbereich:'c_bed',
+  pk_klemmverbindung:'c_pk', pk_geschlossen:'c_pk', pk_bruecken_offen:'c_pk', z_bedienbereich:'c_bed', z_hoehe:'c_bed',
   p_spannungspfad:'spsich', p_messzelle:'c_plomb', p_zaehler_modem:'c_plomb', p_pruefklemme:'c_plomb',
   ms_erdung:'c_sicher', ms_spannungsfrei:'c_sicher',
   s_sternspannung:'c_ui', s_verkettete:'c_ui', s_drehfeld:'c_ui', s_strom:'c_ui', s_vektor:'mw',
@@ -2428,6 +2432,12 @@ function gatherMaengel(){
     });
   }
   faeMaengel(list);
+  eigeneList().forEach(e=>{
+    if(!String(e.text||'').trim()) return;
+    const m = mkMangel('eig:'+e.id, String(e.text).trim(), true, {});
+    m.cls = e.cls; m.massn = e.cls==='hinweis' ? '' : 'Mangel beheben und die Beseitigung dem Messstellenbetreiber melden.'; m.begr = ''; m.quelle = '';
+    list.push(m);
+  });
   String(state.abschluss.maengel||'').split(/\n+/).map(t=>t.trim()).filter(Boolean).forEach((t,i)=>{
     list.push(mkMangel('text:'+i, t, true, {}));
   });
@@ -2474,6 +2484,7 @@ function computeErgebnis(){
 }
 
 function buildErgebnis(){
+  const ae = document.activeElement; if(!(ae && ae.closest && ae.closest('#eigeneListe'))) buildEigene();
   const r = computeErgebnis();
   const cls = (r.status==='ja'||r.status==='hinweis') ? 'ok' : r.status==='nein' ? 'bad' : r.status==='frist' ? 'frist' : 'pending';
   let sub = '';
@@ -2576,6 +2587,39 @@ function hydrateStandort(){
   const m = {anlName:'name', anlId:'id', anlBezug:'bezug', anlEinspeise:'einspeise', anlStrasse:'strasse', anlHausnr:'hausnr', anlPlz:'plz', anlOrt:'ort', gpsField:'gps', pruefer:'pruefer'};
   Object.entries(m).forEach(([id,k])=>{ const el=document.getElementById(id); if(el) el.value = state.standort[k]||''; });
 }
+
+
+/* ---------------- Eigene Mängel (vor Ort festgestellt, frei formuliert) ---------------- */
+function eigeneList(){
+  const a = state.abschluss; if(!Array.isArray(a.eigene)) a.eigene = [];
+  const alt = String(a.maengel||'').split(/\n+/).map(t=>t.trim()).filter(Boolean);
+  if(alt.length){ alt.forEach(t=>a.eigene.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:t, cls:eigeneDefaultCls(), photos:[]})); a.maengel = ''; const ta = document.getElementById('maengelText'); if(ta) ta.value = ''; }
+  return a.eigene;
+}
+function eigeneDefaultCls(){ return state.vorgang==='bestand' ? 'frist' : 'keine'; }
+const EIGENE_KL = [['keine','Keine Inbetriebsetzung'],['frist','Inbetriebsetzung mit Frist'],['hinweis','Nur Hinweis']];
+function buildEigene(){
+  const box = document.getElementById('eigeneListe'); if(!box) return;
+  const list = eigeneList();
+  box.innerHTML = list.map((e,i)=>'<div class="card" style="margin:8px 0;padding:10px;" data-id="'+e.id+'">'
+    + '<textarea class="eig-t" rows="2" placeholder="Was wurde festgestellt? z. B. Zählerschrank zu hoch montiert (Oberkante über 1,80 m)">'+esc(e.text||'')+'</textarea>'
+    + '<div class="fm eig-k" style="margin-top:6px;">'+EIGENE_KL.map(([k,l])=>'<span data-k="'+k+'" class="'+(e.cls===k?'on':'')+'">'+l+'</span>').join('')+'</div>'
+    + '<div style="display:flex;gap:10px;align-items:flex-end;margin-top:8px;">'+onePhotoRowHtml('eig'+i)+'<button type="button" class="btn btn-sm btn-danger eig-del" style="margin-left:auto;">Mangel löschen</button></div></div>').join('');
+  box.querySelectorAll('[data-id]').forEach((c,i)=>{
+    const e = list[i];
+    if(!Array.isArray(e.photos)) e.photos = [];
+    bindOnePhotoSlot('eig'+i, e, null, null);
+    if(e.photos[0]){ const th = document.getElementById('thumb-eig'+i+'-1'); if(th){ th.src = e.photos[0]; th.classList.remove('empty'); } }
+    c.querySelector('.eig-t').oninput = ev=>{ e.text = ev.target.value; saveDraft(); try{ buildErgebnis(); }catch(x){} };
+    c.querySelectorAll('.eig-k span').forEach(sp=> sp.onclick = ()=>{ e.cls = sp.dataset.k; saveDraft(); c.querySelectorAll('.eig-k span').forEach(s=>s.classList.toggle('on', s===sp)); try{ buildErgebnis(); }catch(x){} });
+    c.querySelector('.eig-del').onclick = ()=>{ const j = state.abschluss.eigene.indexOf(e); if(j>=0) state.abschluss.eigene.splice(j,1); saveDraft(); buildEigene(); try{ buildErgebnis(); }catch(x){} };
+  });
+}
+document.getElementById('eigeneAdd').onclick = ()=>{
+  eigeneList().push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:'', cls:eigeneDefaultCls(), photos:[]});
+  saveDraft(); buildEigene();
+  const t = document.querySelectorAll('#eigeneListe .eig-t'); if(t.length) t[t.length-1].focus();
+};
 
 /* ---------------- ZÄHLER: AUSLESEN / EINBAUSTÄNDE / ZEIGERDIAGRAMM ---------------- */
 const MW_KEYS = ['u1','u2','u3','i1','i2','i3','w1','w2','w3','uu12','uu13'];
@@ -2914,6 +2958,7 @@ function collectPhotos(){
   if(hasVtPanel()) grp(state.vt);
   if(hasKombiPanel()) grp(state.kombi);
   if(faeShown()){ if(!faeSkip()) (faeS().photos||[]).forEach(p=>add(p,'FAE')); if(naNeeded() && naSt()!=='fehlt') (naS().photos||[]).forEach(p=>add(p,'NA-Schutz')); }
+  (state.abschluss.eigene||[]).forEach(e=>{ if(String(e.text||'').trim()) (e.photos||[]).forEach(p=>add(p,'Mangel: '+String(e.text).trim().slice(0,40))); });
   (state.abschluss.weitereFotos||[]).forEach(p=>add(p,'Weiteres Foto'));
   return out;
 }
