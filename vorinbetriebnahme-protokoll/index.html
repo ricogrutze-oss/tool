@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v38<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v39<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -300,6 +300,17 @@ header>div:first-child{max-width:calc(100% - 170px)}
     <div class="card" id="vorVorhandenCard" hidden>
       <label style="display:flex; gap:10px; align-items:center; margin:0;"><input type="checkbox" id="vorVorhanden" style="width:auto; margin:0;"> <b>Vorinbetriebnahme vorhanden</b></label>
       <div class="hint" id="vorVorhandenHint" style="margin-bottom:0;"></div>
+    </div>
+    <div class="card" id="fremdCard" hidden>
+      <label style="display:flex; gap:10px; align-items:center; margin:0;"><input type="checkbox" id="fremdOn" style="width:auto; margin:0;"> <b>Fremder Messstellenbetreiber</b></label>
+      <div class="hint" style="margin-bottom:0;">Die Messeinrichtung gehört nicht zu Avacon. Hier legst du fest, was nicht oder nur eingeschränkt geprüft wird.</div>
+      <div id="fremdBox" hidden>
+        <label style="display:flex; gap:10px; align-items:center;"><input type="checkbox" id="fremdBuerde" style="width:auto; margin:0;"> Bürdemessung nicht durchgeführt</label>
+        <label style="display:flex; gap:10px; align-items:center;"><input type="checkbox" id="fremdVerdr" style="width:auto; margin:0;"> Verdrahtung und Prüfklemme nicht kontrolliert</label>
+        <label style="display:flex; gap:10px; align-items:center;"><input type="checkbox" id="fremdUi" style="width:auto; margin:0;"> Spannungs-/Stromprüfung und Zeigerdiagramm nicht durchgeführt</label>
+        <label>Bemerkung (was wurde eingeschränkt oder gar nicht geprüft, und warum)</label>
+        <textarea id="fremdNote" rows="2" placeholder="z. B. Messeinrichtung plombiert, kein Zugang zur Wandlerverdrahtung"></textarea>
+      </div>
     </div>
     <div class="card" id="ohneSpgCard" hidden>
       <label style="display:flex; gap:10px; align-items:center; margin:0;"><input type="checkbox" id="ohneSpg" style="width:auto; margin:0;"> <b>Anlage ohne Spannung</b></label>
@@ -672,7 +683,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 38</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 39</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -1026,6 +1037,10 @@ function terminSpalte(){
 // Wird das Feld bei dieser Ebene und diesem Termin abgefragt? Ohne Auswahl oder ohne Eintrag: ja
 function F(feld){
   if(!feld) return true;
+  if(state.fremd && state.fremd.on){ const fr = state.fremd;
+    if(fr.buerde && feld==='buerde') return false;
+    if(fr.verdr && (feld==='c_verdr' || feld==='c_pk')) return false;
+    if(fr.ui && (feld==='c_ui' || feld==='mw')) return false; }
   if(state.ohneSpannung && (feld==='mw'||feld==='c_ui'||feld==='anlauf')) return false;
   const c = terminSpalte(); if(!c || !state.ebene) return true;
   const e = FELD_MATRIX[state.ebene]; if(!e || !e[c] || e[c][feld]===undefined) return true;
@@ -3672,6 +3687,7 @@ function emailBody(names){
   const r = computeErgebnis(), s = state.standort;
   let t = 'Ergebnis: '+r.label+'\n';
   if(r.frist.length) t += 'Frist zur Beseitigung der Mängel: '+fmtIso(fristIso())+'\n';
+  if(typeof fremdAktiv==='function' && fremdAktiv()) t += '\nHinweis: '+fremdText()+'\n';
   t += '\nAnlage: '+[s.name, addressLines().join(', ')].filter(Boolean).join(', ')+'\nPrüfdatum: '+fmtDateDe()+(s.pruefer?'\nPrüfer: '+s.pruefer:'')+'\n\nAnlagen: '+((names&&names.length)?names:['Inbetriebsetzungsprotokoll (intern)'].concat(hatMang()?['Mängelschein']:[]).concat(['Datendatei (JSON)'])).join(', ')+'.';
   return t;
 }
@@ -4244,6 +4260,18 @@ function syncVorVorhanden(){
   card.hidden = !show;
   const cb = document.getElementById('vorVorhanden'); cb.checked = !!state.vorVorhanden;
   cb.onchange = ()=>{ state.vorVorhanden = cb.checked; saveDraft(); syncVorVorhanden(); renderStepNav(); };
+  const fc = document.getElementById('fremdCard');
+  if(fc){
+    fc.hidden = !(state.vorgang && isMSorHS());
+    if(!state.fremd) state.fremd = {on:false, buerde:false, verdr:false, ui:false, note:''};
+    const fr = state.fremd, box = document.getElementById('fremdBox');
+    const sync = ()=>{ box.hidden = !fr.on; };
+    const bind = (id,k)=>{ const el = document.getElementById(id); el.checked = !!fr[k]; el.onchange = ()=>{ fr[k] = el.checked; fremdChanged(); }; };
+    document.getElementById('fremdOn').checked = !!fr.on; document.getElementById('fremdOn').onchange = e=>{ fr.on = e.target.checked; sync(); fremdChanged(); };
+    bind('fremdBuerde','buerde'); bind('fremdVerdr','verdr'); bind('fremdUi','ui');
+    const nt = document.getElementById('fremdNote'); nt.value = fr.note||''; nt.oninput = ()=>{ fr.note = nt.value; saveDraft(); };
+    sync();
+  }
   const os = document.getElementById('ohneSpg'), osc = document.getElementById('ohneSpgCard');
   if(os){ osc.hidden = !state.vorgang; os.checked = !!state.ohneSpannung; os.onchange = ()=>{ state.ohneSpannung = os.checked; saveDraft(); try{ buildNa(); faeRefresh(); }catch(e){} try{ renderStepNav(); updateStepCompletionUI(); }catch(e){} }; }
   const h = document.getElementById('vorVorhandenHint');
@@ -4290,6 +4318,21 @@ document.getElementById('adrEdit').onclick = ()=>{ document.getElementById('adrM
   $('mnAdr').onclick = ()=>{ $('menuModal').hidden = true; $('btnAdr').click(); };
   $('mnRecip').onclick = ()=>{ $('menuModal').hidden = true; $('btnSet').click(); };
 })();
+
+
+/* ---------------- Fremder Messstellenbetreiber ---------------- */
+function fremdChanged(){ saveDraft(); try{ refreshChecklistVisibility(); }catch(e){} try{ renderStepNav(); updateStepCompletionUI(); }catch(e){} }
+function fremdAktiv(){ return !!(state.fremd && state.fremd.on); }
+function fremdText(){
+  if(!fremdAktiv()) return '';
+  const f = state.fremd, l = [];
+  if(f.buerde) l.push('Bürdemessung nicht durchgeführt');
+  if(f.verdr) l.push('Verdrahtung und Prüfklemme nicht kontrolliert');
+  if(f.ui) l.push('Spannungs-/Stromprüfung und Zeigerdiagramm nicht durchgeführt');
+  return 'Fremder Messstellenbetreiber – '+(l.length ? l.join('; ') : 'Prüfumfang nicht eingeschränkt')+(f.note ? '. '+f.note : '');
+}
+const _anlaufSec0 = anlaufSec;
+anlaufSec = function(){ return (fremdAktiv() ? sec('Fremder Messstellenbetreiber', '', '<div class="fine">'+esc(fremdText())+'</div>') : '') + _anlaufSec0(); };
 
 
 bootDraft().then(init);
