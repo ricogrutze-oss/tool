@@ -1622,7 +1622,8 @@ async function lgModem(count,preId){let found=false;
     /* preId: Kennung wurde gerade abgefragt, der Zähler wartet auf die Antwort – nicht noch einmal /?! senden.
        Ist der Typ als L+G bekannt, mit Wiederholungen (Weckfolge) fragen; sonst nur ein kurzer Versuch, damit der nächste Weg nicht lange wartet. */
     const id=preId||await IECP.handshake(isLGE(ST.ident)?undefined:2500);ST.ident=id;
-    if(!isLGE(id))throw new Error(`Zähler ${id}: Modem-Empfang über den Zähler bisher nur bei L+G (Mode E)`);found=true;
+    if(!isLGE(id)){try{await IECP.bye();}catch{}await sleep(700);   /* Zähler wartet auf die Antwort zur Kennung – abmelden, sonst beantwortet er die nächste Anfrage (EMH-Weg) mit B0 */
+      throw new Error(`Zähler ${id}: Modem-Empfang über den Zähler bisher nur bei L+G (Mode E)`);}found=true;
     const opt={clients:[16,32],servers:[17,1],servers32:[17,1],keepOrder:true,pre:true};
     /* 0x7D08 = IP-Adresse des Modems: u32 (dMAP-Mitschnitt: 00 06 0A 4A 4B 1B = 10.74.75.27; dMAP liest sie mit Client 32 + Passwort) */
     const ipOf=v=>{const x=typeof v==='number'?[v>>>24,(v>>16)&255,(v>>8)&255,v&255]:v?.os?.length===4?v.os:null;return x?x.join('.'):null;};
@@ -1757,11 +1758,11 @@ async function opModem(count){showTab('werte');for(const k in MDM)delete MDM[k];
   /* Kaltstart (Zählertyp noch unbekannt): erst EINMAL ganz normal nach der Kennung fragen – wie Zeiger/Uhrzeit. Früher probierte der EMH-Weg zuerst
      und beendete den L+G-Zähler mit B0; der brauchte danach Sekunden und der L+G-Weg fand ihn nicht mehr („Kein Modem gefunden“ – ging erst nach „Zeiger“). */
   let preId=null;
-  if(!ST.ident&&IECP){try{status('Zähler wird erkannt …');prog('ind');LINK.strip=true;LINK.clear();
+  if(IECP&&ST.ident!=='SML'){try{status('Zähler wird erkannt …');   /* immer neu erkennen: ST.ident kann vom vorigen Zähler stammen (anderer Typ → falscher Weg zuerst) */prog('ind');LINK.strip=true;LINK.clear();
       const id=await IECP.handshake();ST.ident=id;
       if(isLGE(id))preId=id;else{try{await IECP.bye();}catch{}await sleep(700);}}
     catch(e){log('INFO','Modem: keine Kennung vom Zähler ('+e.message+') – probiere Modem direkt');}}
-  const order=isLGE(ST.ident)||S.mdmKind==='lg'?[lgModem,extModem]:[extModem,lgModem];
+  const order=isLGE(ST.ident)?[lgModem,extModem]:/^\/EMH/.test(ST.ident||'')?[extModem,lgModem]:S.mdmKind==='lg'?[lgModem,extModem]:[extModem,lgModem];
   try{for(const f of order){try{const r=await f(count,f===lgModem&&isLGE(ST.ident)?preId:null);preId=null;const k=f===lgModem?'lg':'ext';if(S.mdmKind!==k){S.mdmKind=k;saveS();}return r;}
       catch(e){preId=null;if(e.final||stopReq)throw e;log('WARN',e.message);for(const k in MDM)delete MDM[k];renderMdm();}}
     throw new Error(`Kein Modem gefunden. Den Empfang über den Zähler gibt es bisher bei EMH (XC mit Variomod-Modem) und L+G${ST.ident?` (hier: ${ST.ident.slice(0,18)})`:''}; ein eigenständiges Modem antwortet nur, wenn der Kopf direkt am Modem sitzt. Metcom folgt. Protokoll (Mehr → Protokoll) bitte schicken.`);}
@@ -1779,8 +1780,14 @@ async function mdmEnter(){const t=LINK.t,w=ms=>sleep(t instanceof DemoT?0:ms);
   status('Modem: Verbindung über die Schnittstelle des Zählers …');
   await mdmLine(300,7,'E');
   await LINK.send([1,2,4,8,16,32,64]);await w(900);
-  await LINK.send(enc('/?!\r\n'));
-  let id=null;try{id=await LINK.wait(b=>{const i=b.indexOf(0x2f);if(i<0)return null;const j=b.indexOf(13,i);if(j<0)return null;const r=dec(b.slice(i,j));b.splice(0,j+1);if(b[0]===10)b.shift();return r;},3500);}catch{}
+  let id=null;
+  /* Antwortet der Zähler auf das erste „/?!“ nur mit B0 (Sitzung vom vorigen Weg war noch offen), ist er danach frei → einmal wiederholen */
+  for(let at=0;at<2&&!id;at++){
+    if(at){log('INFO','Modem: Zähler hat die Sitzung beendet (B0) – zweiter Versuch');LINK.clear();await w(600);}
+    await LINK.send(enc('/?!\r\n'));
+    try{id=await LINK.wait(b=>{const i=b.indexOf(0x2f);if(i<0)return null;const j=b.indexOf(13,i);if(j<0)return null;const r=dec(b.slice(i,j));b.splice(0,j+1);if(b[0]===10)b.shift();return r;},at?3000:3500);}catch{}
+    if(!id&&!LINK.buf.length)break;   /* gar keine Antwort → eigenständiges Modem, nicht länger warten */
+  }
   const bye=async()=>{try{await mdmLine(300,7,'E');await LINK.send([1,0x42,0x30,3,0x71]);await w(300);}catch{}};
   if(!id){log('INFO','Modem: keine Kennung auf „/?!“ – Modem spricht evtl. direkt');return {ok:false,ident:null};}
   ST.ident=id;log('INFO','Modem: Kennung '+id);
