@@ -208,6 +208,7 @@ button.st{background:none;border:0;border-radius:12px;padding:4px 0 2px;display:
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
 .st.act .ring::before{opacity:1;animation:ringspin 1s linear infinite}
 @keyframes ringspin{to{transform:rotate(360deg)}}
+html.io-rx .st.act .ring::before{background:conic-gradient(from 0deg,transparent 0%,#b3261e 45%,var(--err) 100%)}
 @media(prefers-reduced-motion:reduce){.st.act .ring::before{animation-duration:3s}}
 .st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--fill);border:2px solid var(--bg);color:var(--fg)}
 .st .ico svg{width:46%;height:46%}
@@ -593,7 +594,13 @@ document.querySelectorAll('.themeBtn').forEach(b=>b.onclick=cycleTheme);
 const LOG=[];let logT=null;
 const CTRL={1:'<SOH>',2:'<STX>',3:'<ETX>',4:'<EOT>',6:'<ACK>',21:'<NAK>',13:'',10:'⏎\n'};
 function vis(a,hex){if(hex)return Array.from(a,b=>pad(b.toString(16),2)).join(' ');let s='';for(const b of a)s+=CTRL[b]!==undefined?CTRL[b]:(b<32||b>126?`<${pad(b.toString(16))}>`:String.fromCharCode(b));return s;}
-function log(dir,data,hex){const t=new Date().toLocaleTimeString('de-DE');LOG.push(`${t} ${dir} ${typeof data==='string'?data:vis(data,hex)}`);if(LOG.length>4000)LOG.splice(0,500);
+/* Ring am aktiven Knopf: grün = Daten gehen vom Tastkopf zum Zähler (TX), rot = Daten kommen vom Zähler (RX) */
+let ioDir='tx',ioWant='tx',ioT=0,ioPend=0;
+function ioMark(d){ioWant=d;if(ioPend)return;
+  const ap=()=>{ioPend=0;if(ioWant!==ioDir){ioDir=ioWant;ioT=Date.now();document.documentElement.classList.toggle('io-rx',ioDir==='rx');}};
+  const w=ioT+140-Date.now();if(w<=0)ap();else ioPend=setTimeout(ap,w);}
+function ioReset(){clearTimeout(ioPend);ioPend=0;ioDir=ioWant='tx';ioT=0;document.documentElement.classList.remove('io-rx');}
+function log(dir,data,hex){if(dir==='TX'||dir==='RX')ioMark(dir.toLowerCase());const t=new Date().toLocaleTimeString('de-DE');LOG.push(`${t} ${dir} ${typeof data==='string'?data:vis(data,hex)}`);if(LOG.length>4000)LOG.splice(0,500);
   clearTimeout(logT);logT=setTimeout(()=>{const b=$('#logbox');const atEnd=b.scrollTop+b.clientHeight>=b.scrollHeight-20;b.textContent=LOG.join('\n');if(atEnd)b.scrollTop=b.scrollHeight;},150);}
 $('#btnLogClear').onclick=()=>{LOG.length=0;$('#logbox').textContent='';};
 $('#btnLogCopy').onclick=()=>navigator.clipboard?.writeText(LOG.join('\n'));
@@ -1314,7 +1321,7 @@ function setConn(on){const bp=on&&HEAD?.mv&&S.transport==='ble'?battPct(HEAD.mv)
 /* Kreis-Knopf, der gerade arbeitet (bekommt den laufenden Ring) */
 var lastOp=null;
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.st,.op,#btnStart');if(t)lastOp=t.classList.contains('st')?t:null;},true);
-function setBusy(b){busy=b;setTimeout(()=>{if(mdmRun)$('#btnModem').disabled=false;});$$('.op,.op2').forEach(x=>x.disabled=b);$$('.st').forEach(x=>x.classList.toggle('act',!!b&&x===lastOp));if(!b)lastOp=null;
+function setBusy(b){busy=b;ioReset();setTimeout(()=>{if(mdmRun)$('#btnModem').disabled=false;});$$('.op,.op2').forEach(x=>x.disabled=b);$$('.st').forEach(x=>x.classList.toggle('act',!!b&&x===lastOp));if(!b)lastOp=null;
   [['#btnQuick','ph','Momentan']].forEach(([id,m,t])=>{const q=$(id),me=b&&quickRun===m;q.disabled=b&&!me;q.classList.toggle('stop',me);q.textContent=me?'■ Stopp':t;});
   const pm=$('#phMeasure');if(pm){const qb=$('#btnQuick');pm.disabled=qb.disabled&&qb.textContent!=='■ Stopp';const st=qb.textContent==='■ Stopp'||qb.textContent==='stoppt …';pm.textContent=st?'■ Stopp':'↻ Messen';pm.classList.toggle('stop',st);}}
 function prog(v){const p=$('#prog');p.style.visibility=v==null?'hidden':'visible';p.classList.toggle('ind',v==='ind');
