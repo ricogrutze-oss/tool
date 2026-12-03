@@ -3,116 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4E9A2A">
+<meta name="theme-color" content="#000000">
 <title>Rundsteuerempfänger</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{
-  --accent:#4E9A2A; --accent-soft:#E8F3E1; --accent-ink:#2F6A14;
-  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#6B6B70; --line:#E3E3E8;
-  --warn:#B25E00; --warn-soft:#FFF2E0; --err:#C62828; --err-soft:#FDECEC;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root{--accent:#6CBF45;--accent-soft:#1E2E17;--accent-ink:#9BDB7A;--bg:#000;--card:#1C1C1E;--ink:#F2F2F7;--ink2:#9A9AA0;--line:#2C2C2E;--warn:#FFB45C;--warn-soft:#332410;--err:#FF6B6B;--err-soft:#3A1717;}
-}
+/* Design wie Zählerauslesung (Instagram-Stil): flache Abschnitte, runde Aktions-Symbole, feste Symbolleiste unten, Bottom-Sheet */
+:root{--bg:#000;--card:#000;--fill:#262626;--fg:#f5f5f5;--mut:#a8a8a8;--line:#2e2e2e;--acc:#8cc63f;--accT:rgba(140,198,63,.16);--ok:#34d27b;--warn:#ffcc00;--warnT:rgba(255,204,0,.14);--err:#ff5c5c;--errT:rgba(255,92,92,.16);--sheet:#1c1c1c;--onacc:#0a1606;--tx:#7fb2f0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+html[data-theme=light]{--bg:#fff;--card:#fff;--fill:#efefef;--fg:#262626;--mut:#737373;--line:#dbdbdb;--acc:#4f8a14;--accT:rgba(79,138,20,.12);--ok:#1e9e3e;--warn:#a86f00;--warnT:rgba(255,170,0,.14);--err:#ed4956;--errT:rgba(237,73,86,.12);--sheet:#fff;--onacc:#fff;--tx:#2b6cb0;color-scheme:light}
+/* alte Namen, die im Skript noch vorkommen */
+:root,html[data-theme=light]{--ink:var(--fg);--ink2:var(--mut);--accent:var(--acc);--accent-soft:var(--accT);--accent-ink:var(--acc)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}
-header .sub{color:var(--ink2);font-size:13px}
-main{max-width:760px;margin:0 auto;padding:14px 16px 80px}
-.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
-.card h2{margin:0 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 12px 6px 16px;min-height:54px}
+header h1{flex:1 1 auto;min-width:0;margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{background:transparent;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.icon svg{width:24px;height:24px}
+.icon:active:not(:disabled){background:var(--fill)}
+main{max-width:760px;margin:0 auto;padding:0 16px 96px}
+.card{background:transparent;border:0;border-radius:0;padding:16px 0;margin:0;border-top:1px solid var(--line)}
+.card.ctl{border-top:0;padding:14px 0 12px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:700}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:inherit;border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-button.sec{background:var(--accent-soft);color:var(--accent-ink)}
-button.ghost{background:transparent;color:var(--accent-ink);padding:8px 10px;min-height:36px}
-button:disabled{opacity:.4;cursor:default}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button.pri{background:var(--acc);color:var(--onacc)}
+button.sec{background:var(--fill);color:var(--fg)}
+button.ghost{background:transparent;color:var(--acc);padding:6px 10px;min-height:34px}
+button:active:not(:disabled){opacity:.7}
+button:disabled{opacity:.38;cursor:default}
 button svg{width:20px;height:20px;flex:none}
-.grid3{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.rel{display:grid;grid-template-columns:70px 1fr 1fr 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.rel button{min-height:40px;padding:8px}
-.rel .st{text-align:center;font-weight:600;font-size:13px;color:var(--ink2)}
-.rel .st.on{color:var(--accent-ink)}
-.grid3 button{flex-direction:column;padding:14px 6px;font-size:14px}
-.grid3 button svg{width:26px;height:26px}
-.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);margin-top:10px}
-.dot{width:10px;height:10px;border-radius:50%;background:#B0B0B5;flex:none}
-.dot.on{background:var(--accent)} .dot.busy{background:#E0A000;animation:p 1s infinite} @keyframes p{50%{opacity:.35}}
-.seg{display:flex;background:var(--bg);border-radius:10px;padding:2px;gap:2px}
-.seg label{flex:1;text-align:center;padding:7px 6px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--ink2)}
+/* Verbindung */
+.connRow{display:flex;align-items:center;gap:8px;margin:0 0 12px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:99px;color:var(--mut);font-size:12px;font-weight:600;padding:3px 10px}
+.pill::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.7}
+.pill.on{color:var(--fg)}.pill.on::before{background:var(--ok);opacity:1}
+.pill.busy::before{background:var(--warn);opacity:1;animation:p 1s infinite} @keyframes p{50%{opacity:.3}}
+.pill.on+.sub,.pill.busy+.sub{display:none}
+.sub{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Aktionen wie Stories */
+.stories{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 -4px 8px}
+button.st{background:none;border:0;border-radius:12px;padding:4px 0 2px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--fg);font-weight:400;min-width:0}
+.st .ring{position:relative;display:block;width:min(58px,100%);aspect-ratio:1;border-radius:50%;padding:2.5px}
+.st .ring::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0%,#1c9a5a 45%,var(--acc) 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+.st.act .ring::before{opacity:1;animation:ringspin 1s linear infinite}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.st.act .ring::before{animation-duration:3s}}
+.st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--fill);border:2px solid var(--bg);color:var(--fg)}
+.st .ico svg{width:46%;height:46%}
+.st.on .ico{background:var(--acc);color:var(--onacc)}
+.st .lb{font-size:clamp(9px,2.75vw,10.5px);letter-spacing:-.1px;line-height:1.15;white-space:nowrap}
+.st:active:not(:disabled) .ico{transform:scale(.93)}
+.st:disabled{opacity:.38}
+.st.act:disabled{opacity:1}
+.ferIn{margin:4px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:4px}
+.prog{height:2px;background:transparent;overflow:hidden;margin-top:10px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+/* Symbolleiste unten */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.tabbar button{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:transparent;border-radius:8px;color:var(--mut);font-size:10.5px;font-weight:500}
+.tabbar button svg{width:26px;height:26px}
+.tabbar button span{line-height:1.1}
+.tabbar button.act{color:var(--fg)}
+.tabbar button.act svg{stroke-width:2.5}
+.tabbar button.act span{font-weight:700}
+.tabbar button.new::after{content:"";position:absolute;margin-left:22px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+@media(min-width:760px){.tabbar{left:50%;right:auto;width:min(640px,100%);transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+.pane.hidden{display:none}
+.empty{color:var(--mut);font-size:14px;padding:28px 0;text-align:center}
+/* Bottom-Sheet */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheetBox{background:var(--sheet);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:84vh;overflow:auto}
+.sheetHd{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 0 8px;margin-bottom:6px}
+.sheetHd .grab{position:absolute;top:2px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--mut);opacity:.5}
+.sheetHd b{font-size:16px}
+.sheetHd .icon{position:absolute;right:-10px;top:4px}
+/* Einstellungen */
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg label{flex:1;text-align:center;padding:7px 6px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--mut)}
 .seg input{display:none}
-.seg input:checked+span{color:var(--ink);font-weight:600}
-.seg label:has(input:checked){background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-details summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:14px;padding:4px 0;list-style:none}
+.seg input:checked+span{color:var(--fg);font-weight:600}
+.seg label:has(input:checked){background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.set{display:grid;gap:14px;margin-top:6px;font-size:14px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;padding:4px 0;list-style:none}
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"›";display:inline-block;margin-right:6px;transition:transform .15s}
 details[open] summary::before{transform:rotate(90deg)}
-.set{display:grid;gap:12px;margin-top:10px;font-size:14px}
-.set .lbl{color:var(--ink2);font-size:12px;margin-bottom:4px}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
-.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:1px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px}
+.chk input[type=radio]{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:1px 0 0;align-self:flex-start}
+.chk.sw{flex-direction:row-reverse;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.chk input[type=checkbox]{-webkit-appearance:none;appearance:none;width:44px;height:26px;flex:0 0 44px;border-radius:99px;background:#3a3a3a;position:relative;margin:0;cursor:pointer;transition:background .2s;outline:0}
+html[data-theme=light] .chk input[type=checkbox]{background:#c7c7c7}
+.chk input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.chk input[type=checkbox]:checked{background:var(--acc)}
+.chk input[type=checkbox]:checked::after{left:20px}
+.inp,input,select,textarea{font:inherit;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);min-height:42px}
+input[type=radio],input[type=checkbox]{width:auto;min-height:0;padding:0}
+.inp:focus,input:focus{outline:0;border-color:var(--mut)}
+input[type=file]{display:none}
+/* Ergebnisse */
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--ink2);font-weight:600}
+th{font-size:12px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
-.kv div:nth-child(odd){color:var(--ink2)}
+.kv div:nth-child(odd){color:var(--mut)}
 .kv div:nth-child(even){font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
-.note{font-size:13px;padding:9px 11px;border-radius:10px;background:var(--warn-soft);color:var(--warn);margin:8px 0}
-.err{background:var(--err-soft);color:var(--err)}
-.ok{background:var(--accent-soft);color:var(--accent-ink)}
+.note{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--warnT);color:var(--warn);margin:8px 0}
+.note.err{background:var(--errT);color:var(--err)}
+.note.ok{background:var(--accT);color:var(--acc)}
 .mono{font-family:var(--mono);font-size:12px}
-.raw{font-family:var(--mono);font-size:11px;color:var(--ink2);white-space:pre-wrap;word-break:break-all}
+.raw{font-family:var(--mono);font-size:11px;color:var(--mut);white-space:pre-wrap;word-break:break-all}
 .day{font-weight:700;font-size:14px;padding:10px 0 4px;border-bottom:1px solid var(--line)}
 .ev{display:grid;grid-template-columns:86px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
-.ev .t{font-variant-numeric:tabular-nums;color:var(--ink2)}
-.ev .r{font-family:var(--mono);font-size:11px;color:var(--ink2)}
-.ev.spec{background:var(--warn-soft);margin:0 -8px;padding:6px 8px;border-radius:8px}
-#log{font-family:var(--mono);font-size:11px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:10px;padding:8px;margin-top:8px}
-#log .tx{color:#2B6CB0} #log .rx{color:var(--accent-ink)} #log .in{color:var(--ink2)} #log .e{color:var(--err)}
-@media (prefers-color-scheme: dark){#log .tx{color:#7FB2F0}}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;display:none}
-.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.ev .t{font-variant-numeric:tabular-nums;color:var(--mut)}
+.ev .r{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.ev.spec{background:var(--warnT);margin:0 -8px;padding:6px 8px;border-radius:8px}
+.rel{display:grid;grid-template-columns:70px 1fr 1fr 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rel button{min-height:38px;padding:8px}
+.rel .rs{text-align:center;font-weight:600;font-size:13px;color:var(--mut)}
+.rel .rs.on{color:var(--acc)}
+#log{font-family:var(--mono);font-size:11px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}
+#log .tx{color:var(--tx)} #log .rx{color:var(--acc)} #log .in{color:var(--mut)} #log .e{color:var(--err)}
 .hidden{display:none!important}
-.inp{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-table.grid{font-size:12px} table.grid th,table.grid td{text-align:center;padding:4px 2px} table.grid td:first-child{text-align:left;color:var(--ink2);padding-right:6px}
-.mk{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--accent)}
+table.grid{font-size:12px} table.grid th,table.grid td{text-align:center;padding:4px 2px} table.grid td:first-child{text-align:left;color:var(--mut);padding-right:6px}
+.mk{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--acc)}
 .prg{font-family:var(--mono);font-size:13px;margin:6px 0 10px;white-space:pre-wrap}
-.lbl2{font-size:12px;color:var(--ink2);font-weight:600;margin:14px 0 2px}
+.lbl2{font-size:12px;color:var(--mut);font-weight:600;margin:14px 0 2px}
 .scroll{overflow-x:auto}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.tabs button{min-height:34px;padding:6px 12px;font-size:13px;border-radius:17px;background:var(--bg);color:var(--ink)}
-.tabs button.act{background:var(--accent);color:#fff}
-.small{font-size:12px;color:var(--ink2)}
-input[type=file]{display:none}
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
-.sheetBox{background:var(--card);width:100%;max-width:760px;border-radius:16px 16px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);max-height:85vh;overflow:auto}
+.card .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.card .tabs button{min-height:32px;padding:6px 12px;font-size:13px;font-weight:500;border-radius:8px;background:var(--fill);color:var(--fg)}
+.card .tabs button.act{background:var(--fg);color:var(--bg);font-weight:600}
+.small{font-size:12px;color:var(--mut)}
+.mlist button{width:100%;justify-content:flex-start;background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px;font-size:15px;font-weight:500;min-height:0}
+.mlist button svg{width:24px;height:24px}
+@media(max-width:400px){header{padding-left:14px;padding-right:6px}header h1{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
-    <div><h1>Rundsteuerempfänger</h1><div class="sub">Landis+Gyr FTY · Auslesen per optischem Kopf</div></div>
-    <button class="ghost" id="btnSet" aria-label="Einstellungen" style="padding:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  </div>
+  <h1>Rundsteuerempfänger</h1>
+  <button id="btnTheme" class="icon themeBtn" title="Ansicht wechseln"></button>
+  <button id="btnSet" class="icon" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main>
 
-<section class="card">
-  <h2>Verbindung</h2>
-  <div class="row">
-    <button id="btnConn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="connIco"></svg><span id="connTxt">Verbinden</span></button>
-    <button id="btnDisc" class="ghost hidden">Trennen</button>
+<section class="card ctl">
+  <div class="connRow"><span id="stat" class="pill">getrennt</span><span class="sub" id="sub">Landis+Gyr FTY · optischer Kopf</span></div>
+  <div class="stories">
+    <button id="btnConn" class="st" title="Lesekopf verbinden – danach wird automatisch ausgelesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="connIco"></svg></span></span><span class="lb" id="connTxt">Verbinden</span></button>
+    <button id="actTest" class="st fty" disabled title="Empfänger-Test (Uhrzeit, Wochentag, Teilprogramme)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg></span></span><span class="lb">Test</span></button>
+    <button id="actRead" class="st fty" disabled title="Parameter lesen (Zeitzeilen, Feiertage, Programme)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Lesen</span></button>
+    <button id="actRx" class="st fty" disabled title="Empfangsqualität lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
+    <button id="actEv" class="st fty" disabled title="Ereignisspeicher lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.5v4h4M12 8v4.2l2.8 1.6"/></svg></span></span><span class="lb">Ereignisse</span></button>
+    <button id="actRel" class="st fty" disabled title="Relais schalten"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="10" rx="5"/><circle cx="15.5" cy="12" r="3"/></svg></span></span><span class="lb">Relais</span></button>
+    <button id="actWr" class="st fty" disabled title="Datensatz schreiben (Vorlage aufspielen)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></span><span class="lb">Schreiben</span></button>
+    <button id="actFer" class="st fer hidden" disabled title="FER1001 mit Einzeladresse auslesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Auslesen</span></button>
   </div>
-  <div class="status"><span class="dot" id="dot"></span><span id="stat">Nicht verbunden</span></div>
+  <div id="ferBox" class="ferIn hidden">
+    <div class="note ok" id="ferHint">Wireless NetControl FER1001 erkannt. Bitte Einzeladresse eingeben und „Auslesen“ drücken.</div>
+    <div id="ferPwRow" class="hidden" style="margin-bottom:10px"><div class="lbl">Zugangscode (nur einmal nötig, wird auf diesem Handy gemerkt)</div><input id="ferPwFront" type="password" class="inp" autocomplete="off" placeholder="Zugangscode wie im FER Explorer"></div>
+    <div class="lbl">Einzeladresse (steht auf dem Gerät)</div>
+    <input id="ferAddr" class="inp" inputmode="numeric" enterkeyhint="go" placeholder="z. B. 12503375">
+  </div>
   <div class="prog" id="prog"><i></i></div>
+  <div id="msg"></div>
 </section>
 
 <div id="setSheet" class="sheet hidden">
   <div class="sheetBox">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink)">Einstellungen</h2><button class="ghost" id="setClose">Fertig</button></div>
+    <div class="sheetHd"><i class="grab"></i><b>Einstellungen</b><button class="icon" id="setClose" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="set">
       <div>
         <div class="lbl">Gerätetyp</div>
@@ -129,6 +190,7 @@ input[type=file]{display:none}
           <label><input type="radio" name="conn" value="usb"><span>Tastkopf (USB)</span></label>
         </div>
       </div>
+      <div><div class="lbl">FER1001-Zugangscode (wie im FER Explorer, wird nur auf diesem Handy gespeichert)</div><input type="password" id="ferPw" autocomplete="off" placeholder="Zugangscode" class="inp"></div>
       <details>
         <summary>Erweitert</summary>
         <div class="set">
@@ -139,58 +201,44 @@ input[type=file]{display:none}
               <label><input type="radio" name="hm" value="300"><span>Immer 300 Baud</span></label>
             </div>
           </div>
-          <div><div class="lbl">FER1001-Zugangscode (wie im FER Explorer, wird nur auf diesem Handy gespeichert)</div><input type="password" id="ferPw" autocomplete="off" placeholder="Zugangscode" class="inp"></div>
-          <label class="chk"><input type="checkbox" id="optAll"><span>Alle Bluetooth-Geräte anzeigen<br><span class="small">Normalerweise werden nur Device-Leseköpfe angezeigt.</span></span></label>
-          <label class="chk"><input type="checkbox" id="optRts" checked><span>RTS bei 9600 Baud aus (wie RPT01)<br><span class="small">Nur für USB-Köpfe.</span></span></label>
+          <label class="chk sw"><input type="checkbox" id="optAll"><span>Alle Bluetooth-Geräte anzeigen<br><span class="small">Normalerweise werden nur Device-Leseköpfe angezeigt.</span></span></label>
+          <label class="chk sw"><input type="checkbox" id="optRts" checked><span>RTS bei 9600 Baud aus (wie RPT01)<br><span class="small">Nur für USB-Köpfe.</span></span></label>
         </div>
       </details>
     </div>
   </div>
 </div>
 
-<section class="card">
-  <h2>Funktionen</h2>
-  <div id="ferBox" class="hidden">
-    <div class="note ok" id="ferHint">Wireless NetControl FER1001 erkannt. Bitte Einzeladresse eingeben und „Auslesen“ drücken.</div>
-    <div id="ferPwRow" class="hidden" style="margin-bottom:8px"><div class="lbl" style="font-size:12px;color:var(--ink2);margin-bottom:4px">Zugangscode (nur einmal nötig, wird auf diesem Handy gemerkt)</div><input id="ferPwFront" type="password" class="inp" autocomplete="off" placeholder="Zugangscode wie im FER Explorer"></div>
-    <div class="lbl" style="font-size:12px;color:var(--ink2);margin-bottom:4px">Einzeladresse (steht auf dem Gerät)</div>
-    <div class="row" style="flex-wrap:nowrap"><input id="ferAddr" class="inp" inputmode="numeric" placeholder="z. B. 12503375" style="flex:1">
-    <button id="actFer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h8M8 8h5"/></svg>Auslesen</button></div>
-  </div>
-  <div class="grid3" id="ftyBox">
-    <button id="actRead" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h8M8 8h5"/></svg>Lesen</button>
-    <button id="actRx" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg>Empfang</button>
-    <button id="actEv" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ereignisse</button>
-    <button id="actRel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="10" rx="5"/><circle cx="15" cy="12" r="3"/></svg>Relais</button>
-    <button id="actWr" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Schreiben</button>
-  </div>
-  <div class="row" style="margin-top:10px" id="ftyBox2">
-    <button class="sec" id="actTest" disabled>Empfänger-Test</button>
-  </div>
-  <div id="msg"></div>
-</section>
-
-<div id="results"></div>
-
-<section class="card hidden" id="expCard">
-  <h2>Speichern</h2>
-  <div class="row">
-    <button id="expPdf">Bericht (PDF)</button>
-    <button class="sec" id="expTxt">Bericht (.txt)</button>
-    <button class="sec" id="expRaw">Rohdaten (.json)</button>
-  </div>
-  <p class="small">Die Rohdaten helfen, die Auswertung später zu verfeinern oder weitere Typen zu ergänzen.</p>
-</section>
-
-<section class="card">
-  <details id="logDet">
-    <summary>Protokoll (Datenverkehr)</summary>
-    <div class="row" style="margin-top:6px"><button class="ghost" id="logCopy">Kopieren</button><button class="ghost" id="logClear">Leeren</button></div>
+<section class="pane" id="pane-geraet"><div class="empty">Noch nichts ausgelesen. Oben auf „Verbinden“ tippen – das Gerät wird dann automatisch ausgelesen.</div></section>
+<section class="pane hidden" id="pane-param"><div class="empty">Parameter mit „Lesen“ holen.</div></section>
+<section class="pane hidden" id="pane-ev"><div class="empty">Ereignisspeicher mit „Ereignisse“ lesen.</div></section>
+<section class="pane hidden" id="pane-werk"><div class="empty">„Relais“ oder „Schreiben“ oben antippen.</div></section>
+<section class="pane hidden" id="pane-mehr">
+  <section class="card" id="expCard">
+    <h2>Speichern</h2>
+    <div class="row">
+      <button class="pri" id="expPdf">Bericht (PDF)</button>
+      <button class="sec" id="expTxt">Bericht (.txt)</button>
+      <button class="sec" id="expRaw">Rohdaten (.json)</button>
+    </div>
+    <p class="small">Die Rohdaten helfen, die Auswertung später zu verfeinern oder weitere Typen zu ergänzen.</p>
+  </section>
+  <section class="card">
+    <h2>Protokoll (Datenverkehr)</h2>
+    <div class="row"><button class="sec" id="logCopy">Kopieren</button><button class="sec" id="logClear">Leeren</button></div>
     <div id="log"></div>
-  </details>
+  </section>
 </section>
+<div id="results" class="hidden"></div>
 
 </main>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="geraet" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>Gerät</span></button>
+  <button data-tab="param" data-m="fty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>Parameter</span></button>
+  <button data-tab="ev" data-m="fty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg><span>Ereignisse</span></button>
+  <button data-tab="werk" data-m="fty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3l3.2 3.2 5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Werkzeuge</span></button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span></button>
+</nav>
 <script>
 'use strict';
 /* ================= Hilfsfunktionen ================= */
@@ -221,11 +269,32 @@ $('#logCopy').onclick=()=>navigator.clipboard?.writeText(logLines.join('\n'));
 $('#logClear').onclick=()=>{logLines.length=0;logEl.innerHTML=''};
 
 /* ================= Status / UI ================= */
-function setStatus(txt,state){ $('#stat').textContent=txt; $('#dot').className='dot'+(state?' '+state:''); }
+function setStatus(txt,state){ $('#stat').textContent=txt; $('#stat').className='pill'+(state?' '+state:'');
+  document.querySelectorAll('.stories .st').forEach(x=>x.classList.toggle('act',state==='busy'&&x===(lastOp||$('#btnConn')))); }
+let lastOp=null;
+document.querySelector('.stories').addEventListener('click',e=>{ const t=e.target.closest('.st'); if(t)lastOp=t; },true);
+/* Symbolleiste unten */
+const PANE={cGer:'geraet',cTest:'geraet',cRx:'geraet',cFer:'geraet',cPar:'param',cEv:'ev',cRel:'werk',cWr:'werk'};
+const GO={actTest:'geraet',actRead:'param',actRx:'geraet',actEv:'ev',actFer:'geraet'};
+function showTab(t){ document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('act',on); if(on)b.classList.remove('new'); });
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hidden',p.id!=='pane-'+t)); window.scrollTo({top:0}); }
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+/* Ansicht: Dunkel / Hell / Automatisch (wie Zählerauslesung) */
+const THEMES=['dark','light','auto'],TH_NAME={dark:'Dunkel',light:'Hell',auto:'Automatisch (wie das Gerät)'},THKEY='rse-theme',
+  TH_ICON={dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>'};
+function getTheme(){ try{return localStorage.getItem(THKEY)||'dark'}catch(e){return 'dark'} }
+function applyTheme(){ const t=getTheme(), e=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
+  document.documentElement.dataset.theme=e; const m=document.querySelector('meta[name=theme-color]'); if(m)m.content=e==='light'?'#ffffff':'#000000';
+  const b=$('#btnTheme'); b.innerHTML=TH_ICON[t]; b.title='Ansicht: '+TH_NAME[t]+' – tippen zum Wechseln'; }
+$('#btnTheme').onclick=()=>{ const t=THEMES[(THEMES.indexOf(getTheme())+1)%3]; try{localStorage.setItem(THKEY,t)}catch(e){} applyTheme(); };
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{ if(getTheme()==='auto')applyTheme(); });}catch(e){}
+applyTheme();
 function showMsg(html,cls='note'){ $('#msg').innerHTML=html?`<div class="note ${cls}">${html}</div>`:''; }
 function progress(p){ const el=$('#prog'); if(p==null){el.style.display='none';return} el.style.display='block'; el.firstElementChild.style.width=Math.min(100,p*100).toFixed(1)+'%'; }
 let busy=false;
-function setBusy(b){ busy=b; ['#actRead','#actRx','#actEv','#actTest','#actRel','#actFer','#actWr'].forEach(s=>$(s).disabled=b||!link); }
+function setBusy(b){ busy=b; ['#actRead','#actRx','#actEv','#actTest','#actRel','#actFer','#actWr'].forEach(s=>$(s).disabled=b||!link); $('#btnConn').disabled=b&&!!link; }
 
 /* ================= Transporte ================= */
 const SPP='00001101-0000-1000-8000-00805f9b34fb';
@@ -550,8 +619,11 @@ function decodeEvents(d,refDate){
 
 /* ================= Darstellung ================= */
 function card(id,title,html){
-  let el=document.getElementById(id); if(!el){el=document.createElement('section');el.className='card';el.id=id;$('#results').prepend(el);}
-  el.innerHTML='<h2>'+esc(title)+'</h2>'+html; $('#expCard').classList.remove('hidden'); return el;
+  const t=PANE[id]||'geraet', pane=$('#pane-'+t); pane.querySelector('.empty')?.remove();
+  let el=document.getElementById(id); if(!el){el=document.createElement('section');el.className='card';el.id=id;pane.prepend(el);}
+  el.innerHTML='<h2>'+esc(title)+'</h2>'+html;
+  if(id==='cRel'||id==='cWr')showTab(t); else{ const b=document.querySelector('#tabbar button[data-tab='+t+']'); if(b&&!b.classList.contains('act'))b.classList.add('new'); }
+  return el;
 }
 function renderTest(){
   const S=R.status; if(!S)return; const z=S.zeit, days=[];
@@ -567,7 +639,7 @@ function renderTest(){
 }
 const REL={};
 function renderRelais(){
-  const rows=[1,2,3,4,5,6].map(n=>'<div class="rel"><span>Relais '+n+'</span><button class="sec" data-n="'+n+'" data-on="1">Ein</button><button class="sec" data-n="'+n+'" data-on="0">Aus</button><span class="st'+(REL[n]==='Ein'?' on':'')+'">'+(REL[n]||'?')+'</span></div>').join('');
+  const rows=[1,2,3,4,5,6].map(n=>'<div class="rel"><span>Relais '+n+'</span><button class="sec" data-n="'+n+'" data-on="1">Ein</button><button class="sec" data-n="'+n+'" data-on="0">Aus</button><span class="rs'+(REL[n]==='Ein'?' on':'')+'">'+(REL[n]||'?')+'</span></div>').join('');
   const el=card('cRel','Relais schalten',rows+'<p class="small">Rechts steht der zuletzt gesendete Befehl (bestätigt vom Empfänger), nicht die gemessene Stellung. Das Gerät schaltet sofort.</p>');
   el.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n,on=b.dataset.on==='1';
     run('Relais '+n+' '+(on?'Ein':'Aus'),async()=>{ await ensure(); await relay(n,on); REL[n]=on?'Ein':'Aus'; renderRelais(); }); });
@@ -625,8 +697,8 @@ function setIdent(id){ R.ident=id; const m=/^\/(\w{3})\d(.*)$/.exec(id||''); R.t
 /* ================= Aktionen ================= */
 async function run(name,fn){
   if(busy)return; setBusy(true); showMsg(''); setStatus(name+' …','busy');
-  try{ await fn(); setStatus('Verbunden · '+link.kind+(ident?' · '+ident:''),'on'); }
-  catch(e){ log('e',e.message); showMsg(esc(e.message),'err'); setStatus(link?'Verbunden · Fehler beim letzten Vorgang':'Nicht verbunden',link?'on':''); session=false; }
+  try{ await fn(); setStatus('Verbunden · '+link.kind+(ident?' · '+ident:''),'on'); const g=lastOp&&GO[lastOp.id]; if(g)showTab(g); }
+  catch(e){ log('e',e.message); showMsg(esc(e.message),'err'); setStatus(link?'Verbunden · Fehler beim letzten Vorgang':'getrennt',link?'on':''); session=false; }
   finally{ setBusy(false); progress(null); }
 }
 $('#actTest').onclick=()=>run('Verbindungstest',async()=>{ const id=await startSession(); setIdent(id); R.quelle='Live';
@@ -803,12 +875,11 @@ $('#actFer').onclick=()=>{ const a=$('#ferAddr').value.trim(); if(!/^\d{4,10}$/.
 /* Verbinden */
 function connected(l){
   link=l; link.onData=onData; session=false; ident='';
-  setStatus('Verbunden · '+l.kind,'on'); $('#btnDisc').classList.remove('hidden'); setBusy(false);
+  setStatus('Verbunden · '+l.kind,'on'); updConnBtn(); setBusy(false);
   log('in','Verbunden über '+l.kind);
   setTimeout(()=>{ if(devSel()==='fer')ferReady(); else if(devSel()==='fty')autoRead(); else detect(); },300);
 }
-function onLinkLost(){ log('e','Verbindung getrennt'); link=null; session=false; setStatus('Nicht verbunden'); $('#btnDisc').classList.add('hidden'); setBusy(false); }
-$('#btnDisc').onclick=async()=>{ if(link)await link.close(); onLinkLost(); };
+function onLinkLost(){ log('e','Verbindung getrennt'); link=null; session=false; setStatus('getrennt'); updConnBtn(); setBusy(false); }
 
 /* Einstellungen (werden im Gerät gemerkt) */
 const SETKEY='rse-fty-settings';
@@ -823,10 +894,13 @@ function loadSet(){ let s={}; try{s=JSON.parse(localStorage.getItem(SETKEY)||'{}
 const connMode=()=>$('input[name=conn]:checked').value;
 const ICO={ble:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',usb:'<path d="M12 2v14M8 6l4-4 4 4M7 12v3h10v-3M12 16v6"/>'};
 function updDev(){ const fer=devType()==='fer';
-  $('#ferBox').classList.toggle('hidden',!fer); $('#ftyBox').classList.toggle('hidden',fer); $('#ftyBox2').classList.toggle('hidden',fer);
-  document.querySelector('header .sub').textContent=fer?'Wireless NetControl FER1001 · Auslesen':'Landis+Gyr FTY · Auslesen per optischem Kopf';
+  $('#ferBox').classList.toggle('hidden',!fer); document.querySelectorAll('.stories .fty').forEach(x=>x.classList.toggle('hidden',fer)); $('#actFer').classList.toggle('hidden',!fer);
+  document.querySelectorAll('#tabbar [data-m=fty]').forEach(x=>x.classList.toggle('hidden',fer));
+  if(fer&&document.querySelector('#tabbar .act.hidden'))showTab('geraet');
+  $('#sub').textContent=fer?'Wireless NetControl FER1001':'Landis+Gyr FTY · optischer Kopf';
   if(link&&!busy){ session=false; link.setBaud(fer?9600:300,true).catch(e=>log('e',e.message)); } }
-function updConnBtn(){ updDev(); const m=connMode(); $('#connIco').innerHTML=ICO[m]; $('#connTxt').textContent=m==='ble'?'Bluetooth-Kopf verbinden':'Tastkopf (USB) verbinden'; }
+function updConnBtn(){ updDev(); const m=connMode(); $('#connIco').innerHTML=ICO[m]; $('#connTxt').textContent=link?'Trennen':'Verbinden'; $('#btnConn').classList.toggle('on',!!link);
+  $('#btnConn').title=link?'Verbindung trennen':(m==='ble'?'Bluetooth-Kopf verbinden':'Tastkopf (USB) verbinden')+' – danach wird automatisch ausgelesen'; }
 document.querySelectorAll('#setSheet input').forEach(i=>i.addEventListener('change',saveSet));
 $('#ferAddr').addEventListener('change',saveSet);
 $('#ferAddr').addEventListener('keydown',e=>{ if(e.key==='Enter')$('#actFer').click(); });
@@ -843,7 +917,7 @@ async function connectBle(){
     if(l){ try{ await l.connect(); connected(l); return; }catch(e){ log('in','Gespeicherter Kopf nicht erreichbar – Auswahl öffnen'); } }
     l=new BleLink(); await l.connect(); connected(l);
   }catch(e){
-    log('e',e.message); setStatus('Nicht verbunden');
+    log('e',e.message); setStatus('getrennt');
     if(e.name==='NotFoundError'&&/cancel/i.test(e.message))return;
     showMsg(e.name==='NotFoundError'?'Kein DvBTIR gefunden. Kopf eingeschaltet? Notfalls unter Einstellungen → Erweitert „Alle Bluetooth-Geräte anzeigen“.':esc(e.message),'err');
   }
@@ -858,7 +932,7 @@ async function openSerial(bt){
     const l=new SerialLink(port); await l.open(devType()==='fer'?9600:300); connected(l);
   }catch(e){ log('e',e.message); if(e.name!=='NotFoundError')showMsg(esc(e.message),'err'); }
 }
-$('#btnConn').onclick=()=>{ showMsg(''); connMode()==='ble'?connectBle():openSerial(false); };
+$('#btnConn').onclick=async()=>{ showMsg(''); if(link){ if(busy)return; try{await link.close()}catch(e){} if(link)onLinkLost(); return; } connMode()==='ble'?connectBle():openSerial(false); };
 loadSet();
 
 R.raw={};
