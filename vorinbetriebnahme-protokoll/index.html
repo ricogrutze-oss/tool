@@ -135,6 +135,12 @@
   .mangel:last-child{border-bottom:none;}
   .kl{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-right:4px; background:var(--field); color:var(--text-dim);}
   .kl-keine{background:var(--warn-soft); color:var(--warn);} .kl-frist{background:rgba(255,159,10,.16); color:#a15c00;} .kl-hinweis{background:var(--accent-soft); color:var(--accent);}
+  .nr-btn{display:block;margin:0 0 8px auto;font-size:12px;line-height:1;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer}
+  .nr-btn b{color:#d9534f;font-weight:700}
+  .nr-on > *:not(.nr-btn){display:none!important}
+  .nr-on{opacity:.75}
+  .nr-hidden{display:none!important}
+  .yn span.nrchip{flex:.9;font-size:12px;font-weight:500;color:var(--text-dim);border-color:var(--border)}
   .mangel .tol{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:13px; color:var(--text-dim);}
   .mangel .tol input[type=checkbox]{width:22px; height:22px;}
   .find{font-size:13.5px; padding:5px 0; line-height:1.35;}
@@ -217,7 +223,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v55<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v56<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -360,7 +366,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- RISO -->
   <div class="panel" id="panel-riso">
-    <div class="card">
+    <div class="card" data-nrkey="§riso">
       <h2>Isolationswiderstand (Riso)</h2>
       <div class="hint">Prüfspannung: 500 V DC. Jede Ader einzeln abklemmen, gegen alle anderen Adern und Erde messen, danach wieder anklemmen. Bei mehrfacher Messung jeweils den kleinsten gemessenen Wert eintragen.</div>
       <div id="risoFields"></div>
@@ -418,7 +424,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
     <div class="card" id="ibnVCard" style="display:none"></div>
     <div class="card">
       <h2>Zähler</h2>
-      <div id="zNrBox">
+      <div id="zNrBox" data-nrkey="§zn">
       <label>Foto Zähler (Typenschild, Barcode wird gelesen)</label>
       <div id="zaehlerPhotos"></div>
       <label style="margin-top:10px;">Zählernummer (aus Foto · Scan · Handeingabe)</label>
@@ -458,7 +464,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
       </details>
     </div>
 
-    <div class="card" id="standCard">
+    <div class="card" id="standCard" data-nrkey="§stand">
       <h2>Einbaustände</h2>
       <div class="row">
         <div><label>Bezug 1.8.0 (kWh)</label><input type="text" id="zs_ap" inputmode="decimal"></div>
@@ -467,7 +473,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
       <div class="status-line" id="zs_info"></div>
     </div>
 
-    <div class="card" id="zeigerCard">
+    <div class="card" id="zeigerCard" data-nrkey="§mw">
       <h2>Zeigerdiagramm (Wirkdiagramm)</h2>
       <div class="hint" style="margin-top:0;">Werte aus der Auslesung oder von Hand eintragen. φ = Winkel zwischen Spannung und Strom je Phase.</div>
       <div id="zeigerFields" style="margin-top:10px;"></div>
@@ -479,7 +485,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- MODEM -->
   <div class="panel" id="panel-modem">
-    <div class="card">
+    <div class="card" data-nrkey="§modem">
       <h2>Modem / Kommunikation</h2>
       <div id="modemKeinsRow"><label style="display:flex; gap:10px; align-items:center; margin:0 0 10px;"><input type="checkbox" id="modemKeins" style="width:auto; margin:0;"> <b>Kein Modem vorhanden</b></label></div>
       <label>Foto Modem (Barcode wird gelesen)</label>
@@ -503,7 +509,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- CHECKLISTE -->
   <div class="panel" id="panel-checkliste">
-    <div class="card" id="absicherungCard">
+    <div class="card" id="absicherungCard" data-nrkey="§absich">
       <h2>Spannungspfadsicherung</h2>
       <label>Sicherung</label>
       <div class="choice-group" id="choiceSicherung">
@@ -532,7 +538,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- FRE / EINSPEISEMANAGEMENT -->
   <div class="panel" id="panel-fae">
-    <div class="card">
+    <div class="card" data-nrkey="§fae" data-nrhide="#faeStages,#faeSummary">
       <h2>FRE – Einspeisemanagement</h2>
       <div class="hint" style="margin-top:0;">Ferngesteuerte Leistungsreduzierung der PV-Anlage (über 25 kW Einspeiseleistung, Niederspannung). Die Stufen 100 / 60 / 30 / 0 % werden am FAE einzeln geschaltet und die Einspeiseleistung am Zähler gemessen.</div>
       <label style="display:flex; gap:10px; align-items:center; margin:10px 0 0;"><input type="checkbox" id="fae_keins" style="width:22px;height:22px;flex:none;margin:0;"> <b>FAE nicht verbaut</b></label>
@@ -566,7 +572,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- NA-SCHUTZ -->
   <div class="panel" id="panel-na">
-    <div class="card">
+    <div class="card" data-nrkey="§na">
       <h2>NA-Schutz</h2>
       <div class="hint" style="margin-top:0;">Netz- und Anlagenschutz mit Kuppelschalter (Erzeugungsanlagen über 30 kW).</div>
       <label>Ergebnis</label>
@@ -583,7 +589,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
   <!-- ANLAUFPRÜFUNG -->
   <div class="panel" id="panel-anlauf">
-    <div class="card">
+    <div class="card" data-nrkey="§anlauf">
       <h2>Anlaufprüfung mit Prüfzähler</h2>
       <div class="hint" style="margin-top:0;" id="anlHint"></div>
       <label style="display:flex; gap:10px; align-items:center; margin:0 0 10px;"><input type="checkbox" id="anl_entf" style="width:auto; margin:0;"> <b>Nicht möglich – Anlage noch ohne Spannung</b></label>
@@ -688,7 +694,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 55</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 56</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -968,7 +974,7 @@ function scopeOk(s){ return (s||'all').split('+').every(k=> SCOPE[k] ? SCOPE[k](
 function visibleItems(){
   const out = [];
   if(!isPruefung()) return out;
-  CHECKLIST.forEach(cat=> cat.items.forEach(([id,label,hint,scope])=>{ if(scopeOk(scope) && F(itemFeld(id))) out.push({cat:cat.cat,id,label,hint}); }));
+  CHECKLIST.forEach(cat=> cat.items.forEach(([id,label,hint,scope])=>{ if(scopeOk(scope) && F(itemFeld(id)) && !(state.checklist[id] && state.checklist[id].nr)) out.push({cat:cat.cat,id,label,hint}); }));
   return out;
 }
 // Die Bewertungsmatrix gilt nur für Niederspannungsanlagen; bei MS/HS gibt es keine Zuordnung (konservative Standardeinstufung)
@@ -987,11 +993,12 @@ function hostOf(id){
   if(h==='wandler') return wandlerHostPanelId() ? 'wandler' : 'checkliste';
   return h;
 }
-function chkAnswered(id){ const c=state.checklist[id]; return !!(c && (c.checked||c.nein)); }
-function setChk(id,v){ const c=state.checklist[id]; c.checked=(v==='ja'); c.nein=(v==='nein'); }
-function paintYn(id){ const y=document.getElementById('yn-'+id); if(!y) return; const c=state.checklist[id]||{}; y.querySelectorAll('span').forEach(sp=>sp.classList.toggle('on', (sp.dataset.v==='ja'&&!!c.checked)||(sp.dataset.v==='nein'&&!!c.nein&&!c.checked))); }
+function chkAnswered(id){ const c=state.checklist[id]; return !!(c && (c.checked||c.nein||c.nr)); }
+function setChk(id,v){ const c=state.checklist[id]; c.checked=(v==='ja'); c.nein=(v==='nein'); c.nr=(v==='nr'); }
+function paintYn(id){ const y=document.getElementById('yn-'+id); if(!y) return; const c=state.checklist[id]||{}; y.querySelectorAll('span').forEach(sp=>sp.classList.toggle('on', (sp.dataset.v==='ja'&&!!c.checked)||(sp.dataset.v==='nein'&&!!c.nein&&!c.checked)||(sp.dataset.v==='nr'&&!!c.nr))); }
 function itemsDone(host){ return visibleItems().filter(i=>hostOf(i.id)===host).every(i=>chkAnswered(i.id)); }
-function absicherungVisible(){ return hasWandlerAny() && F('spsich'); }
+function absicherungVisible0(){ return hasWandlerAny() && F('spsich'); }
+function absicherungVisible(){ return absicherungVisible0() && !nrOn('§absich'); }
 
 // NS (bis 1 kV): keine Bürdemessung der Wandler (Wunsch Rico, 03.11.2026)
 function hasBuerde(){ return state.ebene!=='NS' && F('buerde'); }
@@ -1057,7 +1064,8 @@ function F(feld){
 function ctInput(){ return hasCtPanel() && (F('ct_sn') || F('ct_data')); }
 function vtInput(){ return hasVtPanel() && F('vt'); }
 function kombiInput(){ return hasKombiPanel() && F('kombi'); }
-function risoInput(){ return hasRiso() && F('riso'); }
+function risoInput0(){ return hasRiso() && F('riso'); }
+function risoInput(){ return risoInput0() && !nrOn('§riso'); }
 function buerdeInput(){ return hasBuerde() && F('buerde'); }
 // Checkliste-Reiter nur, wenn er Punkte hat (ohne Rückgriff auf activePanels, sonst Endlosschleife)
 function checklisteHatPunkte(){
@@ -1065,7 +1073,8 @@ function checklisteHatPunkte(){
   return visibleItems().some(i=>{ const h = ITEM_HOST[i.id]; return !h || (h==='wandler' && !wandlerPanel); });
 }
 // Anlaufprüfung mit Prüfzähler: überall, wo Wandler im Zählpunkt arbeiten (halbindirekt, MS, HS), außer bei der Vorinbetriebnahme (Anlage spannungsfrei)
-function anlaufNeeded(){ return !!state.vorgang && hasWandlerAny() && state.vorgang!=='vor' && F('anlauf'); }
+function anlaufNeeded0(){ return !!state.vorgang && hasWandlerAny() && state.vorgang!=='vor' && F('anlauf'); }
+function anlaufNeeded(){ return anlaufNeeded0() && !nrOn('§anlauf'); }
 // Block „Inbetriebnahme nach Vorinbetriebnahme“: was übernommen ist und was heute noch geprüft wird
 const FELD_LABEL = {c_pk:'Prüfklemme', c_bed:'Bedienbereich am Zähler', c_plomb:'Plombierung', c_ui:'Spannungs- und Stromprüfung', spsich:'Spannungspfadsicherung', zn:'Zählernummer mit Foto', stand:'Einbaustände 1.8.0 / 2.8.0', mw:'Zeigerdiagramm', modem:'Modem / SMGW', anlauf:'Anlaufprüfung mit Prüfzähler', c_kunde:'Kundenanlage', fae:'FRE', na:'NA-Schutz'};
 function buildIbnVCard(){
@@ -1141,15 +1150,15 @@ const PANEL_DEFS = [
   {id:'setup', label:'Start'},
   {id:'nach', label:'Nachprüfung', cond:()=> showNach()},
   {id:'checkliste', label:'Checkliste', cond:()=> isPruefung() && checklisteHatPunkte()},
-  {id:'riso', label:'Riso', cond:()=> risoInput()},
+  {id:'riso', label:'Riso', cond:()=> risoInput0()},
   {id:'ct', label:'Stromwandler', cond:()=> ctInput()},
   {id:'vt', label:'Spannungswandler', cond:()=> vtInput()},
   {id:'kombi', label:'Kombiwandler', cond:()=> kombiInput()},
   {id:'modem', label:'Modem', cond:()=> isPruefung() && F('modem')},
   {id:'zaehler', label:'Zähler', cond:()=> isPruefung() && (F('zn')||F('stand')||F('mw')||F('c_ui'))},
-  {id:'anlauf', label:'Anlaufprüfung', cond:()=> anlaufNeeded()},
-  {id:'fae', label:'FRE', cond:()=> faeNeeded()},
-  {id:'na', label:'NA-Schutz', cond:()=> naNeeded()},
+  {id:'anlauf', label:'Anlaufprüfung', cond:()=> anlaufNeeded0()},
+  {id:'fae', label:'FRE', cond:()=> faeNeeded0()},
+  {id:'na', label:'NA-Schutz', cond:()=> naNeeded0()},
   {id:'ende', label:'Abschluss-Check', cond:()=> isPruefung()},
   {id:'abschluss', label:'Abschluss'},
 ];
@@ -1171,6 +1180,21 @@ function renderStepNav(){
   });
 }
 function updateStepCompletionUI(){ renderStepNav(); }
+/* ---- „nicht relevant“: kleines graues Feld an jeder Stelle (Karte / Wandler-Block); blendet aus, zählt als erledigt, erscheint auf keinem Protokoll ---- */
+function nrInject(){
+  document.querySelectorAll('[data-nrkey]').forEach(el=>{
+    const key = el.dataset.nrkey, on = nrOn(key);
+    let b = el.querySelector(':scope > .nr-btn');
+    if(!b){
+      b = document.createElement('button'); b.type = 'button'; b.className = 'nr-btn';
+      b.onclick = ()=>{ const m = nrMap(); if(m[key]) delete m[key]; else m[key] = true; saveDraft(); nrInject(); try{ updateStepCompletionUI(); }catch(e){} };
+      el.insertBefore(b, el.firstChild);
+    }
+    b.innerHTML = on ? '<b>✕</b> nicht relevant – antippen zum Einblenden' : '<b>✕</b> nicht relevant';
+    el.classList.toggle('nr-on', on);
+    (el.dataset.nrhide||'').split(',').filter(Boolean).forEach(sel=>document.querySelectorAll(sel).forEach(x=>x.classList.toggle('nr-hidden', on)));
+  });
+}
 
 function showStepByIndex(i){
   const panels = activePanels();
@@ -1194,6 +1218,7 @@ function showStepByIndex(i){
   if(panels[i].id==='kombi') buildKombiBlocks();
   refreshChecklistVisibility();
   if(panels[i].id==='abschluss'){ buildSummary(); buildPhotoGallery(); buildExtraPhotos(); buildErgebnis(); }
+  nrInject();
   window.scrollTo(0,0);
 }
 
@@ -1213,16 +1238,16 @@ function isStepComplete(id){
     case 'nach': return !!(state.nachpruefung.items.length && state.nachpruefung.items.every(i=>i.status));
     case 'riso': {
       const need = ['iL1','iL2','iL3','uL1','uL2','uL3'];
-      return need.every(k=>state.riso[k]);
+      return nrOn('§riso') || need.every(k=>state.riso[k]);
     }
-    case 'ct': return !!(state.ct && (!F('ct_data') || (state.ct.primaer && state.ct.sekundaer)) && (!F('ct_sn') || state.ct.phases.every(p=>p.seriennummer))) && (wandlerHostPanelId()!=='ct' || itemsDone('wandler'));
-    case 'vt': return !!(state.vt && state.vt.primaer && state.vt.sekundaer && state.vt.phases.every(p=>p.seriennummer)) && (wandlerHostPanelId()!=='vt' || itemsDone('wandler'));
+    case 'ct': return !!(state.ct && (!F('ct_data') || (state.ct.primaer && state.ct.sekundaer)) && (!F('ct_sn') || state.ct.phases.every(p=>p.seriennummer || nrOn('§blk:ct-'+p.rid)))) && (wandlerHostPanelId()!=='ct' || itemsDone('wandler'));
+    case 'vt': return !!(state.vt && state.vt.primaer && state.vt.sekundaer && state.vt.phases.every(p=>p.seriennummer || nrOn('§blk:vt-'+p.rid))) && (wandlerHostPanelId()!=='vt' || itemsDone('wandler'));
     case 'kombi': return !!(state.kombi && state.kombi.primaerA && state.kombi.sekundaerA && state.kombi.primaerV && state.kombi.sekundaerV && state.kombi.phases.every(p=>p.seriennummer)) && (wandlerHostPanelId()!=='kombi' || itemsDone('wandler'));
-    case 'zaehler': return !!((!F('zn') || state.zaehler.z_nummer) && (!F('stand') || state.zaehler.stand.ap)) && itemsDone('zaehler');
-    case 'anlauf': return anlEntf() || anlFehler()!=null;
-    case 'fae': return faeComplete();
-    case 'na': return naComplete();
-    case 'modem': return !!(state.modem.keins || state.modem.sim || state.modem.notizen);
+    case 'zaehler': return !!((!F('zn') || nrOn('§zn') || state.zaehler.z_nummer) && (!F('stand') || nrOn('§stand') || state.zaehler.stand.ap)) && itemsDone('zaehler');
+    case 'anlauf': return nrOn('§anlauf') || anlEntf() || anlFehler()!=null;
+    case 'fae': return nrOn('§fae') || faeComplete();
+    case 'na': return nrOn('§na') || naComplete();
+    case 'modem': return nrOn('§modem') || !!(state.modem.keins || state.modem.sim || state.modem.notizen);
     case 'checkliste': {
       return itemsDone('checkliste');
     }
@@ -1940,7 +1965,7 @@ function bindGroupFields(prefix, groupObj){
 function phaseBlockHtml(prefix, p){
   const base = prefix+'-'+p.rid;
   const blk = prefix==='ct' && !!state.ctBlock, folge = blk && state.ct.phases[0]!==p;
-  return `<div class="device-block${folge?' serhide':''}">
+  return `<div class="device-block${folge?' serhide':''}" data-nrkey="§blk:${base}">
     <h4>${blk ? (folge ? p.label+' (Bürde)' : 'Block-Wandler L1–L3 (eine Seriennummer)') : p.label}</h4>
     <label>Foto Typenschild (Barcode wird gelesen)</label>
     <div id="photos-${base}"></div>
@@ -2247,7 +2272,7 @@ function buildChecklist(){
         <div style="flex:1;">
           <div class="txt">${label}</div>
           ${itemHint ? `<div class="hint" style="margin-top:2px;">${itemHint}</div>` : ''}
-          <div class="yn" id="yn-${id}" style="margin-top:8px;"><span data-v="ja">Ja</span><span data-v="nein">Nein</span></div>
+          <div class="yn" id="yn-${id}" style="margin-top:8px;"><span data-v="ja">Ja</span><span data-v="nein">Nein</span><span data-v="nr" class="nrchip">nicht relevant</span></div>
           ${(BEWERTUNG[id]&&BEWERTUNG[id].variants) ? `<div id="varwrap-${id}" style="margin-top:6px;"><label style="margin:0 0 3px;">Falls nicht erfüllt:</label><select id="var-${id}"><option value="">– wählen –</option>${Object.entries(BEWERTUNG[id].variants).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>` : ''}
           <span class="note-toggle" data-id="${id}">+ Notiz</span>
           <div class="note-field" id="notefield-${id}"><textarea id="note-${id}"></textarea></div>
@@ -2258,7 +2283,7 @@ function buildChecklist(){
   Object.keys(state.checklist).forEach(id=>{
     const yn = document.getElementById('yn-'+id); if(!yn) return;
     paintYn(id);
-    yn.querySelectorAll('span').forEach(sp=>{ sp.onclick = ()=>{ const c=state.checklist[id]; const cur = c.checked?'ja':(c.nein?'nein':''); setChk(id, cur===sp.dataset.v ? '' : sp.dataset.v); paintYn(id); syncVariantUi(id); saveDraft(); updateStepCompletionUI(); updateCatCounts(); }; });
+    yn.querySelectorAll('span').forEach(sp=>{ sp.onclick = ()=>{ const c=state.checklist[id]; const cur = c.checked?'ja':(c.nein?'nein':(c.nr?'nr':'')); setChk(id, cur===sp.dataset.v ? '' : sp.dataset.v); paintYn(id); syncVariantUi(id); saveDraft(); updateStepCompletionUI(); updateCatCounts(); }; });
     const vs = document.getElementById('var-'+id);
     if(vs){ vs.value = state.checklist[id].variant||''; vs.addEventListener('change', e=>{ state.checklist[id].variant=e.target.value; saveDraft(); updateStepCompletionUI(); }); syncVariantUi(id); }
     const note = document.getElementById('note-'+id);
@@ -2308,7 +2333,7 @@ function refreshChecklistVisibility(){
   });
   // Absicherung: nur bei Wandlermessung; Schmelzsicherung nur bei NS
   const card = document.getElementById('absicherungCard');
-  card.style.display = absicherungVisible() ? '' : 'none';
+  card.style.display = absicherungVisible0() ? '' : 'none';
   document.querySelectorAll('#choiceSicherung .choice').forEach(el=>{
     const hide = el.dataset.val==='schmelz' && state.ebene!=='NS';
     el.style.display = hide ? 'none' : '';
@@ -2355,7 +2380,7 @@ function buildSummary(){
   if(isPruefung()){
     html += L('Messart', ({direkt:'Direktmessung',halbindirekt:'Halbindirekt',wandler:'Wandlermessung',kombiwandler:'Kombiwandler'}[state.messart])||'–') + L('Zählernummer', state.zaehler.z_nummer||'–')
       + (hasWandlerAny() ? L('Wandlerfaktor', wfEff()||'–') : '')
-      + (hasRiso() ? L('Riso (kleinster Wert)', risoMin!=null ? risoMin+' MΩ' : '–') : '')
+      + (hasRiso() && !nrOn('§riso') ? L('Riso (kleinster Wert)', risoMin!=null ? risoMin+' MΩ' : '–') : '')
       + L('Checkliste', done+' / '+items.length+' erledigt');
   } else {
     const it = state.nachpruefung.items;
@@ -2483,9 +2508,8 @@ function gatherMaengel(){
 }
 
 function nrMap(){ if(!state.abschluss.nichtRel) state.abschluss.nichtRel = {}; return state.abschluss.nichtRel; }
-function offenSkippable(t){ return t!=='Unterschrift fehlt' && t!=='Art des Termins wählen'; }
-function gatherOffen(){ const nr = nrMap(); return gatherOffenRaw().filter(t=>!nr[t]); }          // offen = fehlt und nicht als „nicht relevant“ markiert
-function gatherNichtRel(){ const nr = nrMap(); return gatherOffenRaw().filter(t=>nr[t] && offenSkippable(t)); }
+function nrOn(k){ return !!(state.abschluss && state.abschluss.nichtRel && state.abschluss.nichtRel[k]); }
+function gatherOffen(){ return gatherOffenRaw(); }
 function gatherOffenRaw(){   // fehlende Eingaben des Prüfers (keine Mängel der Anlage)
   const o = [];
   if(!state.vorgang){ o.push('Art des Termins wählen'); return o; }
@@ -2494,14 +2518,15 @@ function gatherOffenRaw(){   // fehlende Eingaben des Prüfers (keine Mängel de
     if(kombiNach()) state.nachpruefung.items.forEach(it=>{ if(!it.status) o.push('Früheren Mangel abhaken: '+it.text); });
     if(!state.ebene || !state.messart) o.push('Spannungsebene / Messart wählen');
     wandlerGruppen().forEach(g=>{
+      if(/^(ct|vt)\d$/.test(g.key)){ const ph = (g.key.slice(0,2)==='ct'?state.ct:state.vt).phases[+g.key[2]]; if(ph && nrOn('§blk:'+g.key.slice(0,2)+'-'+ph.rid)) return; }
       if(g.inp && !g.serial && !g.blockFolge) o.push(g.label+': Seriennummer fehlt');
       if(g.inp && hasBuerde() && !computeBuerdeErgebnis(g.soll, g.gem)) o.push(g.label+': Bürdemessung fehlt');
     });
     if(risoInput()) ['iL1','iL2','iL3','uL1','uL2','uL3'].forEach(k=>{ if(parseNum(state.riso[k])==null) o.push('Riso '+k.replace('iL','Strom L').replace('uL','Spannung L')+' fehlt'); });
-    if(F('zn') && !state.zaehler.z_nummer) o.push('Zählernummer fehlt');
-    if(F('stand') && !state.zaehler.stand.ap) o.push('Einbaustand (Wirkenergie Bezug) fehlt');
+    if(F('zn') && !nrOn('§zn') && !state.zaehler.z_nummer) o.push('Zählernummer fehlt');
+    if(F('stand') && !nrOn('§stand') && !state.zaehler.stand.ap) o.push('Einbaustand (Wirkenergie Bezug) fehlt');
     if(anlaufNeeded() && !anlEntf() && anlFehler()==null) o.push('Anlaufprüfung: Fehler in % fehlt');
-    if(F('mw') && isLive() && hasFullReadout()){ const zs=(state.zaehler.zeiger||{}).status; if(zs==null||zs==='leer'||zs==='unvollstaendig') o.push('Zeigerdiagramm: Werte unvollständig'); }
+    if(F('mw') && !nrOn('§mw') && isLive() && hasFullReadout()){ const zs=(state.zaehler.zeiger||{}).status; if(zs==null||zs==='leer'||zs==='unvollstaendig') o.push('Zeigerdiagramm: Werte unvollständig'); }
     if(absicherungVisible() && !state.absicherung.sicherung) o.push('Absicherung nicht angegeben');
     visibleItems().forEach(({id})=>{ const d=BEWERTUNG[id], c=state.checklist[id]||{}; if(d && d.variants && c.nein && !c.checked && !c.variant) o.push(d.komp+': Wirksamkeit der Schutzmaßnahme angeben'); });
     visibleItems().filter(i=>!chkAnswered(i.id)).forEach(i=>o.push('Checkliste: '+i.label+' – nicht beantwortet'));
@@ -2545,14 +2570,8 @@ function buildErgebnis(){
         + '</div>';
     }).join('');
   }
-  const nrl = gatherNichtRel();
   if(r.offen.length){
-    const sk = r.offen.filter(offenSkippable);
-    html += '<h3>Noch offen (Eingaben fehlen)</h3>' + r.offen.map(t=>`<div class="mangel" style="color:var(--text-dim);display:flex;gap:8px;align-items:center;justify-content:space-between;"><span>${esc(t)}</span>`+(offenSkippable(t)?`<button type="button" class="btn btn-sm" data-nr="${esc(t)}" style="flex:none">nicht relevant</button>`:'')+`</div>`).join('')
-      + (sk.length ? '<button type="button" class="btn btn-block" id="nrAll" style="margin-top:8px;">Alles Offene für diese Anlage als nicht relevant markieren</button>' : '');
-  }
-  if(nrl.length){
-    html += '<h3>Für diese Anlage nicht relevant / nicht geprüft</h3>' + nrl.map(t=>`<div class="mangel" style="color:var(--text-dim);display:flex;gap:8px;align-items:center;justify-content:space-between;"><span>${esc(t)}</span><button type="button" class="btn btn-sm" data-nrun="${esc(t)}" style="flex:none">rückgängig</button></div>`).join('');
+    html += '<h3>Noch offen (Eingaben fehlen)</h3>' + r.offen.map(t=>`<div class="mangel" style="color:var(--text-dim);">${esc(t)}</div>`).join('');
   }
   const box = document.getElementById('maengelListe');
   box.innerHTML = html;
@@ -2561,9 +2580,6 @@ function buildErgebnis(){
       c.onclick = ()=>{ state.abschluss.teil[g.dataset.key] = c.dataset.v; saveDraft(); buildErgebnis(); };
     });
   });
-  box.querySelectorAll('[data-nr]').forEach(b=> b.onclick = ()=>{ nrMap()[b.dataset.nr] = true; saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} });
-  box.querySelectorAll('[data-nrun]').forEach(b=> b.onclick = ()=>{ delete nrMap()[b.dataset.nrun]; saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} });
-  const nra = document.getElementById('nrAll'); if(nra) nra.onclick = ()=>{ r.offen.filter(offenSkippable).forEach(t=>{ nrMap()[t] = true; }); saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} };
   document.getElementById('fristWrap').style.display = r.frist.length ? '' : 'none';
   state.abschluss.frist = fristIso();
   document.getElementById('fristDate').value = state.abschluss.frist;
@@ -3039,9 +3055,9 @@ function ratioText(g){ return (g && g.primaer && g.sekundaer) ? g.primaer+'/'+g.
 function collectPhotos(){
   const out = [];
   const add = (src,label)=>{ if(src) out.push({src:src,label:label}); };
-  (state.zaehler.photos||[]).forEach((p,i)=>add(p,'Zähler '+(i+1)));
+  if(!nrOn('§zn')) (state.zaehler.photos||[]).forEach((p,i)=>add(p,'Zähler '+(i+1)));
   if(anlaufNeeded() && state.anlauf) add(state.anlauf.photo,'Anlaufprüfung Prüfzähler');
-  (state.modem.photos||[]).forEach(p=>add(p,'Modem'));
+  if(!nrOn('§modem')) (state.modem.photos||[]).forEach(p=>add(p,'Modem'));
   const grp = g=> g && g.phases.forEach(p=>{ (p.photos||[]).forEach((ph,i)=>add(ph,p.label+' – Typenschild '+(i+1))); if(hasBuerde()) add(p.buerdePhoto,p.label+' – Bürdemessung'); });
   if(hasCtPanel()) grp(state.ct);
   if(hasVtPanel()) grp(state.vt);
@@ -3058,6 +3074,7 @@ function tile(k,v){ return '<div><small>'+esc(k)+'</small><b>'+esc(v||'–')+'</
 function g2(l, r){ return (l||r) ? '<div class="g2"><div>'+(l||'')+'</div><div>'+(r||'')+'</div></div>' : ''; }
 function ebeneText(){ return state.ebene==='NS' ? 'Niederspannung' : state.ebene==='MS' ? '20 kV' : state.ebene==='HS' ? '110 kV' : (state.ebene||'–'); }
 function wandSec(title, ratio, klasse, buerde, rows, withRiso){
+  if(!rows.length) return '';
   const bu = hasBuerde();
   const head = '<tr><th>Ph.</th><th>Serien-Nr.</th>'+(bu?'<th class="n">Bürde VA</th><th>Auslastung</th>':'')+(withRiso?'<th class="n">Riso MΩ</th>':'')+'</tr>';
   const body = rows.map(r=>{
@@ -3069,11 +3086,11 @@ function wandSec(title, ratio, klasse, buerde, rows, withRiso){
   return sec(title, esc((ratio||'–')+' · Kl. '+(klasse||'–')+(bu?' · Bürde '+(buerde||'–')+' VA':'')), '<table>'+head+body+'</table>');
 }
 function wandlerSecs(){
-  const rr = hasRiso(); let strom = '', spann = '';
+  const rr = hasRiso() && !nrOn('§riso'); let strom = '', spann = '';
   if(hasCtPanel() && state.ct) strom = wandSec(state.ctBlock?'Block-Wandler (Strom)':'Stromwandler', ratioText(state.ct), state.ct.klasse, state.ct.sollbuerde,
-    state.ct.phases.map((p,i)=>({label:'L'+(i+1), serial:p.seriennummer, gem:p.gemessenebuerde, riso:state.riso['iL'+(i+1)]})), rr);
+    state.ct.phases.map((p,i)=>({label:'L'+(i+1), serial:p.seriennummer, gem:p.gemessenebuerde, riso:state.riso['iL'+(i+1)], nr:nrOn('§blk:ct-'+p.rid)})).filter(r=>!r.nr), rr);
   if(hasVtPanel() && state.vt) spann = wandSec('Spannungswandler', ratioText(state.vt), state.vt.klasse, state.vt.sollbuerde,
-    state.vt.phases.map((p,i)=>({label:'L'+(i+1), serial:p.seriennummer, gem:p.gemessenebuerde, riso:state.riso['uL'+(i+1)]})), rr);
+    state.vt.phases.map((p,i)=>({label:'L'+(i+1), serial:p.seriennummer, gem:p.gemessenebuerde, riso:state.riso['uL'+(i+1)], nr:nrOn('§blk:vt-'+p.rid)})).filter(r=>!r.nr), rr);
   if(hasKombiPanel() && state.kombi){
     const k = state.kombi;
     strom = wandSec('Kombiwandler – Stromteil', ratioText({primaer:k.primaerA,sekundaer:k.sekundaerA}), k.klasseA, k.buerdeA,
@@ -3084,11 +3101,12 @@ function wandlerSecs(){
   return g2(strom, spann);
 }
 function einbauSec(){
-  if(!F('stand') && !F('zn')) return '';
+  const zOn = F('zn') && !nrOn('§zn'), sOn = F('stand') && !nrOn('§stand');
+  if(!zOn && !sOn) return '';
   const z = state.zaehler, st = z.stand;
   return sec('Einbaustände', esc(st.zeit||''),
-    '<table><tr><th>Zähler</th><th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th></tr>'
-    + '<tr><td>'+esc(z.z_nummer||'–')+'</td><td class="n">'+esc(st.ap||'–')+'</td><td class="n">'+esc(st.am||'–')+'</td></tr></table>');
+    '<table><tr>'+(zOn?'<th>Zähler</th>':'')+(sOn?'<th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th>':'')+'</tr>'
+    + '<tr>'+(zOn?'<td>'+esc(z.z_nummer||'–')+'</td>':'')+(sOn?'<td class="n">'+esc(st.ap||'–')+'</td><td class="n">'+esc(st.am||'–')+'</td>':'')+'</tr></table>');
 }
 function freSec(){
   if(!faeShown()) return '';
@@ -3105,7 +3123,7 @@ function freSec(){
   return sec('Einspeisemanagement (FRE)', '', h);
 }
 function auslSec(){
-  if(!isLive() || !hasFullReadout() || !F('mw')) return '';
+  if(!isLive() || !hasFullReadout() || !F('mw') || nrOn('§mw')) return '';
   const res = state.zaehler.zeiger || {status:'leer',findings:[]};
   if(res.status==='leer') return '';
   const mw = state.zaehler.mw, warns = (res.findings||[]).filter(f=>f.level==='warn');
@@ -3233,7 +3251,7 @@ function internKacheln(){
     + tile('Bezug', s.bezug ? s.bezug+' kW' : '–')
     + tile('Einspeisung', s.einspeise ? s.einspeise+' kW' : '–')
     + tile('Zähler', z.z_nummer)
-    + tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test)
+    + (nrOn('§modem') ? '' : tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test))
     + tile('Wandlerfaktor', hasWandlerAny() ? (wfEff()||'–') : '–')
     + tile('HarNES-Nr.', s.id);
 }
@@ -3349,7 +3367,8 @@ function faeS(){
   FAE_STUFEN.forEach(([k])=>{ if(!f.st[k]) f.st[k] = {val:'', bezug:false, na:false}; if(!Array.isArray(f.st[k].photos)) f.st[k].photos = []; });
   return f;
 }
-function faeNeeded(){ return !!state.vorgang && state.vorgang!=='vor' && state.ebene==='NS' && F('fae') && (parseNum(state.standort.einspeise)||0) > 25; }
+function faeNeeded(){ return faeNeeded0() && !nrOn('§fae'); }
+function faeNeeded0(){ return !!state.vorgang && state.vorgang!=='vor' && state.ebene==='NS' && F('fae') && (parseNum(state.standort.einspeise)||0) > 25; }
 function faeShown(){ return faeNeeded(); }
 function fmtKw(v, d){ return (v==null||!isFinite(v)) ? '–' : v.toFixed(d==null?2:d).replace('.',','); }
 function faeCalc(){
@@ -3587,7 +3606,8 @@ function naS(){
   if(n.typ==null) n.typ = ''; if(!n.status) n.status = '';
   return n;
 }
-function naNeeded(){ return faeNeeded() && F('na') && (parseNum(state.standort.einspeise)||0) > 30; }
+function naNeeded0(){ return faeNeeded0() && F('na') && (parseNum(state.standort.einspeise)||0) > 30; }
+function naNeeded(){ return naNeeded0() && !nrOn('§na'); }
 function naSt(){ const s = naS().status; if(state.ohneSpannung) return (s==='da'||s==='fehlt') ? s : ''; return s==='da' ? '' : s; }
 function naComplete(){ return !naNeeded() || !!naSt(); }
 function naMaengel(list){
@@ -3761,9 +3781,9 @@ async function openFinish(){
   const r = computeErgebnis();
   finishLine(r.label, 'finish-res');
   if(r.offen.length){ finishLine('Noch nicht vollständig dokumentiert:', 'finish-warn'); r.offen.slice(0,8).forEach(t=>finishLine('• '+t,'finish-warn')); if(r.offen.length>8) finishLine('… und '+(r.offen.length-8)+' weitere','finish-warn'); }
-  const unans = visibleItems().filter(i=>!chkAnswered(i.id) && !nrMap()['Checkliste: '+i.label+' – nicht beantwortet']);
+  const unans = visibleItems().filter(i=>!chkAnswered(i.id));
   if(unans.length){
-    finishLine('Checkliste unvollständig: '+unans.length+' Punkt(e) noch nicht mit Ja oder Nein beantwortet. Bitte beantworten oder unter Ergebnis als „nicht relevant“ markieren.','finish-warn');
+    finishLine('Checkliste unvollständig: '+unans.length+' Punkt(e) noch nicht mit Ja oder Nein beantwortet. Bitte beantworten oder bei dem Punkt „nicht relevant“ wählen.','finish-warn');
     unans.slice(0,6).forEach(i=>finishLine('• '+i.label,'finish-warn')); if(unans.length>6) finishLine('… und '+(unans.length-6)+' weitere','finish-warn');
     return;
   }
