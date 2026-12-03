@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v52<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v53<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -688,7 +688,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 52</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 53</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -3506,9 +3506,9 @@ function faePulseOpen(k){
   ov.innerHTML = '<div class="modal-box"><h2>Impulse messen</h2>'
     + '<label>Zählerkonstante (Impulse je kWh)</label><input type="text" inputmode="decimal" id="fpKonst" value="'+esc(f.konst)+'">'
     + (WF>1 ? '<div class="hint" style="margin-bottom:4px">Wandlermessung: Wandlerfaktor '+WF+' wird mit eingerechnet (Leistung primär).</div>' : '')
-    + '<div class="fm" id="fpMode" style="display:none"><span data-m="tap" class="on">Antippen</span></div>'
+    + '<div class="fm" id="fpMode" style="display:none"><span data-m="cam" class="on">Kamera (LED)</span></div>'
     + '<div id="fpCam" style="display:none;margin-top:10px;position:relative"><video id="fpVid" playsinline muted style="width:100%;border-radius:12px;background:#000;max-height:220px"></video><div style="position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #86bc25;border-radius:8px;pointer-events:none"></div><div class="hint">Zähler-LED in das grüne Quadrat halten und ruhig bleiben. Geeignet bis etwa 10 Impulse pro Sekunde.</div></div>'
-    + '<div id="fpTap" style="margin-top:10px"><button type="button" class="btn btn-primary btn-block" id="fpBtn" style="min-height:90px;font-size:18px">Bei jedem LED-Impuls tippen</button></div>'
+    + '<div id="fpTap" style="display:none;margin-top:10px"><button type="button" class="btn btn-primary btn-block" id="fpBtn" style="min-height:90px;font-size:18px">Bei jedem LED-Impuls tippen</button></div>'
     + '<div id="fpOut" class="status-line" style="font-size:16px;margin-top:10px">Impulse: 0</div>'
     + '<div class="modal-actions" style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="fpReset" style="flex:1">Neu</button><button class="btn" id="fpCancel" style="flex:1">Abbrechen</button><button class="btn btn-primary" id="fpOk" style="flex:1" disabled>Übernehmen</button></div></div>';
   document.body.appendChild(ov);
@@ -3520,6 +3520,7 @@ function faePulseOpen(k){
     ov.querySelector('#fpOut').textContent = 'Impulse: '+st.ts.length+(kw!=null ? ' · Leistung: '+fmtKw(kw)+' kW' : (konst()>0 ? ' (mind. 3 nötig)' : ' (Zählerkonstante eintragen)'));
     ov.querySelector('#fpOk').disabled = kw==null;
   };
+  st.mode = 'cam';
   const stopCam = ()=>{ cancelAnimationFrame(st.raf); if(st.stream){ st.stream.getTracks().forEach(t=>t.stop()); st.stream = null; } };
   const close = ()=>{ stopCam(); ov.remove(); _fp = null; };
   ov.querySelector('#fpKonst').oninput = upd;
@@ -3554,9 +3555,10 @@ function faePulseOpen(k){
         st.raf = requestAnimationFrame(loop);
       };
       loop();
-    }catch(err){ ov.querySelector('#fpOut').textContent = 'Kamera nicht verfügbar – bitte „Antippen“ nutzen oder den Wert von Hand eintragen.'; }
+    }catch(err){ ov.querySelector('#fpOut').textContent = 'Kamera nicht verfügbar – bitte Kamerazugriff erlauben oder den Wert von Hand eintragen.'; }
   };
   upd();
+  ov.querySelector('#fpMode span').click();   // Kamera (LED) sofort starten
 }
 
 
