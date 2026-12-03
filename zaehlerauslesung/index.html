@@ -150,12 +150,8 @@ th,td{border-bottom:.5px solid var(--line)}
 
 /* ---- Hell/Dunkel + Zeiger-Vollbild ---- */
 html[data-theme=light]{--bg:#f2f2f7;--card:#fff;--fill:#ececf1;--fg:#000;--mut:rgba(60,60,67,.65);--line:rgba(60,60,67,.2);--acc:#4f8a14;--accT:rgba(79,138,20,.12);--acc2:rgba(79,138,20,.12);--ok:#1e9e3e;--warn:#a86f00;--err:#d93025;--grid:#d8d8de;--l1:#e3a800;--l2:#1e9e3e;--l3:#8e3fd1;color-scheme:light}
-html[data-theme=light] header{background:rgba(255,255,255,.82)}
-html[data-theme=light] .ctl .menu,html[data-theme=light] .cfg,html[data-theme=light] .wfMain,html[data-theme=light] #logbox{background:#f2f2f7}
 html[data-theme=light] .chk input[type=checkbox]{background:#d1d1d6}
-html[data-theme=light] .tabs button.act{background:#ececf1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 html[data-theme=light] button.pri{color:#fff}
-html[data-theme=light] .pill.on{background:rgba(30,158,62,.14)}
 html[data-theme=light] .chkList .ic{color:#fff}
 html[data-theme=light] dialog#wfDlg::backdrop{background:rgba(0,0,0,.35)}
 .phBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -172,21 +168,107 @@ body.phFull #tab-zeiger{display:block!important}
 body.phFull main{max-width:1100px;padding-top:8px;padding-bottom:24px}
 body.phFull .phBar{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0;margin:0 0 8px}
 @media(min-width:800px){body.phFull #tab-zeiger{display:grid!important;grid-template-columns:minmax(380px,1fr) minmax(380px,1fr);gap:12px;align-items:start}body.phFull #tab-zeiger .phBar{grid-column:1/-1}body.phFull #tab-zeiger .card{margin-bottom:0}}
+
+/* ---- Instagram-Stil: flache Abschnitte, runde Aktions-Symbole, feste Symbolleiste unten, Bottom-Sheet ---- */
+:root{--bg:#000;--card:#000;--fill:#262626;--fg:#f5f5f5;--mut:#a8a8a8;--line:#2e2e2e;--acc:#8cc63f;--accT:rgba(140,198,63,.16);--acc2:rgba(140,198,63,.16);--ok:#34d27b;--warn:#ffcc00;--err:#ff5c5c;--grid:#2a2a2a;--sheet:#1c1c1c;--onacc:#0a1606;--ringOff:#3a3a3a;--ring:linear-gradient(45deg,#e8f56f 0%,#8cc63f 48%,#1c9a5a 100%)}
+html[data-theme=light]{--bg:#fff;--card:#fff;--fill:#efefef;--fg:#262626;--mut:#737373;--line:#dbdbdb;--acc:#4f8a14;--accT:rgba(79,138,20,.12);--acc2:rgba(79,138,20,.12);--ok:#1e9e3e;--warn:#a86f00;--err:#ed4956;--grid:#dbdbdb;--sheet:#fff;--onacc:#fff;--ringOff:#dbdbdb;--ring:linear-gradient(45deg,#c5df3a 0%,#7cb518 48%,#1c9a5a 100%)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}
+header{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line);padding:6px 12px 6px 16px;min-height:54px;gap:6px}
+header h1{font-size:22px;font-weight:700;letter-spacing:-.015em}
+.pill{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:600;padding:3px 10px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.7}
+.pill.on{background:transparent;color:var(--fg)}.pill.on::before{background:var(--ok);opacity:1}
+.icon,header .icon,.phBar .icon{background:transparent;border-radius:50%;width:40px;height:40px;padding:0;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.icon svg{width:24px;height:24px}
+.icon:active:not(:disabled){background:var(--fill)}
+#directLink{border:1px solid var(--line);background:transparent;color:var(--fg);font-weight:600;font-size:12px}
+main{padding:0 16px 96px}
+.card{background:transparent;border:0;border-radius:0;padding:16px 0;margin:0;border-top:1px solid var(--line)}
+.card.ctl{border-top:0;padding:14px 0 12px}
+.card h2{font-size:16px;font-weight:700}
+.mut{color:var(--mut)}
+button{background:var(--fill);color:var(--fg);border:0;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600}
+button.pri{background:var(--acc);color:var(--onacc);font-weight:600}
+html[data-theme=light] button.pri{color:var(--onacc)}
+button.big{padding:11px 18px;font-size:15px;border-radius:8px}
+button.wide{width:100%}
+button:active:not(:disabled){opacity:.7;transform:none}
+.quick button.stop,.phBar button.stop{background:rgba(255,92,92,.16);color:var(--err)}
+input,select,textarea{background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--mut)}
+label{font-size:12px}
+.cfg{background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px}
+/* Aktionen wie Stories */
+.stories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 -4px 8px}
+button.st{background:none;border:0;border-radius:12px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg);font-weight:400;min-width:0}
+.st .ring{display:block;width:min(62px,100%);aspect-ratio:1;border-radius:50%;padding:2.5px;background:var(--ringOff)}
+#btnEin .ring,#btnAus .ring{background:var(--ring)}
+.st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--fill);border:2.5px solid var(--bg);color:var(--fg)}
+.st .ico svg{width:44%;height:44%}
+.st .lb{font-size:11.5px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st:active:not(:disabled) .ico{transform:scale(.93)}
+.st:disabled{opacity:.38}
+.st.run .ring,.st.stop .ring{background:var(--err)}
+.st.run .ico,.st.stop .ico{color:var(--err)}
+.st.run .ico svg,.st.stop .ico svg{display:none}
+.st.run .ico::after,.st.stop .ico::after{content:"";width:34%;height:34%;border-radius:3px;background:currentColor}
+.loopRow{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin:2px 0 12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--fg)}
+.actGrid .loopRow{margin:0}
+.chk input[type=checkbox]{width:44px;height:26px;flex:0 0 44px;background:#3a3a3a}
+html[data-theme=light] .chk input[type=checkbox]{background:#c7c7c7}
+.chk input[type=checkbox]::after{top:2px;left:2px;width:22px;height:22px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.chk input[type=checkbox]:checked{background:var(--acc)}
+.chk input[type=checkbox]:checked::after{left:20px}
+.opts .chk{border-bottom:1px solid var(--line);font-size:15px}
+.wfMain{margin:12px 0 0;padding:12px 0 0;background:transparent;border-radius:0;border-top:1px solid var(--line)}
+.prog{height:2px;background:transparent;margin-top:10px}
+.status{font-size:13px}
+/* Symbolleiste unten */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;gap:0;overflow:visible;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);border-radius:0}
+.tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:transparent;border:0;border-radius:8px;color:var(--mut);font-size:10.5px;font-weight:500;box-shadow:none}
+.tabs button svg{width:26px;height:26px}
+.tabs button span{line-height:1.1}
+.tabs button.act{background:transparent;color:var(--fg);box-shadow:none}
+.tabs button.act svg{stroke-width:2.5}
+.tabs button.act span{font-weight:700}
+@media(min-width:760px){.tabs{left:50%;right:auto;width:min(640px,100%);transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+/* Bottom-Sheet */
+.menu,.ctl .menu,html[data-theme=light] .ctl .menu{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:84vh;overflow:auto;margin:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));background:var(--sheet);border:0;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+.sheetHd{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 0 8px;margin-bottom:6px}
+.sheetHd .grab{position:absolute;top:2px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--mut);opacity:.5}
+.sheetHd b{font-size:16px}
+.sheetHd .icon{position:absolute;right:-10px;top:4px}
+@media(min-width:760px){.menu,.ctl .menu,html[data-theme=light] .ctl .menu{left:50%;right:auto;width:min(520px,100%);transform:translateX(-50%)}}
+.chips button{background:var(--fill);font-size:13px;font-weight:500}
+.kpi div,.pow div{background:var(--fill);border-radius:12px}
+.tabs-dummy{}
+th{font-size:12px;font-weight:600;color:var(--mut)}
+th,td{border-bottom:1px solid var(--line)}
+.note{background:var(--accT);border-radius:12px}
+#logbox,.ctl .menu .cfg{background:transparent;border:1px solid var(--line);border-radius:12px}
+dialog#wfDlg{background:var(--sheet);border:0;border-radius:16px}
+.phBar button.act{background:var(--accT);color:var(--acc)}
+.chkSum{border-radius:12px}
+header h1{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:22px}
+header .icon{flex:0 0 auto;width:40px;height:40px}
+.connRow{display:flex;margin:0 0 12px}
+.connRow .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex}
+@media(max-width:400px){header{padding-left:14px;padding-right:6px}header h1{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Zählerauslesung</h1>
   <a id="directLink" href="#" target="_blank" rel="noopener" hidden title="Tool außerhalb der Toolbox öffnen (z. B. für Bluefy am iPhone/iPad)">↗ direkt</a>
-  <span id="connPill" class="pill">getrennt</span>
-  <button id="btnTheme" class="icon themeBtn" title="Ansicht wechseln">☾</button>
-  <button id="btnCfg" class="icon" title="Verbindung einstellen">⚙</button>
+  <button id="btnTheme" class="icon themeBtn" title="Ansicht wechseln"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+  <button id="btnCfg" class="icon" title="Verbindung einstellen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main>
 
 <div id="frameNote" class="note" hidden style="margin:0 0 12px">Das Tool läuft eingebettet in der Toolbox. Bluetooth funktioniert so in manchen Browsern (z. B. Bluefy am iPad) nicht. <a id="frameLink" href="#" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">→ Tool direkt öffnen</a></div>
 <div id="iosNote" class="note" hidden style="margin:0 0 12px">Am iPhone/iPad kann nur die App <b>Bluefy</b> Bluetooth. Link kopieren und in Bluefy öffnen: <button id="btnCopyLink" style="margin-top:6px">Link kopieren</button></div>
 <section class="card ctl">
+  <div class="connRow"><span id="connPill" class="pill">getrennt</span></div>
   <div id="cfgBox" class="cfg" hidden>
     <div class="grid2">
       <label>Verbindungsart
@@ -203,22 +285,22 @@ body.phFull .phBar{position:sticky;top:0;z-index:6;background:var(--bg);padding:
     <div class="row" id="dirRow"><button id="btnDir">📁 Speicherort wählen</button><span id="dirInfo" class="mut"></span></div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button><span class="mut">Weitere Einstellungen unter „Mehr“.</span></div>
   </div>
-  <div class="actGrid">
-    <button id="btnEin" class="op2 big io" title="Zähler auslesen und Einbau-Datei (.RAW) speichern">Einbau</button>
-    <button id="btnAus" class="op2 big io" title="Zähler mit Lastgang und Logbuch auslesen und Ausbau-Dateien (.txt, .VL, .LP) speichern">Ausbau</button>
-    <button id="btnPow" class="big io2" title="Nur Wirk- und Blindleistung – am schnellsten">⚡ Leistung</button>
-    <button id="btnQuick" class="big io2" title="U, I und P/Q je Phase für das Zeigerdiagramm">◷ Zeiger</button>
-    <label class="chk loopRow"><input type="checkbox" id="oLoop"> Leistung/Zeiger laufend wiederholen</label>
-    <button id="btnGo" class="pri big wide">Auslesen ▾</button>
-    <button id="btnClk" class="op2 big io2" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen">🕓 Uhrzeit stellen</button>
-    <button id="btnModem" class="op2 big io2" title="Empfang des Modems messen – danach Bericht als Bild mit Standort">📶 Modem-Empfang</button>
+  <div class="stories">
+    <button id="btnEin" class="op2 st" title="Zähler auslesen und Einbau-Datei (.RAW) speichern"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span></button>
+    <button id="btnAus" class="op2 st" title="Zähler mit Lastgang und Logbuch auslesen und Ausbau-Dateien (.txt, .VL, .LP) speichern"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span></button>
+    <button id="btnQuick" class=" st" title="Momentanwerte: Leistung und Zeigerdiagramm in einem Durchgang"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg></span></span><span class="lb">Momentan</span></button>
+    <button id="btnClk" class="op2 st" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span></span><span class="lb">Uhrzeit</span></button>
+    <button id="btnModem" class="op2 st" title="Empfang des Modems messen – danach Bericht als Bild mit Standort"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-3M10 20v-6M15 20V9M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
   </div>
+  <label class="chk loopRow"><input type="checkbox" id="oLoop"> Momentanwerte laufend wiederholen</label>
+  <button id="btnGo" class="pri big wide">Auslesen ▾</button>
   <div class="wfMain"><div class="wandler" id="wfBox">
       <label>Stromwandler<span class="wfrow"><input id="ctP" type="number" inputmode="decimal" placeholder="—"><span>/</span><select id="ctS"><option value="5">5 A</option><option value="1">1 A</option></select></span></label>
       <label>Spannungswandler<span class="wfrow"><input id="vtP" type="number" inputmode="decimal" placeholder="—"><span>/ 100 V</span></span></label>
       <span id="wfInfo" class="mut"></span>
     </div></div>
   <div id="readMenu" class="menu" hidden>
+    <div class="sheetHd"><i class="grab"></i><b>Auslesen</b><button id="menuX" class="icon" title="Schließen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="mut" style="margin-bottom:6px">Zählerstände werden immer gelesen. Zusätzlich:</div>
     <div class="opts" id="elecOpts">
       <label class="chk"><input type="checkbox" id="oInst"> Momentanwerte</label>
@@ -243,12 +325,12 @@ body.phFull .phBar{position:sticky;top:0;z-index:6;background:var(--bg);padding:
 </section>
 
 <nav class="tabs" id="tabs">
-  <button data-tab="werte" class="act">Werte</button>
-  <button data-tab="zeiger" data-m="elec">Zeiger</button>
-  <button data-tab="lastgang" data-m="elec">Lastgang</button>
-  <button data-tab="logbuch" data-m="elec">Logbuch</button>
-  <button data-tab="verlauf">Verlauf</button>
-  <button data-tab="mehr">Mehr</button>
+  <button data-tab="werte" class="act"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>Werte</span></button>
+  <button data-tab="zeiger" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg><span>Zeiger</span></button>
+  <button data-tab="lastgang" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg><span>Lastgang</span></button>
+  <button data-tab="logbuch" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg><span>Logbuch</span></button>
+  <button data-tab="verlauf"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4.5v4h4M12 8v4.2l2.8 1.6"/></svg><span>Verlauf</span></button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span></button>
 </nav>
 
 <!-- WERTE -->
@@ -282,10 +364,10 @@ body.phFull .phBar{position:sticky;top:0;z-index:6;background:var(--bg);padding:
 <section class="tab" id="tab-zeiger">
   <div class="phBar" id="phBar">
     <button id="phFs" title="Nur Zeigerdiagramm, Prüfung und Werte anzeigen">⛶ Vollbild</button>
-    <button id="phMeasure" title="Zeigerwerte neu messen">↻ Messen</button>
+    <button id="phMeasure" title="Momentanwerte neu messen">↻ Messen</button>
     <button id="phLoop" title="Laufend wiederholen">∞ laufend</button>
     <button id="phImg" title="Zeigerbild mit Werten und Prüfung als PNG speichern">🖼 Bild</button>
-    <button class="icon themeBtn" title="Ansicht wechseln">☾</button>
+    <button class="icon themeBtn" title="Ansicht wechseln"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
     <div id="phStatus" class="status mut"></div>
   </div>
   <div class="card">
@@ -452,6 +534,14 @@ body.phFull .phBar{position:sticky;top:0;z-index:6;background:var(--bg);padding:
   </form>
 </dialog>
 <script>
+/* Instagram-Stil: Die App schreibt weiter button.textContent (z. B. „■ Stopp“). Bei den Kreis-Knöpfen landet das nur im Beschriftungsfeld. */
+(function(){const MAP={'Modem-Empfang':'Empfang','Uhrzeit stellen':'Uhrzeit'};
+ for(const id of ['btnEin','btnAus','btnQuick','btnClk','btnModem']){const b=document.getElementById(id),lb=b&&b.querySelector('.lb');if(!lb)continue;let raw=lb.textContent;
+  Object.defineProperty(b,'textContent',{configurable:true,get(){return raw;},set(v){raw=String(v);const t=raw.replace(/^[^A-Za-zÄÖÜäöü]+/,'').trim();lb.textContent=MAP[t]||t;b.classList.toggle('run',/^■/.test(raw));}});}
+ const x=document.getElementById('menuX');if(x)x.onclick=()=>{document.getElementById('readMenu').hidden=true;};
+})();
+</script>
+<script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SOH=1,STX=2,ETX=3,EOT=4,ACK=6,NAK=0x15;
@@ -480,11 +570,11 @@ for(const [k,sel] of bindS){const el=$(sel);if(el.type==='checkbox')el.checked=!
 
 
 /* ---------- Ansicht: Hell / Dunkel / Automatisch ---------- */
-const THEMES=['dark','light','auto'],TH_ICON={dark:'☾',light:'☀︎',auto:'◐'},TH_NAME={dark:'Dunkel',light:'Hell',auto:'Automatisch (wie das Gerät)'};
+const THEMES=['dark','light','auto'],TH_ICON={'dark': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>', 'light': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>', 'auto': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>'},TH_NAME={dark:'Dunkel',light:'Hell',auto:'Automatisch (wie das Gerät)'};
 function themeEff(){const t=S.theme||'dark';return t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;}
 function applyTheme(redraw){const e=themeEff(),t=S.theme||'dark';document.documentElement.dataset.theme=e;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e==='light'?'#f2f2f7':'#000000';
-  document.querySelectorAll('.themeBtn').forEach(b=>{b.textContent=TH_ICON[t];b.title=`Ansicht: ${TH_NAME[t]} – tippen zum Wechseln`;});
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e==='light'?'#ffffff':'#000000';
+  document.querySelectorAll('.themeBtn').forEach(b=>{b.innerHTML=TH_ICON[t];b.title=`Ansicht: ${TH_NAME[t]} – tippen zum Wechseln`;});
   if(redraw){try{updatePhasor();}catch{}try{drawProfile();}catch{}}}
 function cycleTheme(){const i=THEMES.indexOf(S.theme||'dark');S.theme=THEMES[(i+1)%THEMES.length];saveS();applyTheme(true);
   try{status('Ansicht: '+TH_NAME[S.theme],'mut');}catch{}}
@@ -1008,7 +1098,7 @@ function fillPhInputs(){
   ai.forEach((a,i)=>{if(isFinite(a))return;const {P,Q}=pm[i];
     if(isFinite(P)&&isFinite(Q)){ai[i]=Math.atan2(-Q,P)*180/Math.PI;src.push(`∠I ${PH[i]} aus P/Q`);}
     else{const pf=num(['33.7','53.7','73.7'][i]);if(isFinite(pf)){ai[i]=-Math.acos(Math.max(-1,Math.min(1,pf)))*180/Math.PI;src.push(`∠I ${PH[i]} aus cos φ (induktiv angenommen)`);}}});
-  if(!U.some(isFinite)&&!I.some(isFinite)){setPhInputs([NaN,NaN,NaN],[NaN,NaN,NaN],[NaN,NaN,NaN],[NaN,NaN,NaN]);$('#phSource').textContent='Noch keine Werte – oben „Auslesen ▾“ → „◷ Zeiger“ tippen.';updatePhasor();return;}
+  if(!U.some(isFinite)&&!I.some(isFinite)){setPhInputs([NaN,NaN,NaN],[NaN,NaN,NaN],[NaN,NaN,NaN],[NaN,NaN,NaN]);$('#phSource').textContent='Noch keine Werte – oben „Momentan“ tippen.';updatePhasor();return;}
   setPhInputs(U,I,au,ai);PHM=pm.some(x=>isFinite(x.P))?pm.map(x=>({P:x.P*1000,Q:(isFinite(x.Q)?x.Q:0)*1000})):null;
   if(PHM)src.push('P/Q vom Zähler');
   $('#phSource').textContent=src.join(' · ')||'Alle Werte direkt aus dem Zähler.';updatePhasor();}
@@ -1216,7 +1306,7 @@ function battPct(mv){const T=[[4200,100],[4150,95],[4110,90],[4080,85],[4020,80]
 function setConn(on){const bp=on&&HEAD?.mv&&S.transport==='ble'?battPct(HEAD.mv):NaN;$('#connPill').textContent=on?'verbunden · '+(TNAME[S.transport]||'')+(isFinite(bp)?` · 🔋 ${bp} %`:''):'getrennt';$('#connPill').title=isFinite(bp)?`Akku des Lesekopfs: ${bp} % (${fmtN(HEAD.mv/1000,2)} V, geschätzt)`:'';if(!on)HEAD=null;$('#connPill').classList.toggle('on',on);
   $('#btnDisconnect').disabled=!on;if(!on){T=null;LINK=null;IECP=null;}}
 function setBusy(b){busy=b;setTimeout(()=>{if(mdmRun)$('#btnModem').disabled=false;});$('#btnGo').disabled=b;$$('.op,.op2').forEach(x=>x.disabled=b);$('#btnGo').textContent=b?'Liest …':'Auslesen ▾';$('#extraBox').hidden=!S.oProf;$('#elecOpts').style.pointerEvents=b?'none':'';
-  [['#btnPow','pow','⚡ Leistung'],['#btnQuick','ph','◷ Zeiger']].forEach(([id,m,t])=>{const q=$(id),me=b&&quickRun===m;q.disabled=b&&!me;q.classList.toggle('stop',me);q.textContent=me?'■ Stopp':t;});
+  [['#btnQuick','ph','Momentan']].forEach(([id,m,t])=>{const q=$(id),me=b&&quickRun===m;q.disabled=b&&!me;q.classList.toggle('stop',me);q.textContent=me?'■ Stopp':t;});
   const pm=$('#phMeasure');if(pm){const qb=$('#btnQuick');pm.disabled=qb.disabled&&qb.textContent!=='■ Stopp';const st=qb.textContent==='■ Stopp'||qb.textContent==='stoppt …';pm.textContent=st?'■ Stopp':'↻ Messen';pm.classList.toggle('stop',st);}}
 function prog(v){const p=$('#prog');p.style.visibility=v==null?'hidden':'visible';p.classList.toggle('ind',v==='ind');
   $('#progBar').style.width=typeof v==='number'?Math.max(2,Math.min(100,v))+'%':(v==='ind'?'':'0');}
@@ -1290,7 +1380,7 @@ async function rdReg1(k){if(NOSUP.has(k))return false;
    Export-Register (22/24…) nur, wenn P/Q nicht zu U·I passen; Winkelregister nur, wenn es kein P je Phase gibt. */
 async function readInstant(pre,round){
   let got=0,n=0;const plan=Q_UI.length+6;
-  const rd=async k=>{if(stopReq)return false;n++;status(`${pre}Zeiger ${n}/${Math.max(n,plan)}${round?` · Runde ${round}`:''}`);prog(n/Math.max(n,plan)*100);const r=await rdReg(k);if(r)got++;return r;};
+  const rd=async k=>{if(stopReq)return false;n++;status(`${pre}Momentanwerte ${n}/${Math.max(n,plan)}${round?` · Runde ${round}`:''}`);prog(n/Math.max(n,plan)*100);const r=await rdReg(k);if(r)got++;return r;};
   for(const k of Q_UI)await rd(k);
   let pPh=0;
   for(let i=0;i<3;i++){const c=[2,4,6][i];
@@ -1345,17 +1435,26 @@ async function readExtras(ex,pre,notes){
 async function quickLoop(mode){
   ST.mode='elec';ST.vals.clear();ST.profile=null;ST.logbook=[];renderProfile();renderLogbook();showTab(mode==='pow'?'werte':'zeiger');
   stopReq=false;quickRun=mode;setBusy(true);let round=0,got=0;
-  try{status('Zähler wird angesprochen …');const id=await IECP.handshake();
+  try{status('Zähler wird angesprochen …');let id;
+    try{id=await IECP.handshake();}
+    catch(e){if(stopReq||mode!=='ph')throw e;
+      /* keine Antwort auf /?! → vielleicht SML (mME/eHZ): Zähler sendet selbst, U/I/P stehen im Telegramm */
+      log('INFO','Keine Antwort auf /?! – prüfe auf SML');status('Keine Antwort auf Anfrage – prüfe SML …');
+      try{await OPS.sml();}catch{throw e;}
+      showTab('zeiger');if(ST.vals.size)autoSave();return 'SML-Zähler · Momentanwerte gelesen';}
     let pre=true;
     if(isLGE(id)){try{return await dlmsQuick(mode,true);}   /* L+G mit Mode E: DLMS wie Q4 … */
       catch(e){if(stopReq)throw e;log('WARN','DLMS: '+e.message);log('INFO','DLMS geht nicht – nehme den Programmiermodus wie bisher');pre=false;ST.vals.clear();}}   /* … sonst wie bisher */
     status('Programmiermodus'+($('#pw').value?' mit Passwort':'')+' …');
     await IECP.login($('#pw').value,pre);loadNosup();
-    try{do{round++;got=mode==='pow'?await readPower('',S.oLoop?round:0):await readInstant('',S.oLoop?round:0);if(!got)break;saveNosup();}while(S.oLoop&&!stopReq);}
+    try{do{round++;got=mode==='pow'?await readPower('',S.oLoop?round:0):await readInstant('',S.oLoop?round:0);
+      /* Leistung gesamt gehört mit dazu: fehlt sie noch (kein 1.7/2.7, keine Phasenwerte), die Summenregister nachlesen */
+      if(got&&mode!=='pow'&&!stopReq&&!isFinite(totPQ().P))await readPower('',S.oLoop?round:0);
+      if(!got)break;saveNosup();renderPower();}while(S.oLoop&&!stopReq);}
     finally{await IECP.bye();}}
   finally{quickRun=false;}
   if(!got)return mode==='pow'?'⚠ Keine Leistung erhalten – Passwort nötig? (unter ⚙ eintragen)':'⚠ Keine Momentanwerte – Passwort nötig? (unter ⚙ eintragen)';
-  autoSave();return `${mode==='pow'?'Leistung':'Zeigerwerte'} gelesen${round>1?` (${round} Runden)`:''}`;}
+  autoSave();return `${mode==='pow'?'Leistung':'Momentanwerte (Leistung + Zeiger)'} gelesen${round>1?` (${round} Runden)`:''}`;}
 /* L+G C003: JJMMTThhmmss + Hundertstel + Wochentag(1=Mo…7=So) + Sommerzeit(1/0) */
 function lgTime(d){const wd=d.getDay()||7,jan=new Date(d.getFullYear(),0,1).getTimezoneOffset(),dst=d.getTimezoneOffset()<jan?1:0;
   return `${pad(d.getFullYear()%100)}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}${pad(Math.floor(d.getMilliseconds()/10))}${wd}${dst}`;}
@@ -1447,7 +1546,7 @@ const OPS_AUTO=async()=>{
   catch(e){throw new Error('Kein Zähler erkannt – weder Antwort noch SML-Daten. Kopf richtig aufgesetzt? Zähler evtl. nur DLMS.');}};
 const OPS={
   auto:()=>OPS_AUTO(),
-  async quick(){return quickLoop('ph');},
+  async quick(){const r=await quickLoop('ph');if(!/^⚠/.test(r)){S.lastPow=Date.now();saveS();}return r;},
   async power(){const r=await quickLoop('pow');if(!/^⚠/.test(r)){S.lastPow=Date.now();saveS();}return r;},
   async all(idPre){
     const ex=FORCE?FORCE.ex.slice():[S.oInst&&'inst',S.oProf&&'prof',S.oLog&&'log'].filter(Boolean);const n=ex.length?2:1;const pre=i=>n>1?`${i}/${n} · `:'';
@@ -1485,7 +1584,7 @@ const OPS={
     ST.mode='elec';ST.ident='SML';setVals(vals,true);showTab('werte');autoSave();return `Fertig: ${vals.length} SML-Werte`;}
 };
 $$('.op').forEach(b=>b.onclick=()=>run(b.textContent,OPS[b.dataset.op]));
-$('#btnQuick').onclick=()=>{if(quickRun){stopReq=true;$('#btnQuick').textContent='stoppt …';return;}if(busy)return;phFull(true);run('Zeiger',OPS.quick);};
+$('#btnQuick').onclick=async()=>{if(quickRun){stopReq=true;$('#btnQuick').textContent='stoppt …';return;}if(busy)return;if(!(await wfAsk()))return;phFull(true);run('Momentan',OPS.quick);};
 /* Vor der Leistungsmessung: war die letzte Messung länger als WF_ASK_MIN Minuten her (oder gab es noch keine), Wandlerfaktoren abfragen */
 const WF_ASK_MIN=10;
 function wfAsk(){const last=S.lastPow||0,age=(Date.now()-last)/60000;
@@ -1501,7 +1600,6 @@ function wfAsk(){const last=S.lastPow||0,age=(Date.now()-last)/60000;
         $('#ctP').value=$('#wfdCtP').value;$('#ctS').value=S.ctS;$('#vtP').value=$('#wfdVtP').value;saveS();wfChanged();}
       res(ok);};
     dlg.returnValue='cancel';dlg.showModal();});}
-$('#btnPow').onclick=async()=>{if(quickRun){stopReq=true;$('#btnPow').textContent='stoppt …';return;}if(busy)return;if(!(await wfAsk()))return;run('Leistung',OPS.power);};
 $('#btnBleForget').onclick=async()=>{try{await T?.close()}catch{}window._lastBle=null;S.bleId='';S.bleName='';saveS();setConn(false);$('#bleInfo').textContent='';status('Kopf vergessen – beim nächsten Auslesen neu auswählen.');};
 $('#btnNosupReset').onclick=()=>{try{localStorage.removeItem(NKEY)}catch{}NOSUP=new Set();nosupInfo();status('Register-Erkennung zurückgesetzt.');};
 $('#btnGo').onclick=()=>{$('#readMenu').hidden=!$('#readMenu').hidden;};
@@ -1595,11 +1693,11 @@ async function dlmsQuick(mode,pre){const pw=pwList();ST.ident=IECP.ident;
       if(!list.length)throw new Error('Keine Leistungsregister (1.7/2.7/3.7/4.7) in der Objektliste gefunden');}
     else list=await dlmsInstList(d);
     let round=0,got=0;
-    do{round++;status(`DLMS: ${mode==='pow'?'Leistung':'Zeiger'} …${S.oLoop?` Runde ${round}`:''}`);prog('ind');
-      const v=await dlmsValues(d,list);got=v.length;if(!got)break;ST.live=true;setVals(v,false);if(mode==='pow')renderPower();else fillPhInputs();
+    do{round++;status(`DLMS: ${mode==='pow'?'Leistung':'Momentanwerte'} …${S.oLoop?` Runde ${round}`:''}`);prog('ind');
+      const v=await dlmsValues(d,list);got=v.length;if(!got)break;ST.live=true;setVals(v,false);renderPower();if(mode!=='pow')fillPhInputs();
       if(S.oLoop&&!stopReq)await sleep(700);}while(S.oLoop&&!stopReq);
     if(!got)return mode==='pow'?'⚠ Keine Leistung erhalten (DLMS)':'⚠ Keine Momentanwerte erhalten (DLMS)';
-    autoSave();return `${mode==='pow'?'Leistung':'Zeigerwerte'} per DLMS gelesen${round>1?` (${round} Runden)`:''}`;});}
+    autoSave();return `${mode==='pow'?'Leistung':'Momentanwerte (Leistung + Zeiger)'} per DLMS gelesen${round>1?` (${round} Runden)`:''}`;});}
 /* Uhr (Klasse 8, 0.0.1.0.0.255): Datum/Zeit als 12 Byte – Jahr, Monat, Tag, Wochentag, h, min, s, 1/100 s, Abweichung, Status */
 const dtDec=v=>{const b=v?.os;if(!b||b.length<12)return null;return new Date((b[0]<<8)|b[1],b[2]-1,b[3],b[5],b[6],b[7],b[8]===0xff?0:b[8]*10);};
 /* wie Q4: Ortszeit, Hundertstel 0, Abweichung 0x8000 und Status 0xFF = „nicht angegeben“ (Sommerzeit regelt der Zähler) */
