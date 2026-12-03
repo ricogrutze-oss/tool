@@ -199,19 +199,26 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--mut)}
 label{font-size:12px}
 .cfg{background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px}
 /* Aktionen wie Stories */
-.stories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 -4px 8px}
-button.st{background:none;border:0;border-radius:12px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg);font-weight:400;min-width:0}
-.st .ring{display:block;width:min(62px,100%);aspect-ratio:1;border-radius:50%;padding:2.5px;background:var(--ringOff)}
-#btnEin .ring,#btnAus .ring{background:var(--ring)}
-.st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--fill);border:2.5px solid var(--bg);color:var(--fg)}
-.st .ico svg{width:44%;height:44%}
-.st .lb{font-size:11.5px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stories{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:0 -4px 8px}
+button.st{background:none;border:0;border-radius:12px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--fg);font-weight:400;min-width:0}
+.st .ring{position:relative;display:block;width:min(58px,100%);aspect-ratio:1;border-radius:50%;padding:2.5px;background:transparent}
+/* grüner Ring: nur beim Knopf, der gerade liest, und dann kreisend */
+.st .ring::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0%,#1c9a5a 45%,var(--acc) 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+.st.act .ring::before{opacity:1;animation:ringspin 1s linear infinite}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.st.act .ring::before{animation-duration:3s}}
+.st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--fill);border:2px solid var(--bg);color:var(--fg)}
+.st .ico svg{width:46%;height:46%}
+.st .lb{font-size:clamp(9px,2.75vw,10.5px);letter-spacing:-.1px;line-height:1.15;white-space:nowrap}
 .st:active:not(:disabled) .ico{transform:scale(.93)}
 .st:disabled{opacity:.38}
-.st.run .ring,.st.stop .ring{background:var(--err)}
+.st.act:disabled{opacity:1}
 .st.run .ico,.st.stop .ico{color:var(--err)}
 .st.run .ico svg,.st.stop .ico svg{display:none}
 .st.run .ico::after,.st.stop .ico::after{content:"";width:34%;height:34%;border-radius:3px;background:currentColor}
+.loopRow{grid-column:1/-1}
 .loopRow{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin:2px 0 12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--fg)}
 .actGrid .loopRow{margin:0}
 .chk input[type=checkbox]{width:44px;height:26px;flex:0 0 44px;background:#3a3a3a}
@@ -289,25 +296,26 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
     <button id="btnEin" class="op2 st" title="Zähler auslesen und Einbau-Datei (.RAW) speichern"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span></button>
     <button id="btnAus" class="op2 st" title="Zähler mit Lastgang und Logbuch auslesen und Ausbau-Dateien (.txt, .VL, .LP) speichern"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span></button>
     <button id="btnQuick" class=" st" title="Momentanwerte: Leistung und Zeigerdiagramm in einem Durchgang"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg></span></span><span class="lb">Momentan</span></button>
+    <button id="btnLg" class="op2 st" title="Lastgang lesen – Zeitraum wählen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg></span></span><span class="lb">Lastgang</span></button>
+    <button id="btnLog" class="op2 st" title="Logbuch der letzten 90 Tage lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Logbuch</span></button>
     <button id="btnClk" class="op2 st" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span></span><span class="lb">Uhrzeit</span></button>
     <button id="btnModem" class="op2 st" title="Empfang des Modems messen – danach Bericht als Bild mit Standort"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-3M10 20v-6M15 20V9M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
   </div>
   <label class="chk loopRow"><input type="checkbox" id="oLoop"> Momentanwerte laufend wiederholen</label>
-  <button id="btnGo" class="pri big wide">Auslesen ▾</button>
   <div class="wfMain"><div class="wandler" id="wfBox">
       <label>Stromwandler<span class="wfrow"><input id="ctP" type="number" inputmode="decimal" placeholder="—"><span>/</span><select id="ctS"><option value="5">5 A</option><option value="1">1 A</option></select></span></label>
       <label>Spannungswandler<span class="wfrow"><input id="vtP" type="number" inputmode="decimal" placeholder="—"><span>/ 100 V</span></span></label>
       <span id="wfInfo" class="mut"></span>
     </div></div>
   <div id="readMenu" class="menu" hidden>
-    <div class="sheetHd"><i class="grab"></i><b>Auslesen</b><button id="menuX" class="icon" title="Schließen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="mut" style="margin-bottom:6px">Zählerstände werden immer gelesen. Zusätzlich:</div>
-    <div class="opts" id="elecOpts">
+    <div class="sheetHd"><i class="grab"></i><b>Lastgang</b><button id="menuX" class="icon" title="Schließen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mut" style="margin-bottom:10px">Zeitraum wählen – die Zählerstände werden mitgelesen.</div>
+    <div class="opts" id="elecOpts" hidden>
       <label class="chk"><input type="checkbox" id="oInst"> Momentanwerte</label>
       <label class="chk"><input type="checkbox" id="oProf"> Lastgang</label>
       <label class="chk"><input type="checkbox" id="oLog"> Logbuch</label>
     </div>
-    <div id="extraBox" class="extra" hidden>
+    <div id="extraBox" class="extra">
       <div id="rangeRow" class="grid2">
         <label>Lastgang von<input type="datetime-local" id="lgFrom"></label>
         <label>bis<input type="datetime-local" id="lgTo"></label>
@@ -317,7 +325,7 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
         <span id="estim" class="mut"></span>
       </div>
     </div>
-    <button id="btnStart" class="op2 pri big" style="width:100%;margin-top:8px">Auslesen starten</button>
+    <button id="btnStart" class="op2 pri big" style="width:100%;margin-top:8px">Lastgang lesen</button>
   </div>
   <div id="prog" class="prog"><div id="progBar"></div></div>
   <div id="status" class="status mut"></div>
@@ -367,7 +375,6 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
     <button id="phMeasure" title="Momentanwerte neu messen">↻ Messen</button>
     <button id="phLoop" title="Laufend wiederholen">∞ laufend</button>
     <button id="phImg" title="Zeigerbild mit Werten und Prüfung als PNG speichern">🖼 Bild</button>
-    <button class="icon themeBtn" title="Ansicht wechseln"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
     <div id="phStatus" class="status mut"></div>
   </div>
   <div class="card">
@@ -536,7 +543,7 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 <script>
 /* Instagram-Stil: Die App schreibt weiter button.textContent (z. B. „■ Stopp“). Bei den Kreis-Knöpfen landet das nur im Beschriftungsfeld. */
 (function(){const MAP={'Modem-Empfang':'Empfang','Uhrzeit stellen':'Uhrzeit'};
- for(const id of ['btnEin','btnAus','btnQuick','btnClk','btnModem']){const b=document.getElementById(id),lb=b&&b.querySelector('.lb');if(!lb)continue;let raw=lb.textContent;
+ for(const id of ['btnEin','btnAus','btnQuick','btnLg','btnLog','btnClk','btnModem']){const b=document.getElementById(id),lb=b&&b.querySelector('.lb');if(!lb)continue;let raw=lb.textContent;
   Object.defineProperty(b,'textContent',{configurable:true,get(){return raw;},set(v){raw=String(v);const t=raw.replace(/^[^A-Za-zÄÖÜäöü]+/,'').trim();lb.textContent=MAP[t]||t;b.classList.toggle('run',/^■/.test(raw));}});}
  const x=document.getElementById('menuX');if(x)x.onclick=()=>{document.getElementById('readMenu').hidden=true;};
 })();
@@ -1297,7 +1304,6 @@ function renderLogbook(){const L=ST.logbook;
 let T=null,LINK=null,IECP=null,busy=false;
 const TNAME={ble:'Bluetooth',serial:'COM-Port',demo:'Demo'};
 const cutLines=t=>t.slice(0,t.lastIndexOf('\n')+1);
-const goLabel=()=>'Auslesen';
 let HEAD=null;
 /* Akkustand des Lesekopfs: Spannung (mV) → Prozent über die typische Entladekurve einer Li-Ion-Zelle (Schätzwert) */
 function battPct(mv){const T=[[4200,100],[4150,95],[4110,90],[4080,85],[4020,80],[3980,75],[3950,70],[3910,65],[3870,60],[3850,55],[3840,50],[3820,45],[3800,40],[3790,35],[3770,30],[3750,25],[3730,20],[3710,15],[3690,10],[3610,5],[3270,0]];
@@ -1305,7 +1311,10 @@ function battPct(mv){const T=[[4200,100],[4150,95],[4110,90],[4080,85],[4020,80]
   for(let i=1;i<T.length;i++)if(mv>=T[i][0]){const [v1,p1]=T[i-1],[v0,p0]=T[i];return Math.round(p0+(p1-p0)*(mv-v0)/(v1-v0));}return NaN;}
 function setConn(on){const bp=on&&HEAD?.mv&&S.transport==='ble'?battPct(HEAD.mv):NaN;$('#connPill').textContent=on?'verbunden · '+(TNAME[S.transport]||'')+(isFinite(bp)?` · 🔋 ${bp} %`:''):'getrennt';$('#connPill').title=isFinite(bp)?`Akku des Lesekopfs: ${bp} % (${fmtN(HEAD.mv/1000,2)} V, geschätzt)`:'';if(!on)HEAD=null;$('#connPill').classList.toggle('on',on);
   $('#btnDisconnect').disabled=!on;if(!on){T=null;LINK=null;IECP=null;}}
-function setBusy(b){busy=b;setTimeout(()=>{if(mdmRun)$('#btnModem').disabled=false;});$('#btnGo').disabled=b;$$('.op,.op2').forEach(x=>x.disabled=b);$('#btnGo').textContent=b?'Liest …':'Auslesen ▾';$('#extraBox').hidden=!S.oProf;$('#elecOpts').style.pointerEvents=b?'none':'';
+/* Kreis-Knopf, der gerade arbeitet (bekommt den laufenden Ring) */
+var lastOp=null;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.st,.op,#btnStart');if(t)lastOp=t.classList.contains('st')?t:null;},true);
+function setBusy(b){busy=b;setTimeout(()=>{if(mdmRun)$('#btnModem').disabled=false;});$$('.op,.op2').forEach(x=>x.disabled=b);$$('.st').forEach(x=>x.classList.toggle('act',!!b&&x===lastOp));if(!b)lastOp=null;
   [['#btnQuick','ph','Momentan']].forEach(([id,m,t])=>{const q=$(id),me=b&&quickRun===m;q.disabled=b&&!me;q.classList.toggle('stop',me);q.textContent=me?'■ Stopp':t;});
   const pm=$('#phMeasure');if(pm){const qb=$('#btnQuick');pm.disabled=qb.disabled&&qb.textContent!=='■ Stopp';const st=qb.textContent==='■ Stopp'||qb.textContent==='stoppt …';pm.textContent=st?'■ Stopp':'↻ Messen';pm.classList.toggle('stop',st);}}
 function prog(v){const p=$('#prog');p.style.visibility=v==null?'hidden':'visible';p.classList.toggle('ind',v==='ind');
@@ -1602,8 +1611,11 @@ function wfAsk(){const last=S.lastPow||0,age=(Date.now()-last)/60000;
     dlg.returnValue='cancel';dlg.showModal();});}
 $('#btnBleForget').onclick=async()=>{try{await T?.close()}catch{}window._lastBle=null;S.bleId='';S.bleName='';saveS();setConn(false);$('#bleInfo').textContent='';status('Kopf vergessen – beim nächsten Auslesen neu auswählen.');};
 $('#btnNosupReset').onclick=()=>{try{localStorage.removeItem(NKEY)}catch{}NOSUP=new Set();nosupInfo();status('Register-Erkennung zurückgesetzt.');};
-$('#btnGo').onclick=()=>{$('#readMenu').hidden=!$('#readMenu').hidden;};
-$('#btnStart').onclick=()=>{$('#readMenu').hidden=true;run('Auslesen',OPS.auto);};
+/* Lastgang und Logbuch: Zählerstände werden wie bisher mitgelesen, dazu der gewählte Teil */
+const autoWith=ex=>async()=>{FORCE={ex};try{return await OPS.auto();}finally{FORCE=null;}};
+$('#btnLg').onclick=()=>{if(busy)return;$('#readMenu').hidden=!$('#readMenu').hidden;};
+$('#btnStart').onclick=()=>{$('#readMenu').hidden=true;lastOp=$('#btnLg');run('Lastgang',autoWith(['prof']));};
+$('#btnLog').onclick=()=>{if(busy)return;run('Logbuch',autoWith(['log']));};
 $('#btnClk').onclick=()=>clockOp(true);
 /* ---------- DLMS-Abläufe (L+G Mode E) ---------- */
 const DLKEY='zaehlerauslesung.dlms';
@@ -1943,10 +1955,8 @@ function estimate(){const a=new Date($('#lgFrom').value),b=new Date($('#lgTo').v
 function visTabs(){const m=ST.vals.size?ST.mode:'elec';let act=null;
   $$('#tabs button[data-m]').forEach(b=>{b.hidden=b.dataset.m!==m;if(b.hidden&&b.classList.contains('act'))act=b;});if(act)showTab('werte');}
 function updCtl(){
-  $('#extraBox').hidden=!S.oProf;
-  $('#rangeRow').hidden=$('#rangeChips').hidden=!S.oProf;
-  if(!busy)$('#btnGo').textContent='Auslesen ▾';estimate();visTabs();
-  if(!busy&&!T)status(S.transport==='demo'?'Demo-Modus – „'+goLabel()+'“ tippen.':'Kopf aufsetzen und „'+goLabel()+'“ tippen – verbindet automatisch.');}
+  estimate();visTabs();
+  if(!busy&&!T)status(S.transport==='demo'?'Demo-Modus – oben eine Aktion tippen.':'Kopf aufsetzen und oben eine Aktion tippen – verbindet automatisch.');}
 
 /* ---------- SML (vereinfachter Parser) ---------- */
 const SMLU={27:'W',28:'VA',29:'var',30:'Wh',31:'VAh',32:'varh',33:'A',35:'V',44:'Hz',8:'°'};
