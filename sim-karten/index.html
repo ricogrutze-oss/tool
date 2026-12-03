@@ -115,7 +115,9 @@ button:not(:disabled):active{opacity:.85}
 </style>
 <script id="tb-theme-js">
 (function(){
-  var K='toolbox-theme', root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  var K='toolbox-theme', root=document.documentElement;
+  try{if(window.frameElement&&window.frameElement.closest&&window.frameElement.closest('.frames'))root.classList.add('inShell')}catch(e){}
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
   function mode(){try{var m=localStorage.getItem(K);return (m==='light'||m==='dark')?m:'auto'}catch(e){return 'auto'}}
   function eff(m){return m==='auto'?((mq&&mq.matches)?'light':'dark'):m}
   var A='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
@@ -140,6 +142,10 @@ button:not(:disabled):active{opacity:.85}
   function init(){
     var bs=document.querySelectorAll('.themeBtn');
     for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',cycle);
+    var ms=document.querySelectorAll('.st[data-mirror]');
+    for(var j=0;j<ms.length;j++)(function(st){var t=document.querySelector(st.getAttribute('data-mirror'));if(!t)return;
+      var f=function(){st.classList.toggle('sel',/(^|\s)(on|active|act)(\s|$)/.test(t.className))};f();
+      new MutationObserver(f).observe(t,{attributes:true,attributeFilter:['class']});})(ms[j]);
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -155,6 +161,9 @@ button:not(:disabled):active{opacity:.85}
 .igBtn svg{width:24px;height:24px}
 .igBtn:active:not(:disabled){background:var(--tb-panel2)!important}
 @media(max-width:400px){.igHd{padding-left:14px}.igHd h1{font-size:20px}}
+.inShell .igHd{display:none}
+body>.stories{padding:0 12px;max-width:760px;margin-left:auto;margin-right:auto}
+@media print{.stories,.tabbar,.igHd,.igSheet{display:none!important}}
 /* runde Aktions-Symbole */
 .stories{display:grid;grid-template-columns:repeat(var(--st-n,5),minmax(0,1fr));gap:0;margin:12px -4px 8px}
 .stories.scroll{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;margin-left:-16px;margin-right:-16px;padding:0 12px}
