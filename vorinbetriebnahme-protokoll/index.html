@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v53<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v54<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -653,8 +653,8 @@ header>div:first-child{max-width:calc(100% - 170px)}
     </div>
     <div class="card no-print">
       <h2>Ausgabe</h2>
-      <button class="btn btn-primary btn-block" onclick="openFinish()">PDFs erstellen und per E-Mail senden</button>
-      <div class="hint">Erstellt das Inbetriebsetzungsprotokoll (intern) und den Mängelschein als PDF und öffnet das E-Mail-Programm mit beiden Anhängen.</div>
+      <button class="btn btn-primary btn-block" onclick="openFinish()">Abschließen: PDFs erstellen, per E-Mail senden, neues Protokoll</button>
+      <div class="hint">Erstellt Protokoll (intern), Mängelschein und Datendatei als PDF. Nach dem Senden wird der Vorgang geschlossen (er bleibt im Verlauf) und ein neues, leeres Protokoll gestartet.</div>
       <button class="btn btn-block" style="margin-top:10px;" onclick="openInternalReport()">Protokoll intern ansehen / drucken</button>
       <button class="btn btn-block" style="margin-top:10px;" onclick="openExternalReport()">Mängelschein ansehen / drucken</button>
       <button class="btn btn-block" style="margin-top:10px;" onclick="exportJson()">Als JSON exportieren (für Nachprüfung)</button>
@@ -688,7 +688,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 53</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 54</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -715,6 +715,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
       <button class="btn btn-block" id="finishData">Nur Datendatei speichern (für den gemeinsamen Ordner)</button>
       <button class="btn btn-block" id="finishSave" disabled>Dateien auf dem Gerät speichern</button>
       <button class="btn btn-block" id="finishOpen" hidden>Berichte zum Drucken öffnen</button>
+      <button class="btn btn-block" id="finishNew" disabled>Vorgang schließen – neues Protokoll starten</button>
       <button class="btn btn-block" id="finishClose">Schließen</button>
     </div>
   </div>
@@ -2481,7 +2482,11 @@ function gatherMaengel(){
   return _nk.size ? list.filter(m=>m.key && String(m.key).indexOf('nach:')===0 || !_nk.has(m.key)) : list;
 }
 
-function gatherOffen(){   // fehlende Eingaben des Prüfers (keine Mängel der Anlage)
+function nrMap(){ if(!state.abschluss.nichtRel) state.abschluss.nichtRel = {}; return state.abschluss.nichtRel; }
+function offenSkippable(t){ return t!=='Unterschrift fehlt' && t!=='Art des Termins wählen'; }
+function gatherOffen(){ const nr = nrMap(); return gatherOffenRaw().filter(t=>!nr[t]); }          // offen = fehlt und nicht als „nicht relevant“ markiert
+function gatherNichtRel(){ const nr = nrMap(); return gatherOffenRaw().filter(t=>nr[t] && offenSkippable(t)); }
+function gatherOffenRaw(){   // fehlende Eingaben des Prüfers (keine Mängel der Anlage)
   const o = [];
   if(!state.vorgang){ o.push('Art des Termins wählen'); return o; }
   if(state.vorgang==='nach' && !state.nachpruefung.items.length) o.push('Keine Mängel zur Nachprüfung hinterlegt');
@@ -2499,7 +2504,7 @@ function gatherOffen(){   // fehlende Eingaben des Prüfers (keine Mängel der A
     if(F('mw') && isLive() && hasFullReadout()){ const zs=(state.zaehler.zeiger||{}).status; if(zs==null||zs==='leer'||zs==='unvollstaendig') o.push('Zeigerdiagramm: Werte unvollständig'); }
     if(absicherungVisible() && !state.absicherung.sicherung) o.push('Absicherung nicht angegeben');
     visibleItems().forEach(({id})=>{ const d=BEWERTUNG[id], c=state.checklist[id]||{}; if(d && d.variants && c.nein && !c.checked && !c.variant) o.push(d.komp+': Wirksamkeit der Schutzmaßnahme angeben'); });
-    { const _un = visibleItems().filter(i=>!chkAnswered(i.id)).length; if(_un) o.push('Checkliste: '+_un+' Punkt(e) noch nicht mit Ja oder Nein beantwortet'); }
+    visibleItems().filter(i=>!chkAnswered(i.id)).forEach(i=>o.push('Checkliste: '+i.label+' – nicht beantwortet'));
     faeOffen(o);
     if(collectPhotos().length===0) o.push('Keine Fotos aufgenommen');
   }
@@ -2540,8 +2545,14 @@ function buildErgebnis(){
         + '</div>';
     }).join('');
   }
+  const nrl = gatherNichtRel();
   if(r.offen.length){
-    html += '<h3>Noch offen (Eingaben fehlen)</h3>' + r.offen.map(t=>`<div class="mangel" style="color:var(--text-dim);">${esc(t)}</div>`).join('');
+    const sk = r.offen.filter(offenSkippable);
+    html += '<h3>Noch offen (Eingaben fehlen)</h3>' + r.offen.map(t=>`<div class="mangel" style="color:var(--text-dim);display:flex;gap:8px;align-items:center;justify-content:space-between;"><span>${esc(t)}</span>`+(offenSkippable(t)?`<button type="button" class="btn btn-sm" data-nr="${esc(t)}" style="flex:none">nicht relevant</button>`:'')+`</div>`).join('')
+      + (sk.length ? '<button type="button" class="btn btn-block" id="nrAll" style="margin-top:8px;">Alles Offene für diese Anlage als nicht relevant markieren</button>' : '');
+  }
+  if(nrl.length){
+    html += '<h3>Für diese Anlage nicht relevant / nicht geprüft</h3>' + nrl.map(t=>`<div class="mangel" style="color:var(--text-dim);display:flex;gap:8px;align-items:center;justify-content:space-between;"><span>${esc(t)}</span><button type="button" class="btn btn-sm" data-nrun="${esc(t)}" style="flex:none">rückgängig</button></div>`).join('');
   }
   const box = document.getElementById('maengelListe');
   box.innerHTML = html;
@@ -2550,6 +2561,9 @@ function buildErgebnis(){
       c.onclick = ()=>{ state.abschluss.teil[g.dataset.key] = c.dataset.v; saveDraft(); buildErgebnis(); };
     });
   });
+  box.querySelectorAll('[data-nr]').forEach(b=> b.onclick = ()=>{ nrMap()[b.dataset.nr] = true; saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} });
+  box.querySelectorAll('[data-nrun]').forEach(b=> b.onclick = ()=>{ delete nrMap()[b.dataset.nrun]; saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} });
+  const nra = document.getElementById('nrAll'); if(nra) nra.onclick = ()=>{ r.offen.filter(offenSkippable).forEach(t=>{ nrMap()[t] = true; }); saveDraft(); buildErgebnis(); try{ updateStepCompletionUI(); }catch(e){} };
   document.getElementById('fristWrap').style.display = r.frist.length ? '' : 'none';
   state.abschluss.frist = fristIso();
   document.getElementById('fristDate').value = state.abschluss.frist;
@@ -3131,6 +3145,7 @@ function festSec(r){
   r.frist.forEach(m=>add('Mängelkarte'+(fr?' · bis '+esc(fr):''),'r',m));
   r.hinweis.forEach(m=>add('Hinweis','o',m));
   r.offen.forEach(t=>rows.push('<div class="row"><span class="tag u">Offen</span><div class="mut">'+esc(t)+'</div></div>'));
+  gatherNichtRel().forEach(t=>rows.push('<div class="row"><span class="tag u">Nicht relevant</span><div class="mut">'+esc(t)+' – für diese Anlage nicht relevant bzw. nicht geprüft</div></div>'));
   if(!rows.length) rows.push('<div class="row"><span class="tag u">–</span><div>Keine Feststellungen.</div></div>');
   const bem = state.abschluss.bemerkung;
   return sec('Feststellungen und Bemerkung', '', '<div class="f">'+rows.join('')+'</div>')
@@ -3214,7 +3229,6 @@ function kopfHtml(kvHtml){
 }
 function internKacheln(){
   const s = state.standort, z = state.zaehler, mod = state.modem;
-  const sp = {'3polig':'3-polig Z 10 A','schmelz':'Schmelzsicherung 10 A'}[state.absicherung.sicherung] || (state.absicherung.sicherung==='sonstiges' ? (state.absicherung.sonstigesText||'Sonstiges') : '–');
   const test = mod.verbindungstest ? ' · Test '+(mod.verbindungstest==='io'?'✓':'✕') : '';
   return tile('Spannungsebene', ebeneText())
     + tile('Bezug', s.bezug ? s.bezug+' kW' : '–')
@@ -3222,8 +3236,12 @@ function internKacheln(){
     + tile('Zähler', z.z_nummer)
     + tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test)
     + tile('Wandlerfaktor', hasWandlerAny() ? (wfEff()||'–') : '–')
-    + tile('Spannungspfad', absicherungVisible() ? sp : '–')
     + tile('HarNES-Nr.', s.id);
+}
+function spSec(){
+  if(!absicherungVisible()) return '';
+  const sp = {'3polig':'3-polig Z 10 A','schmelz':'Schmelzsicherung 10 A'}[state.absicherung.sicherung] || (state.absicherung.sicherung==='sonstiges' ? (state.absicherung.sonstigesText||'Sonstiges') : '–');
+  return sec('Spannungspfadsicherung','','<table><tr><th>Absicherung des Spannungspfads</th></tr><tr><td>'+esc(sp)+'</td></tr></table>');
 }
 function nachSec(){
   const np = state.nachpruefung;
@@ -3238,7 +3256,7 @@ function buildInternalHtml(){
   const sub = 'Zähleranlage'+(hasFullReadout()?' · RLM':'');
   let body = '';
   if(showNach()) body += nachSec();
-  body += einbauSec() + wandlerSecs() + anlaufSec() + g2(freSec(), auslSec()) + checklistSec(r);
+  body += einbauSec() + wandlerSecs() + spSec() + anlaufSec() + g2(freSec(), auslSec()) + checklistSec(r);
   body += festSec(r);
   const rechts = state.ebene==='NS' ? 'Bewertung nach „Bewertung je Komponente“ (Stand 01.11.2026)' : 'MS/HS: ohne Bewertungsmatrix – jeder Mangel verhindert die Inbetriebsetzung'+(state.vorgang==='bestand'?' (Bestand: Mängelkarte mit Frist)':'');
   const str = [s.strasse,s.hausnr].filter(Boolean).join(' ');
@@ -3701,7 +3719,14 @@ async function htmlToPdfBlob(bodyHtml){
   } finally { ifr.remove(); }
 }
 
-let _finish = {files:null, pdfs:null};
+let _finish = {files:null, pdfs:null, sent:{}};
+function finishDone(key){   // E-Mail übergeben → wenn alle Empfängergruppen versorgt sind, Vorgang schließen und neues leeres Protokoll starten
+  _finish.sent[key] = true;
+  const need = Math.max(1, groupsFor().length);
+  if(Object.keys(_finish.sent).length < need){ finishLine('Gesendet. Noch '+(need-Object.keys(_finish.sent).length)+' Empfänger offen.'); return; }
+  finishLine('Vorgang abgeschlossen – das Protokoll liegt im Verlauf. Es wird ein neues, leeres Protokoll gestartet …','finish-res');
+  setTimeout(()=>resetAll(), 2200);
+}
 function dataJsonText(withPhotos){
   try{ state.abschluss.maengelListe = snapshotMaengel(computeErgebnis()); }catch(e){}
   return JSON.stringify(state, (k,v)=>{ if(k==='sigImg') return v; if(!withPhotos){ if(k==='weitereFotos') return []; if(typeof v==='string' && v.indexOf('data:image')===0) return ''; } return v; }, 1);
@@ -3718,6 +3743,7 @@ function emailSubject(){
 function emailBody(names){
   const r = computeErgebnis(), s = state.standort;
   let t = 'Ergebnis: '+r.label+'\n';
+  { const nrl = gatherNichtRel(); if(nrl.length) t += 'Für diese Anlage nicht relevant bzw. nicht geprüft: '+nrl.length+' Punkt(e) (siehe Protokoll)\n'; }
   if(r.frist.length) t += 'Frist zur Beseitigung der Mängel: '+fmtIso(fristIso())+'\n';
   if(typeof fremdAktiv==='function' && fremdAktiv()) t += '\nHinweis: '+fremdText()+'\n';
   t += '\nAnlage: '+[s.name, addressLines().join(', ')].filter(Boolean).join(', ')+'\nPrüfdatum: '+fmtDateDe()+(s.pruefer?'\nPrüfer: '+s.pruefer:'')+'\n\nAnlagen: '+((names&&names.length)?names:['Inbetriebsetzungsprotokoll (intern)'].concat(hatMang()?['Mängelschein']:[]).concat(['Datendatei (JSON)'])).join(', ')+'.';
@@ -3728,18 +3754,18 @@ function closeFinish(){ document.getElementById('finishModal').hidden = true; }
 async function openFinish(){
   ensureMapImg().catch(()=>{});
   const m = document.getElementById('finishModal'); m.hidden = false;
-  _finish.pdfs = null; _finish.files = null;
+  _finish.pdfs = null; _finish.files = null; _finish.sent = {};
   renderFinishRecip();
   const st = document.getElementById('finishStatus'); st.innerHTML = '';
-  ['finishShare','finishSave'].forEach(id=>document.getElementById(id).disabled = true);
+  ['finishShare','finishSave','finishNew'].forEach(id=>document.getElementById(id).disabled = true);
   document.getElementById('finishOpen').hidden = true;
   try{ state.standort.datum = document.getElementById('pruefdatum').value || state.standort.datum; buildErgebnis(); }catch(e){}
   const r = computeErgebnis();
   finishLine(r.label, 'finish-res');
   if(r.offen.length){ finishLine('Noch nicht vollständig dokumentiert:', 'finish-warn'); r.offen.slice(0,8).forEach(t=>finishLine('• '+t,'finish-warn')); if(r.offen.length>8) finishLine('… und '+(r.offen.length-8)+' weitere','finish-warn'); }
-  const unans = visibleItems().filter(i=>!chkAnswered(i.id));
+  const unans = visibleItems().filter(i=>!chkAnswered(i.id) && !nrMap()['Checkliste: '+i.label+' – nicht beantwortet']);
   if(unans.length){
-    finishLine('Checkliste unvollständig: '+unans.length+' Punkt(e) noch nicht mit Ja oder Nein beantwortet. Das Protokoll kann erst danach versendet werden.','finish-warn');
+    finishLine('Checkliste unvollständig: '+unans.length+' Punkt(e) noch nicht mit Ja oder Nein beantwortet. Bitte beantworten oder unter Ergebnis als „nicht relevant“ markieren.','finish-warn');
     unans.slice(0,6).forEach(i=>finishLine('• '+i.label,'finish-warn')); if(unans.length>6) finishLine('… und '+(unans.length-6)+' weitere','finish-warn');
     return;
   }
@@ -3753,7 +3779,7 @@ async function openFinish(){
     _finish.files = currentFiles();
     state.abschluss.fertigTs = Date.now(); await flushDraft(); await archiveCurrent(true);
     prog.textContent = 'Fertig: Protokoll (intern)'+(mg?', Mängelschein':'')+' und Datendatei erstellt'+(mg?'.':' (keine Mängel, daher kein Mängelschein).')+' Das Protokoll liegt im Verlauf.';
-    ['finishShare','finishSave'].forEach(id=>document.getElementById(id).disabled = false);
+    ['finishShare','finishSave','finishNew'].forEach(id=>document.getElementById(id).disabled = false);
     renderFinishRecip();
   }catch(e){
     prog.textContent = 'PDF-Erstellung nicht möglich ('+(e&&e.message||e)+'). Die PDF-Bausteine werden einmalig aus dem Internet geladen. Alternativ die Berichte öffnen und über „Drucken / Als PDF speichern“ sichern.';
@@ -3770,6 +3796,7 @@ async function finishShare(g){
   if(gr && gr.txt){
     finishLine('E-Mail-Programm wird mit dem Mängelschein als Text geöffnet …');
     location.href = 'mailto:'+gr.mails.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent(emailSubject())+'&body='+encodeURIComponent(externalText());
+    finishDone(gr.names.join('+')+gr.mails.join(','));
     return;
   }
   const files = gr ? filesForGroup(gr) : currentFiles(), mails = gr ? gr.mails : recipientsFor(), names = gr ? gr.names.map(n=>n==='Protokoll intern'?'Inbetriebsetzungsprotokoll (intern)':n==='Datendatei'?'Datendatei (JSON)':n) : null;
@@ -3788,6 +3815,7 @@ async function finishShare(g){
       if(rest.length){ downloadFiles(rest); finishLine('Die Datendatei wurde separat gespeichert (sie lässt sich nicht direkt teilen).'); }
       await navigator.share({files:sh, title:emailSubject(), text:emailSubject()+'\n\n'+emailBody(names)});
       finishLine('Zum Teilen übergeben.'+(kop?' Die E-Mail-Adresse(n) liegen in der Zwischenablage (im „An“-Feld einfügen).':''));
+      finishDone(gr ? gr.names.join('+')+gr.mails.join(',') : 'all');
       return;
     }
   }catch(e){ if(e && e.name==='AbortError') return; }
@@ -3796,12 +3824,14 @@ async function finishShare(g){
   finishLine('Die Dateien wurden gespeichert. Bitte im E-Mail-Programm anhängen.');
   const l = finishLine('', ''); const a2 = document.createElement('a'); a2.href = mailto; a2.className = 'btn btn-block'; a2.style.marginTop = '6px'; a2.textContent = 'E-Mail-Programm öffnen'; l.appendChild(a2);
   location.href = mailto;
+  finishDone(gr ? gr.names.join('+')+gr.mails.join(',') : 'all');
 }
 function finishSave(){ if(_finish.pdfs) downloadFiles(currentFiles()); }
 document.getElementById('finishData').onclick = ()=>{ try{ state.standort.datum = document.getElementById('pruefdatum').value || state.standort.datum; }catch(e){} downloadFiles([dataFile()]); finishLine('Datendatei gespeichert. Bitte in den gemeinsamen Ordner legen.'); };
 document.getElementById('finishShare').onclick = finishShare;
 document.getElementById('finishSave').onclick = finishSave;
 document.getElementById('finishClose').onclick = closeFinish;
+document.getElementById('finishNew').onclick = ()=>{ if(confirm('Vorgang schließen und neues, leeres Protokoll starten? Das Protokoll bleibt im Verlauf.')) resetAll(); };
 document.getElementById('finishOpen').onclick = ()=>{ openInternalReport(); setTimeout(openExternalReport, 600); };
 
 
