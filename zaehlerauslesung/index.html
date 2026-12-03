@@ -1528,9 +1528,16 @@ async function dlmsRun(opt,fn){
     for(let ci=0;ci<cls.length&&chosen==null;ci++){const cl=cls[ci];
       if(cl!==16&&!pwList().length){log('INFO',`DLMS: Client ${cl} übersprungen – kein Passwort eingetragen`);continue;}
       if(ci){await d.close();await IECP.endE();await IECP.handshake(opt.hs);await IECP.modeE();}   /* für den nächsten Client frisch */
-      const key='s'+cl;let s2=null;
-      for(const s of [...new Set([pr[key],...(cl===16?opt.servers:(opt.servers32||[1,17]))].filter(x=>x!=null))]){status(`DLMS: Verbindungsaufbau (Client ${cl}, Server-Adresse ${s}) …`);if(await d.connect(s,cl)){s2=s;break;}}
-      if(s2==null)continue;   /* HDLC nicht verbunden → nächster Client */
+      const key='s'+cl;
+      const svs=[...new Set([pr[key],...(cl===16?opt.servers:(opt.servers32||[1,17]))].filter(x=>x!=null))];
+      /* Je Client die Server-Adressen der Reihe nach. Nimmt der Zähler HDLC auf einer Adresse an, lehnt dort aber die Anmeldung ab
+         (z. B. Client 32 auf Server 17 – ohne gemerkte Adresse kam der Modem-Empfang deshalb erst nach einer Auslesung), mit frischer Sitzung
+         die nächste Adresse versuchen, bevor der Client aufgegeben wird. */
+      for(let si=0,first=true;si<svs.length&&chosen==null&&(first||cl!==16);){   /* öffentlich (16): wie bisher nur die erste Adresse, die HDLC annimmt */
+      if(!first){await d.close();await IECP.endE();await IECP.handshake(opt.hs);await IECP.modeE();}first=false;
+      let s2=null;
+      for(;si<svs.length;si++){const s=svs[si];status(`DLMS: Verbindungsaufbau (Client ${cl}, Server-Adresse ${s}) …`);if(await d.connect(s,cl)){s2=s;si++;break;}}
+      if(s2==null)break;   /* HDLC nicht verbunden → nächster Client */
       hdlcOk=true;let ok=false;
       /* Anmeldung; bleibt sie ohne Antwort (Timeout) oder wird abgelehnt, zum nächsten Client statt hart abzubrechen */
       if(cl===16){
@@ -1545,7 +1552,7 @@ async function dlmsRun(opt,fn){
           status(`DLMS: Anmeldung${list.length>1?` (Passwort ${i+1}/${list.length})`:''} …`);
           try{if(await d.assoc(list[i])){ok=true;pwPref(list[i]);log('INFO',`DLMS-Anmeldung OK (Client ${cl}, LLS${list.length>1?`, Passwort ${i+1} von ${list.length}`:''})`);}}catch(e){log('WARN',`DLMS: Anmeldung Client ${cl} Fehler (${e.message})`);}}}
       if(ok&&s2!=null){srv=s2;opt.client=cl;chosen=cl;if(pr[key]!==s2)dlPref({[key]:s2});if(cls.length>1&&pr.cl!==cl)dlPref({cl});}
-      else log('INFO',`DLMS: Client ${cl} verbindet, aber Anmeldung nicht möglich`+(ci<cls.length-1?' – nächster Client':''));}
+      else log('INFO',`DLMS: Client ${cl} verbindet (Server ${s2??'?'}), aber Anmeldung nicht möglich`+(cl!==16&&si<svs.length?' – nächste Server-Adresse':ci<cls.length-1?' – nächster Client':''));}}
     if(chosen==null){
       if(!hdlcOk)throw Object.assign(new Error(cls.length>1&&!pwList().length?'Zähler antwortet nicht auf die öffentliche Verbindung – bitte Zählerpasswort unter ⚙ eintragen und nochmal versuchen.':'Zähler antwortet nicht im HDLC-Modus (Mode E). Kopf richtig aufgesetzt? Details unter Mehr → Protokoll.'),{noHdlc:true});
       throw new Error((pwList().length?'DLMS: Anmeldung von allen Clients abgelehnt/unbeantwortet – Passwort unter ⚙ prüfen':'DLMS: Zähler verlangt ein Passwort – unter ⚙ eintragen')+(d.ble?'. Über Bluetooth beantwortet der Kopf nicht jeden DLMS-Rahmen – Protokoll (Mehr → Protokoll) bitte schicken; am PC über USB/COM läuft es wie bei Q4.':''));}
