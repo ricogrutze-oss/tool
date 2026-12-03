@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v50<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v51<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -428,6 +428,11 @@ header>div:first-child{max-width:calc(100% - 170px)}
       </div>
       <div class="status-line" id="status-zaehler-serial"></div>
       <div class="hint" id="z_hersteller"></div>
+      </div>
+      <div id="zWfBox" style="display:none">
+        <label>Wandlerfaktor</label>
+        <input type="text" inputmode="decimal" id="z_wf">
+        <div class="hint" id="z_wfHint"></div>
       </div>
 
       <h3>Auslesen mit Tastkopf</h3>
@@ -683,7 +688,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 50</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 51</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -1347,6 +1352,7 @@ function hydrateForm(){
 
 function bindZaehlerModem(){
   document.getElementById('z_nummer').addEventListener('input', e=>{ state.zaehler.z_nummer=e.target.value; saveDraft(); updateStepCompletionUI(); });
+  document.getElementById('z_wf').addEventListener('input', e=>{ if(e.target.readOnly) return; state.zaehler.wf=e.target.value; saveDraft(); });
   document.getElementById('modem_sim').addEventListener('input', e=>{ state.modem.sim=e.target.value; saveDraft(); updateStepCompletionUI(); });
   document.getElementById('modem_verbindungstest').addEventListener('change', e=>{ state.modem.verbindungstest=e.target.value; saveDraft(); });
   document.getElementById('modem_notizen').addEventListener('input', e=>{ state.modem.notizen=e.target.value; saveDraft(); updateStepCompletionUI(); });
@@ -2194,6 +2200,18 @@ function computeWandlerfaktor(){
   else if(ctFactor && state.ebene==='NS') total = Math.round(ctFactor);
   return {ctFactor, vtFactor, total};
 }
+function wfEff(){   // Wandlerfaktor: aus den Wandlerdaten, sonst von Hand am Zähler eingetragen
+  if(!hasWandlerAny()) return null;
+  const t = computeWandlerfaktor().total; if(t>0) return t;
+  const m = parseNum(state.zaehler.wf); return m>0 ? m : null;
+}
+function wfBoxRefresh(){
+  const box = document.getElementById('zWfBox'); if(!box) return;
+  const show = hasWandlerAny(); box.style.display = show ? '' : 'none'; if(!show) return;
+  const t = computeWandlerfaktor().total, inp = document.getElementById('z_wf'), h = document.getElementById('z_wfHint');
+  if(t>0){ inp.value = t; inp.readOnly = true; h.textContent = 'Aus den Wandlerdaten übernommen.'; }
+  else { inp.readOnly = false; inp.value = state.zaehler.wf||''; h.textContent = 'Keine Wandlerdaten eingetragen – Wandlerfaktor von Hand eintragen (z. B. 200/5 A = 40).'; }
+}
 function renderWfaktorBox(){
   const r = computeWandlerfaktor();
   let html = '';
@@ -2204,6 +2222,7 @@ function renderWfaktorBox(){
     if(r.total) html += `<div class="summary-line"><span><b>Gesamt-Wandlerfaktor</b></span><span><b>${r.total}</b></span></div>`;
   }
   ['wfaktorBoxCt','wfaktorBoxVt','wfaktorBoxKombi'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML = html; });
+  try{ wfBoxRefresh(); }catch(e){}
 }
 
 /* ---------------- CHECKLIST ---------------- */
@@ -2334,7 +2353,7 @@ function buildSummary(){
     + L('Spannungsebene', state.ebene||'–');
   if(isPruefung()){
     html += L('Messart', ({direkt:'Direktmessung',halbindirekt:'Halbindirekt',wandler:'Wandlermessung',kombiwandler:'Kombiwandler'}[state.messart])||'–') + L('Zählernummer', state.zaehler.z_nummer||'–')
-      + (hasWandlerAny() ? L('Wandlerfaktor', r.total||'–') : '')
+      + (hasWandlerAny() ? L('Wandlerfaktor', wfEff()||'–') : '')
       + (hasRiso() ? L('Riso (kleinster Wert)', risoMin!=null ? risoMin+' MΩ' : '–') : '')
       + L('Checkliste', done+' / '+items.length+' erledigt');
   } else {
@@ -2833,6 +2852,7 @@ function buildZaehlerPanel(){
   const kw = leistungKw();
   document.getElementById('z_readHint').textContent = voll ? '' : 'Anlage bis 100 kW'+(kw!=null?' ('+String(kw).replace('.',',')+' kW)':'')+': es werden nur Wirkenergie Bezug A+ (1.8.0) und Lieferung A− (2.8.0) erfasst, kein Zeigerdiagramm.';
   hydrateZaehlerPanel();
+  wfBoxRefresh();
 }
 function buildZeigerFields(){
   const mw = state.zaehler.mw;
@@ -3062,7 +3082,7 @@ function freSec(){
   const lbl = {ok:'bestanden', hoch:'zu hoch', niedrig:'zu niedrig', offen:'offen', na:'n. prüfbar'};
   let h = '<table><tr><th>Stufe</th><th class="n">Soll kW</th>'+(c.ueb?'<th class="n">Zähler kW</th>':'')+'<th class="n">Ist kW</th><th class="n">Abw. kW</th><th>Ergebnis</th></tr>'
     + c.rows.map(r=>'<tr><td>'+r.pct+' %</td><td class="n">'+fmtKw(r.soll)+'</td>'+(c.ueb?'<td class="n">'+fmtKw(r.net)+'</td>':'')+'<td class="n">'+fmtKw(r.mess)+'</td><td class="n">'+(r.dev==null?'–':(r.dev>0?'+':'')+fmtKw(r.dev))+'</td><td class="'+(r.status==='ok'?'okc':(r.status==='hoch'||r.status==='niedrig')?'bad':'mut')+'">'+lbl[r.status]+'</td></tr>').join('')
-    + '</table><div class="fine">FAE-Nr. '+esc(f.nr||'–')+' · '+(c.ueb?'Überschuss':'Volleinspeisung')+' · '+fmtKw(c.P,1)+' kW'+(c.drossel?' (auf 60 % begrenzt)':'')+' · 100 % = '+fmtKw(c.base,1)+' kW · Toleranz ± '+fmtKw(c.tol)+' kW'+(c.ueb&&c.last!=null?' · Hausverbrauch '+fmtKw(c.last)+' kW':'')+'</div>';
+    + '</table><div class="fine">FAE-Nr. '+esc(f.nr||'–')+' · '+(c.ueb?'Überschuss':'Volleinspeisung')+' · '+fmtKw(c.P,1)+' kW'+(c.drossel?' (auf 60 % begrenzt)':'')+' · 100 % = '+fmtKw(c.base,1)+' kW · Toleranz ± '+fmtKw(c.tol)+' kW'+(wfEff()>1?' · Wandlerfaktor '+wfEff():'')+(c.ueb&&c.last!=null?' · Hausverbrauch '+fmtKw(c.last)+' kW':'')+'</div>';
   if(c.rows.some(r=>r.status==='na')) h += '<div class="fine">Stufe(n) '+c.rows.filter(r=>r.status==='na').map(r=>r.pct+' %').join(', ')+' wegen zu geringer Einstrahlung nicht prüfbar.</div>';
   if(naNeeded()){
     const n = naS(), l = (NA_STATUS.find(x=>x[0]===n.status)||[0,'nicht angegeben'])[1];
@@ -3201,7 +3221,7 @@ function internKacheln(){
     + tile('Einspeisung', s.einspeise ? s.einspeise+' kW' : '–')
     + tile('Zähler', z.z_nummer)
     + tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test)
-    + tile('Wandlerfaktor', hasWandlerAny() ? (computeWandlerfaktor().total||'–') : '–')
+    + tile('Wandlerfaktor', hasWandlerAny() ? (wfEff()||'–') : '–')
     + tile('Spannungspfad', absicherungVisible() ? sp : '–')
     + tile('HarNES-Nr.', s.id);
 }
@@ -3481,7 +3501,7 @@ function faeEdgeDetector(){
 }
 let _fp = null;
 function faePulseOpen(k){
-  const f = faeS(); const WF = (hasWandlerAny() && computeWandlerfaktor().total>1) ? computeWandlerfaktor().total : 1; if(!f.konstBez) f.konstBez = 'sek';
+  const f = faeS(); const WF = (wfEff()>1) ? wfEff() : 1; if(!f.konstBez) f.konstBez = 'sek';
   const ov = document.createElement('div'); ov.className = 'modal';
   ov.innerHTML = '<div class="modal-box"><h2>Impulse messen</h2>'
     + '<label>Zählerkonstante (Impulse je kWh)</label><input type="text" inputmode="decimal" id="fpKonst" value="'+esc(f.konst)+'">'
