@@ -217,7 +217,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <button class="hdr-btn no-print" id="btnMenu" aria-label="Einstellungen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button class="hdr-btn no-print" id="btnHist" style="right:62px" aria-label="Verlauf: frühere Protokolle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <h1>Vor-/Inbetriebnahme</h1>
-  <div class="sub">Zähleranlagen NS · MS · HS · v54<span id="saveBadge"></span></div>
+  <div class="sub">Zähleranlagen NS · MS · HS · v55<span id="saveBadge"></span></div>
   <div class="steps no-print" id="stepNav"></div>
 </header>
 
@@ -688,7 +688,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 54</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="modal-actions" style="margin-top:6px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 55</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -3145,7 +3145,6 @@ function festSec(r){
   r.frist.forEach(m=>add('Mängelkarte'+(fr?' · bis '+esc(fr):''),'r',m));
   r.hinweis.forEach(m=>add('Hinweis','o',m));
   r.offen.forEach(t=>rows.push('<div class="row"><span class="tag u">Offen</span><div class="mut">'+esc(t)+'</div></div>'));
-  gatherNichtRel().forEach(t=>rows.push('<div class="row"><span class="tag u">Nicht relevant</span><div class="mut">'+esc(t)+' – für diese Anlage nicht relevant bzw. nicht geprüft</div></div>'));
   if(!rows.length) rows.push('<div class="row"><span class="tag u">–</span><div>Keine Feststellungen.</div></div>');
   const bem = state.abschluss.bemerkung;
   return sec('Feststellungen und Bemerkung', '', '<div class="f">'+rows.join('')+'</div>')
@@ -3743,7 +3742,6 @@ function emailSubject(){
 function emailBody(names){
   const r = computeErgebnis(), s = state.standort;
   let t = 'Ergebnis: '+r.label+'\n';
-  { const nrl = gatherNichtRel(); if(nrl.length) t += 'Für diese Anlage nicht relevant bzw. nicht geprüft: '+nrl.length+' Punkt(e) (siehe Protokoll)\n'; }
   if(r.frist.length) t += 'Frist zur Beseitigung der Mängel: '+fmtIso(fristIso())+'\n';
   if(typeof fremdAktiv==='function' && fremdAktiv()) t += '\nHinweis: '+fremdText()+'\n';
   t += '\nAnlage: '+[s.name, addressLines().join(', ')].filter(Boolean).join(', ')+'\nPrüfdatum: '+fmtDateDe()+(s.pruefer?'\nPrüfer: '+s.pruefer:'')+'\n\nAnlagen: '+((names&&names.length)?names:['Inbetriebsetzungsprotokoll (intern)'].concat(hatMang()?['Mängelschein']:[]).concat(['Datendatei (JSON)'])).join(', ')+'.';
