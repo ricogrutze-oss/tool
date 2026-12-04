@@ -263,9 +263,14 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 .connRow .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex}
 @media(max-width:400px){header{padding-left:14px;padding-right:6px}header h1{font-size:20px}}
 /* ---- Zählerwechsel ---- */
-.stories{grid-template-columns:repeat(2,minmax(0,96px));justify-content:center;gap:34px;margin:2px 0 10px}
-.stories .st .ring{width:76px}
-.stories .st .lb{font-size:13px;font-weight:600;letter-spacing:0}
+.stories{grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;align-items:start;gap:2px;margin:2px 0 10px}
+.stories .st .ring{width:min(76px,100%)}
+.stories .st .lb{font-size:clamp(11.5px,3.4vw,13px);font-weight:600;letter-spacing:0}
+.st .sub{font-size:clamp(9.5px,2.8vw,11px);color:var(--mut);line-height:1.1;margin-top:-3px;white-space:nowrap}
+.st .sub.ok{color:var(--acc);font-weight:600}.st .sub.man{color:var(--warn);font-weight:600}
+.wxTog .ico{position:relative}
+.wxTog.off .ico{opacity:.5}
+.wxTog.off .ico::after{content:"";position:absolute;left:20%;right:20%;top:calc(50% - 1.25px);height:2.5px;border-radius:2px;background:var(--mut);transform:rotate(-45deg)}
 .stories .st .ico svg{width:42%;height:42%}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill);color:var(--mut)}
 .chip.ok{background:var(--accT);color:var(--acc)}.chip.man{background:rgba(255,204,0,.16);color:var(--warn)}
@@ -274,12 +279,6 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 .card label{display:block;margin-top:8px}
 .card label.chk{display:flex}
 .card .grid2 label{margin-top:0}
-details.wxOpt{border-top:1px solid var(--line);padding:10px 0}
-details.wxOpt:first-of-type{border-top:0;padding-top:0}
-details.wxOpt summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;align-items:center;justify-content:space-between}
-details.wxOpt summary::-webkit-details-marker{display:none}
-details.wxOpt summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
-details.wxOpt[open] summary::after{transform:rotate(-135deg)}
 .wxSub{display:grid;gap:8px;align-content:start}
 .wxSub>b{font-size:13px;color:var(--mut);font-weight:600}
 .wxSub label{margin-top:0}
@@ -300,6 +299,16 @@ details.wxOpt[open] summary::after{transform:rotate(-135deg)}
 
 /* Hell: eingeschaltete Schalter bleiben grün (Hell-Regel überschrieb :checked) */
 html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
+
+/* Eingabe-Blätter Modem / Wandler */
+dialog.wxDlg{border:0;border-radius:18px;background:var(--sheet,var(--card));color:var(--fg);padding:0;width:min(94vw,460px);max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+dialog.wxDlg::backdrop{background:rgba(0,0,0,.6)}
+html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
+.wxDlgIn{padding:16px 16px 14px}
+.wxDlgIn h2{margin:0 0 10px}
+.wxDlg label{display:block;margin-top:8px}.wxDlg .grid2 label,.wxDlg .wxSub label{margin-top:0}
+.wxDlg label.chk.wxNone{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin:2px 0 6px;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600}
+@media(max-width:520px){.wxDlg .grid2{grid-template-columns:1fr;gap:14px}}
 </style>
 </head>
 <body>
@@ -330,7 +339,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     </div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button><span class="mut">Weitere Einstellungen unter „Mehr“.</span></div>
   </div>
-  <div class="stories"><button id="btnAus" class="op2 st" title="Ausbauzähler auslesen (Zählerstände, Lastgang, Logbuch, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span></button><button id="btnEin" class="op2 st" title="Einbauzähler auslesen (Zählerstände, Anschlusscheck, Empfang, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span></button></div>
+  <div class="stories"><button id="btnAus" class="op2 st" title="Ausbauzähler auslesen (Zählerstände, Lastgang, Logbuch, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span><span class="sub" id="wxSubAus"></span></button><button id="btnEin" class="op2 st" title="Einbauzähler auslesen (Zählerstände, Anschlusscheck, Empfang, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span><span class="sub" id="wxSubEin"></span></button><button id="wxBtnModem" type="button" class="st wxTog" title="Modemwechsel angeben"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0"/><path d="M8 12.5a6 6 0 0 1 8 0"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M12 17.5V21"/></svg></span></span><span class="lb">Modem</span><span class="sub" id="wxSubModem"></span></button><button id="wxBtnWandler" type="button" class="st wxTog" title="Wandlerwechsel angeben"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span></span><span class="lb">Wandler</span><span class="sub" id="wxSubWandler"></span></button></div>
   <div id="wxLegacy" hidden>
 <button id="btnQuick" class=" st" title="Momentanwerte: Leistung und Zeigerdiagramm in einem Durchgang"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg></span></span><span class="lb">Momentan</span></button><button id="btnLg" class="op2 st" title="Lastgang lesen – Zeitraum wählen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg></span></span><span class="lb">Lastgang</span></button><button id="btnLog" class="op2 st" title="Logbuch der letzten 90 Tage lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Logbuch</span></button><button id="btnClk" class="op2 st" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span></span><span class="lb">Uhrzeit</span></button><button id="btnModem" class="op2 st" title="Empfang des Modems messen – danach Bericht als Bild mit Standort"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-3M10 20v-6M15 20V9M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
   <label class="chk loopRow"><input type="checkbox" id="oLoop"> Momentanwerte laufend wiederholen</label>
@@ -417,30 +426,6 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
   </div>
 
   <div class="card">
-    <details id="wxOptModem" class="wxOpt"><summary>Modemwechsel <span class="mut" style="font-weight:400;font-size:13px">freiwillig</span></summary>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="wxModemOn" data-w="modem.on"> Modem wurde gewechselt</label>
-      <div id="wxModemBody" hidden>
-        <div class="grid2" style="margin-top:8px">
-          <div class="wxSub"><b>Ausbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.aus.typ"></label><label>IMEI / Nr.<input data-w="modem.aus.nr"></label><label>SIM / ICCID<input data-w="modem.aus.sim"></label></div>
-          <div class="wxSub"><b>Einbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.ein.typ"></label><label>IMEI / Nr.<input data-w="modem.ein.nr"></label><label>SIM / ICCID<input data-w="modem.ein.sim"></label></div>
-        </div>
-        <label>Bemerkung<input data-w="modem.bem"></label>
-      </div>
-    </details>
-    <details id="wxOptWandler" class="wxOpt"><summary>Wandlerwechsel <span class="mut" style="font-weight:400;font-size:13px">freiwillig</span></summary>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="wxWandlerOn" data-w="wandler.on"> Wandler wurden gewechselt</label>
-      <div id="wxWandlerBody" hidden>
-        <div class="grid2" style="margin-top:8px">
-          <div class="wxSub"><b>Stromwandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.i.aus.typ"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.aus.nr"></label><label>Übersetzung<input data-w="wandler.i.aus.ue" placeholder="z. B. 200/5 A"></label></div>
-          <div class="wxSub"><b>Stromwandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.i.ein.typ"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.ein.nr"></label><label>Übersetzung<input data-w="wandler.i.ein.ue" placeholder="z. B. 200/5 A"></label></div>
-          <div class="wxSub"><b>Spannungswandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.u.aus.typ"></label><label>Nr.<input data-w="wandler.u.aus.nr"></label><label>Übersetzung<input data-w="wandler.u.aus.ue" placeholder="z. B. 20000/100 V"></label></div>
-          <div class="wxSub"><b>Spannungswandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.u.ein.typ"></label><label>Nr.<input data-w="wandler.u.ein.nr"></label><label>Übersetzung<input data-w="wandler.u.ein.ue" placeholder="z. B. 20000/100 V"></label></div>
-        </div>
-        <label>Bemerkung<input data-w="wandler.bem"></label>
-      </div>
-    </details>
-  </div>
-  <div class="card">
     <div class="row" style="justify-content:space-between"><h2>Fotos</h2><span id="wxFotoCnt" class="mut"></span></div>
     <div class="mut" style="font-size:13px;margin-bottom:8px">Drei bis vier Fotos reichen meist (Zähler alt, Zähler neu, Zählerplatz). Sie kommen auf Seite 2 des Protokolls.</div>
     <div class="row"><button id="wxFotoCam" class="pri">📷 Foto aufnehmen</button><button id="wxFotoGal">🖼 Aus Galerie</button></div>
@@ -453,15 +438,40 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <label>Bemerkung (freiwillig)<textarea data-w="bem" rows="3"></textarea></label>
     <div class="wxOptRow"><span class="mut">Anhang im PDF</span>
       <label class="chk"><input type="checkbox" data-w="opt.lg"> Lastgang</label>
-      <label class="chk"><input type="checkbox" data-w="opt.log"> Logbuch</label>
       <label class="chk"><input type="checkbox" data-w="opt.vals"> alle Messwerte</label></div>
     <div id="wxCheck" class="wxCheck"></div>
     <div class="row"><button id="wxPdf" class="pri big">📄 Protokoll als PDF</button><button id="wxPdfView" class="big">Vorschau</button></div>
-    <div class="mut" style="font-size:13px;margin-top:8px">Seite 1: alle Angaben · Seite 2: Fotos · danach Lastgang, Logbuch und alle Messwerte (soweit vorhanden).</div>
+    <div class="mut" style="font-size:13px;margin-top:8px">Seite 1: alle Angaben · Seite 2: Fotos · danach Lastgang und alle Messwerte (soweit vorhanden). Modem- und Wandlerwechsel stehen auf Seite 1, wenn eingetragen.</div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="wxNew" class="lnk">Neuer Wechsel …</button></div>
   </div>
 </section>
 
+<dialog id="wxDlgModem" class="wxDlg"><div class="wxDlgIn">
+  <h2>Modemwechsel</h2>
+  <label class="chk wxNone"><input type="checkbox" data-w="modem.none"> Wechsel nicht notwendig</label>
+  <div id="wxModemBody">
+    <div class="grid2" style="margin-top:8px">
+      <div class="wxSub"><b>Ausbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.aus.typ" autocomplete="off"></label><label>IMEI / Nr.<input data-w="modem.aus.nr" autocomplete="off"></label><label>SIM / ICCID<input data-w="modem.aus.sim" autocomplete="off"></label></div>
+      <div class="wxSub"><b>Einbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.ein.typ" autocomplete="off"></label><label>IMEI / Nr.<input data-w="modem.ein.nr" autocomplete="off"></label><label>SIM / ICCID<input data-w="modem.ein.sim" autocomplete="off"></label></div>
+    </div>
+    <label>Bemerkung<input data-w="modem.bem" autocomplete="off"></label>
+  </div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="pri" data-close>Fertig</button></div>
+</div></dialog>
+<dialog id="wxDlgWandler" class="wxDlg"><div class="wxDlgIn">
+  <h2>Wandlerwechsel</h2>
+  <label class="chk wxNone"><input type="checkbox" data-w="wandler.none"> Wechsel nicht notwendig</label>
+  <div id="wxWandlerBody">
+    <div class="grid2" style="margin-top:8px">
+      <div class="wxSub"><b>Stromwandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.i.aus.typ" autocomplete="off"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.aus.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.i.aus.ue" placeholder="z. B. 200/5 A" autocomplete="off"></label></div>
+      <div class="wxSub"><b>Stromwandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.i.ein.typ" autocomplete="off"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.ein.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.i.ein.ue" placeholder="z. B. 200/5 A" autocomplete="off"></label></div>
+      <div class="wxSub"><b>Spannungswandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.u.aus.typ" autocomplete="off"></label><label>Nr.<input data-w="wandler.u.aus.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.u.aus.ue" placeholder="z. B. 20000/100 V" autocomplete="off"></label></div>
+      <div class="wxSub"><b>Spannungswandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.u.ein.typ" autocomplete="off"></label><label>Nr.<input data-w="wandler.u.ein.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.u.ein.ue" placeholder="z. B. 20000/100 V" autocomplete="off"></label></div>
+    </div>
+    <label>Bemerkung<input data-w="wandler.bem" autocomplete="off"></label>
+  </div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="pri" data-close>Fertig</button></div>
+</div></dialog>
 <!-- WERTE -->
 <section class="tab" id="tab-werte">
   <div class="card" id="chkCard" hidden>
@@ -2446,9 +2456,9 @@ const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:''},snap:null});
 const wxEmptyW=()=>({id:Date.now(),created:Date.now(),
   site:{strasse:'',hausnr:'',plz:'',ort:'',lat:null,lon:null,acc:null,t:null},auftrag:'',bearbeiter:'',bem:'',
   aus:wxEmptyM(),ein:wxEmptyM(),
-  modem:{on:false,aus:{typ:'',nr:'',sim:''},ein:{typ:'',nr:'',sim:''},bem:''},
-  wandler:{on:false,i:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},u:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},bem:''},
-  opt:{lg:true,vals:true,log:true},fotos:[]});
+  modem:{none:false,aus:{typ:'',nr:'',sim:''},ein:{typ:'',nr:'',sim:''},bem:''},
+  wandler:{none:false,i:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},u:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},bem:''},
+  opt:{lg:true,vals:true},fotos:[]});
 let W=wxEmptyW();
 const wget=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],W);
 function wset(p,v){const ks=p.split('.');let o=W;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
@@ -2465,6 +2475,10 @@ const wxNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFini
 const wxClean=s=>String(s??'').replace(/[\x00-\x1f]/g,m=>m==='\x02'?'\\2':'').trim();
 const wxAddr=()=>{const s=W.site;const a=[[s.strasse,s.hausnr].filter(Boolean).join(' '),[s.plz,s.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');return a;};
 const wxHasSite=()=>!!(wxAddr()||W.site.lat!=null);
+const wxAnyStr=o=>Object.values(o).some(v=>v&&typeof v==='object'?wxAnyStr(v):String(v||'').trim()!=='');
+const wxHasMod=()=>wxAnyStr({a:W.modem.aus,e:W.modem.ein,b:W.modem.bem});
+const wxHasWan=()=>wxAnyStr({i:W.wandler.i,u:W.wandler.u,b:W.wandler.bem});
+const wxModemShown=()=>!W.modem.none&&wxHasMod(),wxWandlerShown=()=>!W.wandler.none&&wxHasWan();
 const wxHasM=k=>!!(W[k].snap||W[k].man.nr||W[k].man.bezug||W[k].man.einsp);
 
 /* ---------- Standort: GPS und Adresse ---------- */
@@ -2555,13 +2569,23 @@ function wxRenderInfo(path){
   for(const k of ['aus','ein']){$('#wxInfo'+k).textContent=wxMeterInfo(k);const has=wxHasM(k),s=W[k].snap;
     $('#wxChip'+k).textContent=s?'ausgelesen':has?'von Hand':'offen';$('#wxChip'+k).className='chip '+(s?'ok':has?'man':'');
     $('#wxView'+k).hidden=!s;$('#wxClear'+k).hidden=!has;}
-  $('#wxModemBody').hidden=!W.modem.on;$('#wxWandlerBody').hidden=!W.wandler.on;
-  $('#wxOptModem').open=W.modem.on||$('#wxOptModem').open;$('#wxOptWandler').open=W.wandler.on||$('#wxOptWandler').open;
-  const miss=[];if(!wxHasSite())miss.push('Standort');if(!wxHasM('aus'))miss.push('Ausbauzähler');if(!wxHasM('ein'))miss.push('Einbauzähler');
+  const stt={aus:W.aus.snap?['ausgelesen','ok']:wxHasM('aus')?['von Hand','man']:['offen',''],ein:W.ein.snap?['ausgelesen','ok']:wxHasM('ein')?['von Hand','man']:['offen',''],
+    modem:W.modem.none?['kein Wechsel','']:wxHasMod()?['erfasst','ok']:['offen',''],wandler:W.wandler.none?['kein Wechsel','']:wxHasWan()?['erfasst','ok']:['offen','']};
+  for(const [id,k] of [['Aus','aus'],['Ein','ein'],['Modem','modem'],['Wandler','wandler']]){const e=$('#wxSub'+id);e.textContent=stt[k][0];e.className='sub '+stt[k][1];}
+  $('#wxBtnModem').classList.toggle('off',!!W.modem.none);$('#wxBtnWandler').classList.toggle('off',!!W.wandler.none);
+  $('#wxModemBody').hidden=!!W.modem.none;$('#wxWandlerBody').hidden=!!W.wandler.none;
+  const miss=[];if(!wxHasSite())miss.push('Standort');if(!wxHasM('aus'))miss.push('Ausbauzähler');if(!wxHasM('ein'))miss.push('Einbauzähler');if(!W.modem.none&&!wxHasMod())miss.push('Modem');if(!W.wandler.none&&!wxHasWan())miss.push('Wandler');
   const el=$('#wxCheck');el.textContent=miss.length?`⚠ Es fehlt noch: ${miss.join(', ')} (das Protokoll geht trotzdem)`:`✓ Standort und beide Zähler erfasst${W.fotos.length?` · ${W.fotos.length} Foto${W.fotos.length>1?'s':''}`:' · noch keine Fotos'}`;
   el.className='wxCheck '+(miss.length?'warn':'ok');}
 function wxRenderAll(){wxFill();wxRenderFotos();wxRenderInfo();}
-$('#wxModemOn').addEventListener('change',()=>{if(W.modem.on&&!W.modem.ein.nr&&W.ein.snap?.mdm){const m=W.ein.snap.mdm;W.modem.ein.nr=m.imei||'';W.modem.ein.sim=m.iccid||'';wxFill();wxSaveSoon();}});
+const wxDlgOf={modem:'#wxDlgModem',wandler:'#wxDlgWandler'};
+function wxOpenDlg(k){
+  if(k==='modem'&&!W.modem.none&&!wxHasMod()&&W.ein.snap?.mdm){const m=W.ein.snap.mdm;if(m.imei||m.iccid){W.modem.ein.nr=m.imei||'';W.modem.ein.sim=m.iccid||'';wxSaveSoon();}}
+  wxFill();wxRenderInfo();const d=$(wxDlgOf[k]);if(!d.open)d.showModal();}
+for(const k of ['modem','wandler']){const d=$(wxDlgOf[k]);
+  $('#wxBtn'+(k==='modem'?'Modem':'Wandler')).onclick=()=>wxOpenDlg(k);
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});
+  d.addEventListener('close',()=>{wxSaveSoon();wxRenderInfo();});}
 
 /* ---------- Fotos: Auswahl ---------- */
 $('#wxFotoCam').onclick=()=>$('#wxFileCam').click();
@@ -2569,7 +2593,7 @@ $('#wxFotoGal').onclick=()=>$('#wxFileGal').click();
 for(const id of ['#wxFileCam','#wxFileGal'])$(id).onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await wxAddPhotos(fs);};
 
 /* ====================================================================================================
-   PDF-Protokoll: Seite 1 alle Angaben · Seite 2 Fotos · danach Anhänge (Lastgang, Logbuch, alle Messwerte)
+   PDF-Protokoll: Seite 1 alle Angaben · Seite 2 Fotos · danach Anhänge (Lastgang, alle Messwerte)
    ==================================================================================================== */
 const PC={green:'#5f9e1f',amber:'#b45309',ink:'#111111',gray:'#6b7280',line:'#d1d5db',bg:'#f3f4f6',ok:'#2e7d32',warn:'#b45309',err:'#b3261e'};
 const wxDt=t=>fmtDT(new Date(t));
@@ -2605,7 +2629,7 @@ function wxDrawP1(pg,sc){
   const box=(x,w,title,lines)=>{const fs=8.2*sc,L=lines.flatMap(t=>wrap(t,w-18,'r',fs)),h=13*sc+L.length*fs*1.25+7*sc;
     pg.rect(x,y,w,h,{stroke:PC.line,lw:.7,r:5});pg.text(x+9,y+10.5*sc,title,{font:'b',size:8.2*sc,color:PC.ink});
     L.forEach((t,i)=>pg.text(x+9,y+13*sc+(i+1)*fs*1.25-2,t,{size:fs}));return h;};
-  const mb=W.modem.on?wxModemLines():null,wb=W.wandler.on?wxWandlerLines():null;
+  const mb=wxModemShown()?wxModemLines():null,wb=wxWandlerShown()?wxWandlerLines():null;
   if(mb||wb){let h=0;if(mb&&wb){h=Math.max(box(M,CWc,'MODEMWECHSEL',mb),box(M+CWc+GAP,CWc,'WANDLERWECHSEL',wb));}
     else h=box(M,CW,mb?'MODEMWECHSEL':'WANDLERWECHSEL',mb||wb);y+=h+7*sc;}
   /* Hinweise */
@@ -2649,7 +2673,6 @@ function wxDrawMeter(pg,x,w,y0,kind,sc){
     for(const e of (s.events||[]))if(/^Spannungsausf/.test(e.t))kv('Spannungsausf.',e.d);
     kv('Wandler',wxWfText(s.wf));
     if(kind==='aus'||s.lgN)kv('Lastgang',s.lgN?`${s.lgN} Werte · ${fmtDT(new Date(s.lgFrom))} – ${fmtDT(new Date(s.lgTo))}`:'kein Lastgang vorhanden / nicht gelesen');
-    if(s.logN)kv('Logbuch',`${s.logN} Einträge`);
     if(kind==='ein'&&s.conn){const bad=s.conn.items.filter(i=>i.l==='err'||i.l==='warn'),ok=s.conn.items.filter(i=>i.l==='ok').length;
       kv('Anschluss',bad.length?bad.map(i=>i.t).join(' · '):`${ok} Prüfungen in Ordnung`,{color:bad.length?PC.warn:PC.ink});}
     if(kind==='ein'&&s.ph){head('MOMENTANWERTE');const wf=WF();const f=(v,d,k=1)=>isFinite(v)?fmtN(v*k,d):'–';
@@ -2701,11 +2724,6 @@ function wxDrawValues(doc,kind){
   const rows=s.vals.map(e=>[e.obis||e.key,describe(e.key)||'',wxFmtVal(e),e.unit||'',e.extra||'']);
   wxTable(doc,`Alle ausgelesenen Werte – ${nm} ${W[kind].man.nr||s.meter||''}`,`${s.vals.length} Werte · ausgelesen ${wxDt(s.t)} · ${wxClean(s.ident)}`,
     [{h:'Kennzahl',w:78,mono:true},{h:'Bedeutung',w:190},{h:'Wert',w:92,right:true},{h:'Einheit',w:44},{h:'Zusatz',w:119}],rows);}
-function wxDrawLogbook(doc,kind){
-  const s=W[kind].snap;if(!s||!s.logRaw)return;const L=parseLogbook(s.logRaw);if(!L.length)return;const nm=kind==='aus'?'Ausbauzähler':'Einbauzähler';
-  wxTable(doc,`Logbuch – ${nm} ${W[kind].man.nr||s.meter||''}`,`${L.length} Einträge (letzte 90 Tage) · Bedeutung der Statusbits herstellerabhängig`,
-    [{h:'Zeit',w:100},{h:'Status',w:110,mono:true},{h:'Weitere Angaben',w:317}],L.map(e=>[fmtDT(e.t),e.status,e.rest]));}
-
 function wxBuildPdf(){
   const {Doc,A4W,A4H}=PDFW,doc=new Doc();
   doc.info={title:`Zählerwechsel ${W.ein.man.nr||W.aus.man.nr||''}`.trim(),author:W.bearbeiter||'Zählerwechsel'};
@@ -2714,7 +2732,6 @@ function wxBuildPdf(){
   doc.pages.push(pg1);
   wxDrawPhotos(doc);
   if(W.opt.lg){wxDrawProfile(doc,'aus');wxDrawProfile(doc,'ein');}
-  if(W.opt.log){wxDrawLogbook(doc,'aus');wxDrawLogbook(doc,'ein');}
   if(W.opt.vals){wxDrawValues(doc,'aus');wxDrawValues(doc,'ein');}
   const n=doc.pages.length,foot=[W.aus.man.nr&&'Ausbau '+W.aus.man.nr,W.ein.man.nr&&'Einbau '+W.ein.man.nr,wxAddr()].filter(Boolean).join('  ·  ');
   doc.pages.forEach((p,i)=>{p.line(34,A4H-36,A4W-34,A4H-36,{color:PC.line,lw:.6});const rt=`Seite ${i+1} von ${n}  ·  erstellt ${fmtDT(new Date())}`,rw=PDFW.width(rt,'r',7.6);
