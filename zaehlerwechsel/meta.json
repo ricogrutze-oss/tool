@@ -1,0 +1,6 @@
+{
+  "name": "Zählerwechsel",
+  "description": "Zählerwechsel-Protokoll: Ausbau- und Einbauzähler über Tastkopf auslesen, Standort per GPS, Fotos, optional Modem-/Wandlerwechsel – PDF mit allen Angaben, Fotos und Lastgängen",
+  "icon": "icon.svg",
+  "version": "1.0.0"
+}
