@@ -1,6 +1,6 @@
-// Network-First: immer zuerst die aktuelle Version vom Server, Cache nur als Offline-Fallback.
-// Bei größeren Änderungen die Versionsnummer erhöhen (buerde-rechner-v1 -> buerde-rechner-v2).
-const CACHE = 'buerde-rechner-v1';
+// Network-First: immer zuerst die aktuelle Version vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages), Cache nur als Offline-Fallback.
+// Bei größeren Änderungen die Versionsnummer erhöhen (buerde-rechner-v2 -> buerde-rechner-v3).
+const CACHE = 'buerde-rechner-v2';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, new URL(event.request.url).origin === self.location.origin ? { cache: 'no-cache' } : undefined)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();

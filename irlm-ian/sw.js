@@ -1,6 +1,6 @@
-// Network-First: immer zuerst die aktuelle Version vom Server, Cache nur als Offline-Fallback.
-// Bei größeren Änderungen die Versionsnummer erhöhen (irlm-ian-v1 -> irlm-ian-v2).
-const CACHE = 'irlm-ian-v1';
+// Network-First: immer zuerst die aktuelle Version vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages), Cache nur als Offline-Fallback.
+// Bei größeren Änderungen die Versionsnummer erhöhen (irlm-ian-v2 -> irlm-ian-v3).
+const CACHE = 'irlm-ian-v2';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', (event) => {
   // Nur eigene Dateien cachen, GitHub-API und APK-Download immer direkt
   if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, new URL(event.request.url).origin === self.location.origin ? { cache: 'no-cache' } : undefined)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
