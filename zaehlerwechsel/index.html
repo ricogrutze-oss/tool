@@ -263,15 +263,17 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 .connRow .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex}
 @media(max-width:400px){header{padding-left:14px;padding-right:6px}header h1{font-size:20px}}
 /* ---- Zählerwechsel ---- */
-.stories{grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;align-items:start;gap:2px;margin:2px 0 10px}
-.stories .st .ring{width:min(76px,100%)}
-.stories .st .lb{font-size:clamp(11.5px,3.4vw,13px);font-weight:600;letter-spacing:0}
-.st .sub{font-size:clamp(9.5px,2.8vw,11px);color:var(--mut);line-height:1.1;margin-top:-3px;white-space:nowrap}
+.stories{grid-template-columns:repeat(5,minmax(0,1fr));justify-content:stretch;align-items:start;gap:0;margin:2px -4px 10px}
+.stories .st .ring{width:min(62px,100%)}
+.stories .st .lb{font-size:clamp(10.5px,3.1vw,12.5px);font-weight:600;letter-spacing:0}
+.st .sub{font-size:clamp(8.5px,2.5vw,10.5px);color:var(--mut);line-height:1.1;margin-top:-3px;white-space:nowrap}
+.st.sel .ring{background:var(--ring,var(--acc))}
+.st.sel .lb{color:var(--acc)}
 .st .sub.ok{color:var(--acc);font-weight:600}.st .sub.man{color:var(--warn);font-weight:600}
 .wxTog .ico{position:relative}
 .wxTog.off .ico{opacity:.5}
 .wxTog.off .ico::after{content:"";position:absolute;left:20%;right:20%;top:calc(50% - 1.25px);height:2.5px;border-radius:2px;background:var(--mut);transform:rotate(-45deg)}
-.stories .st .ico svg{width:42%;height:42%}
+.stories .st .ico svg{width:44%;height:44%}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill);color:var(--mut)}
 .chip.ok{background:var(--accT);color:var(--acc)}.chip.man{background:rgba(255,204,0,.16);color:var(--warn)}
 .okTxt{color:var(--ok)}.warnTxt{color:var(--warn)}
@@ -295,20 +297,43 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 .wxOptRow>.mut{width:100%;font-size:12px}
 .wfBoxHd{font-weight:700;font-size:16px;margin-top:16px}
 .wxWf{margin-top:6px}
-.wxWf .wfMain{margin:6px 0 0;padding:0;border:0}
+.wxWf .wfMain{margin:6px 0 0;padding:0;border:0;background:transparent}
+.wxWf .wandler .wfrow input{flex:0 0 96px;width:96px}
 
 /* Hell: eingeschaltete Schalter bleiben grün (Hell-Regel überschrieb :checked) */
 html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
 
-/* Eingabe-Blätter Modem / Wandler */
-dialog.wxDlg{border:0;border-radius:18px;background:var(--sheet,var(--card));color:var(--fg);padding:0;width:min(94vw,460px);max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-dialog.wxDlg::backdrop{background:rgba(0,0,0,.6)}
-html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
-.wxDlgIn{padding:16px 16px 14px}
-.wxDlgIn h2{margin:0 0 10px}
-.wxDlg label{display:block;margin-top:8px}.wxDlg .grid2 label,.wxDlg .wxSub label{margin-top:0}
-.wxDlg label.chk.wxNone{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin:2px 0 6px;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600}
-@media(max-width:520px){.wxDlg .grid2{grid-template-columns:1fr;gap:14px}}
+/* Schritte */
+.wxPanel[hidden]{display:none}
+.wxNext{margin:4px 0 14px;justify-content:flex-end}
+.wxSubRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 4px;max-width:340px}
+.st.wxSm .ring{width:min(46px,100%)}
+.st.wxSm .lb{font-size:13px;font-weight:600}
+.st.wxSm .sub{font-size:11px}
+.st.wxSm .ico svg{width:46%;height:46%}
+.card label.chk.wxNone{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin:10px 0 6px;padding:10px 12px;border-radius:12px;background:var(--fill);font-weight:600}
+.wxSer{margin-top:10px;padding:10px;border-radius:12px;background:var(--fill)}
+.wxSerLb{font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:600}
+.wxSerIn{display:flex;gap:8px}
+.wxSerIn input{flex:1;min-width:0}
+.wxCam{flex:none;width:50px;font-size:20px;padding:0;background:var(--card)}
+.wxSerMsg{font-size:12.5px;margin-top:6px}.wxSerMsg:empty{display:none}
+.wxSerHd{margin-top:14px;font-weight:700;font-size:15px}
+.wxUeb{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:10px 0 2px;padding:8px 10px;border-radius:12px;background:var(--fill)}
+.wxUeb .lnk{margin-left:auto}
+.wxThumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wxThumbs:empty{display:none}
+.wxSer .wxThumb{margin-top:8px}
+.wxThumb{position:relative;display:inline-block}
+.wxSer .wxThumb img{height:56px}
+.wxThumb img{height:72px;width:auto;max-width:140px;object-fit:cover;border-radius:8px;display:block;background:var(--card)}
+.wxDel{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:17px;line-height:1;padding:0;min-height:0}
+.wxBar:empty{display:none}
+.wxBarLine{margin-top:10px;font-size:14px}
+.wxAlt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wxAlt:empty{display:none}
+.wxChipBtn{padding:5px 11px;border-radius:99px;font-size:12.5px;background:var(--card);border:1px solid var(--line);min-height:0}
+.errTxt{color:var(--err)}
+.wxZ{width:100%;display:block}
+.wxZt{font-size:13px;display:grid;gap:4px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -339,7 +364,7 @@ html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
     </div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button><span class="mut">Weitere Einstellungen unter „Mehr“.</span></div>
   </div>
-  <div class="stories"><button id="btnAus" class="op2 st" title="Ausbauzähler auslesen (Zählerstände, Lastgang, Logbuch, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span><span class="sub" id="wxSubAus"></span></button><button id="btnEin" class="op2 st" title="Einbauzähler auslesen (Zählerstände, Anschlusscheck, Empfang, Uhrzeit)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span><span class="sub" id="wxSubEin"></span></button><button id="wxBtnModem" type="button" class="st wxTog" title="Modemwechsel angeben"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0"/><path d="M8 12.5a6 6 0 0 1 8 0"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M12 17.5V21"/></svg></span></span><span class="lb">Modem</span><span class="sub" id="wxSubModem"></span></button><button id="wxBtnWandler" type="button" class="st wxTog" title="Wandlerwechsel angeben"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span></span><span class="lb">Wandler</span><span class="sub" id="wxSubWandler"></span></button></div>
+  <div class="stories"><button id="wxStStart" type="button" class="st wxStep " data-step="start" title="Start: Adresse und Wandlerfaktor"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span></span><span class="lb">Start</span><span class="sub" id="wxSubStart"></span></button><button id="btnAus" type="button" class="st wxStep " data-step="aus" title="Ausbauzähler: auslesen und fotografieren"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Ausbau</span><span class="sub" id="wxSubAus"></span></button><button id="btnEin" type="button" class="st wxStep " data-step="ein" title="Einbauzähler: auslesen und fotografieren"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span></span><span class="lb">Einbau</span><span class="sub" id="wxSubEin"></span></button><button id="wxBtnModem" type="button" class="st wxStep wxTog" data-step="modem" title="Modemwechsel"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0"/><path d="M8 12.5a6 6 0 0 1 8 0"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M12 17.5V21"/></svg></span></span><span class="lb">Modem</span><span class="sub" id="wxSubModem"></span></button><button id="wxBtnWandler" type="button" class="st wxStep wxTog" data-step="wandler" title="Wandlerwechsel"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span></span><span class="lb">Wandler</span><span class="sub" id="wxSubWandler"></span></button></div>
   <div id="wxLegacy" hidden>
 <button id="btnQuick" class=" st" title="Momentanwerte: Leistung und Zeigerdiagramm in einem Durchgang"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg></span></span><span class="lb">Momentan</span></button><button id="btnLg" class="op2 st" title="Lastgang lesen – Zeitraum wählen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg></span></span><span class="lb">Lastgang</span></button><button id="btnLog" class="op2 st" title="Logbuch der letzten 90 Tage lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Logbuch</span></button><button id="btnClk" class="op2 st" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span></span><span class="lb">Uhrzeit</span></button><button id="btnModem" class="op2 st" title="Empfang des Modems messen – danach Bericht als Bild mit Standort"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-3M10 20v-6M15 20V9M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
   <label class="chk loopRow"><input type="checkbox" id="oLoop"> Momentanwerte laufend wiederholen</label>
@@ -372,6 +397,7 @@ html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
 
 <nav class="tabs" id="tabs">
   <button data-tab="wechsel" class="act"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13m0 0l-3-3m3 3l-3 3"/><path d="M20 16H7m0 0l3-3m-3 3l3 3"/></svg><span>Wechsel</span></button>
+  <button data-tab="zeiger"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg><span>Zeiger</span></button>
   <button data-tab="werte"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>Werte</span></button>
   <button data-tab="lastgang" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg><span>Lastgang</span></button>
   <button data-tab="logbuch" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg><span>Logbuch</span></button>
@@ -380,98 +406,101 @@ html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
 
 <!-- ZÄHLERWECHSEL -->
 <section class="tab act" id="tab-wechsel">
-  <div class="card">
-    <h2>Messstelle</h2>
-    <div class="row"><button id="wxGps" class="pri">📍 Standort ermitteln</button><span id="wxGpsInfo" class="mut"></span></div>
-    <div class="grid2" style="margin-top:10px">
-      <label>Straße<input data-w="site.strasse" autocomplete="off"></label>
-      <label>Hausnummer<input data-w="site.hausnr" autocomplete="off"></label>
-      <label>PLZ<input data-w="site.plz" inputmode="numeric" autocomplete="off"></label>
-      <label>Ort<input data-w="site.ort" autocomplete="off"></label>
+  <div class="wxPanel" id="wxP-start">
+    <div class="card">
+      <h2>Standort</h2>
+      <div class="row"><button id="wxGps" class="pri">📍 Standort ermitteln</button><span id="wxGpsInfo" class="mut"></span></div>
+      <div class="grid2" style="margin-top:10px">
+        <label>Straße<input data-w="site.strasse" autocomplete="off"></label>
+        <label>Hausnummer<input data-w="site.hausnr" autocomplete="off"></label>
+        <label>PLZ<input data-w="site.plz" inputmode="numeric" autocomplete="off"></label>
+        <label>Ort<input data-w="site.ort" autocomplete="off"></label>
+      </div>
+      <div id="wxCoord" class="mut mono" style="margin:8px 0 2px"></div>
+      <div class="grid2" style="margin-top:6px">
+        <label>Auftrag / Anlage (freiwillig)<input data-w="auftrag" autocomplete="off"></label>
+        <label>Bearbeiter (freiwillig)<input data-w="bearbeiter" autocomplete="off"></label>
+      </div>
     </div>
-    <div id="wxCoord" class="mut mono" style="margin:8px 0 2px"></div>
-    <div class="grid2" style="margin-top:6px">
-      <label>Auftrag / Anlage (freiwillig)<input data-w="auftrag" autocomplete="off"></label>
-      <label>Bearbeiter (freiwillig)<input data-w="bearbeiter" autocomplete="off"></label>
-    </div>
-    <div class="wfBoxHd">Wandlerfaktor der Messstelle</div>
-    <div class="mut" style="font-size:13px">Leer lassen = direkt messender Zähler. Wird für Leistungswerte genutzt.</div>
-    <div class="wxWf"><div class="wfMain"><div class="wandler" id="wfBox">
+    <div class="card">
+      <h2>Wandlerfaktor (Übersetzung)</h2>
+      <div class="mut" style="font-size:13px">Strom und/oder Spannung eintragen, leer = direkt messender Zähler. Danach weiß der Schritt „Wandler“, welche Wandler es gibt, und die Leistungswerte werden hochgerechnet.</div>
+      <div class="wxWf"><div class="wfMain"><div class="wandler" id="wfBox">
       <label>Stromwandler<span class="wfrow"><input id="ctP" type="number" inputmode="decimal" placeholder="—"><span>/</span><select id="ctS"><option value="5">5 A</option><option value="1">1 A</option></select></span></label>
       <label>Spannungswandler<span class="wfrow"><input id="vtP" type="number" inputmode="decimal" placeholder="—"><span>/ 100 V</span></span></label>
       <span id="wfInfo" class="mut"></span>
     </div></div></div>
+    </div>
+    <div class="row wxNext"><button class="pri" data-goto="aus">Weiter: Ausbau ›</button></div>
   </div>
+  <div class="wxPanel" id="wxP-aus" hidden>
   <div class="card" id="wxCardaus">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Ausbauzähler</h2><span class="chip" id="wxChipaus">offen</span></div>
     <div id="wxInfoaus" class="mut" style="margin:4px 0 10px"></div>
-    <div class="grid2">
+    <div class="row"><button id="wxReadAus" class="pri">Kopf auslesen</button><button id="wxCamaus" class="wxCamBtn" type="button">📷 Foto + Barcode</button></div>
+    <div id="wxBaraus" class="wxBar"></div>
+    <div id="wxPhaus" class="wxThumbs"></div>
+    <div class="grid2" style="margin-top:10px">
       <label>Zähler-Nr.<input data-w="aus.man.nr" autocomplete="off"></label>
       <label>Typ / Kennung<input data-w="aus.man.typ" autocomplete="off"></label>
       <label>Bezug 1.8.0<input data-w="aus.man.bezug" inputmode="decimal" autocomplete="off" placeholder="z. B. 12345,6 kWh"></label>
       <label>Einspeisung 2.8.0<input data-w="aus.man.einsp" inputmode="decimal" autocomplete="off" placeholder="z. B. 321,0 kWh"></label>
     </div>
-    <div class="row" style="margin-top:12px"><button id="wxReadAus" class="op2 pri">Ausbauzähler auslesen</button><button id="wxViewaus" hidden>Werte ansehen</button><button id="wxClearaus" hidden>Löschen</button></div>
+    <div class="row" style="margin-top:10px"><button id="wxViewaus" hidden>Werte ansehen</button><button id="wxClearaus" hidden>Löschen</button></div>
   </div>
+  <div class="card" id="wxZcaus" hidden>
+    <h2>Zeigerdiagramm</h2>
+    <canvas id="wxZaus" class="wxZ"></canvas>
+    <div id="wxZtaus" class="wxZt"></div>
+  </div>
+  <div class="row wxNext"><button class="pri" data-goto="ein">Weiter: Einbau ›</button></div>
+  </div>
+  <div class="wxPanel" id="wxP-ein" hidden>
   <div class="card" id="wxCardein">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Einbauzähler</h2><span class="chip" id="wxChipein">offen</span></div>
     <div id="wxInfoein" class="mut" style="margin:4px 0 10px"></div>
-    <div class="grid2">
+    <div class="row"><button id="wxReadEin" class="pri">Kopf auslesen</button><button id="wxCamein" class="wxCamBtn" type="button">📷 Foto + Barcode</button></div>
+    <div id="wxBarein" class="wxBar"></div>
+    <div id="wxPhein" class="wxThumbs"></div>
+    <div class="grid2" style="margin-top:10px">
       <label>Zähler-Nr.<input data-w="ein.man.nr" autocomplete="off"></label>
       <label>Typ / Kennung<input data-w="ein.man.typ" autocomplete="off"></label>
       <label>Bezug 1.8.0<input data-w="ein.man.bezug" inputmode="decimal" autocomplete="off" placeholder="z. B. 12345,6 kWh"></label>
       <label>Einspeisung 2.8.0<input data-w="ein.man.einsp" inputmode="decimal" autocomplete="off" placeholder="z. B. 321,0 kWh"></label>
     </div>
-    <div class="row" style="margin-top:12px"><button id="wxReadEin" class="op2 pri">Einbauzähler auslesen</button><button id="wxViewein" hidden>Werte ansehen</button><button id="wxClearein" hidden>Löschen</button></div>
+    <div class="row" style="margin-top:10px"><button id="wxViewein" hidden>Werte ansehen</button><button id="wxClearein" hidden>Löschen</button></div>
+  </div>
+  <div class="card" id="wxZcein" hidden>
+    <h2>Zeigerdiagramm</h2>
+    <canvas id="wxZein" class="wxZ"></canvas>
+    <div id="wxZtein" class="wxZt"></div>
+  </div>
+  <div class="row wxNext"><button class="pri" data-goto="modem">Weiter: Modem ›</button></div>
   </div>
 
+  <div class="wxPanel" id="wxP-modem" hidden></div>
+  <div class="wxPanel" id="wxP-wandler" hidden></div>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2>Fotos</h2><span id="wxFotoCnt" class="mut"></span></div>
-    <div class="mut" style="font-size:13px;margin-bottom:8px">Drei bis vier Fotos reichen meist (Zähler alt, Zähler neu, Zählerplatz). Sie kommen auf Seite 2 des Protokolls.</div>
+    <div class="row" style="justify-content:space-between"><h2>Weitere Fotos</h2><span id="wxFotoCnt" class="mut"></span></div>
+    <div class="mut" style="font-size:13px;margin-bottom:8px">Zusätzlich frei fotografieren (z. B. Zählerplatz). Fotos aus den Schritten oben kommen automatisch mit Beschriftung ins Protokoll (Seite 2).</div>
     <div class="row"><button id="wxFotoCam" class="pri">📷 Foto aufnehmen</button><button id="wxFotoGal">🖼 Aus Galerie</button></div>
     <input type="file" id="wxFileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="wxFileGal" accept="image/*" multiple hidden>
+    <input type="file" id="wxFileScan" accept="image/*" capture="environment" hidden>
     <div id="wxFotos" class="wxFotos"></div>
   </div>
   <div class="card">
     <h2>Protokoll</h2>
     <label>Bemerkung (freiwillig)<textarea data-w="bem" rows="3"></textarea></label>
     <div class="wxOptRow"><span class="mut">Anhang im PDF</span>
-      <label class="chk"><input type="checkbox" data-w="opt.lg"> Lastgang</label>
+      <label class="chk" id="wxOptLg"><input type="checkbox" data-w="opt.lg"> Lastgang</label>
       <label class="chk"><input type="checkbox" data-w="opt.vals"> alle Messwerte</label></div>
     <div id="wxCheck" class="wxCheck"></div>
     <div class="row"><button id="wxPdf" class="pri big">📄 Protokoll als PDF</button><button id="wxPdfView" class="big">Vorschau</button></div>
-    <div class="mut" style="font-size:13px;margin-top:8px">Seite 1: alle Angaben · Seite 2: Fotos · danach Lastgang und alle Messwerte (soweit vorhanden). Modem- und Wandlerwechsel stehen auf Seite 1, wenn eingetragen.</div>
+    <div class="mut" style="font-size:13px;margin-top:8px">Seite 1: alle Angaben mit Zeigerdiagrammen · danach Fotos · dann Lastgang (falls gelesen) und alle Messwerte.</div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="wxNew" class="lnk">Neuer Wechsel …</button></div>
   </div>
 </section>
-
-<dialog id="wxDlgModem" class="wxDlg"><div class="wxDlgIn">
-  <h2>Modemwechsel</h2>
-  <label class="chk wxNone"><input type="checkbox" data-w="modem.none"> Wechsel nicht notwendig</label>
-  <div id="wxModemBody">
-    <div class="grid2" style="margin-top:8px">
-      <div class="wxSub"><b>Ausbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.aus.typ" autocomplete="off"></label><label>IMEI / Nr.<input data-w="modem.aus.nr" autocomplete="off"></label><label>SIM / ICCID<input data-w="modem.aus.sim" autocomplete="off"></label></div>
-      <div class="wxSub"><b>Einbau-Modem</b><label>Typ / Fabrikat<input data-w="modem.ein.typ" autocomplete="off"></label><label>IMEI / Nr.<input data-w="modem.ein.nr" autocomplete="off"></label><label>SIM / ICCID<input data-w="modem.ein.sim" autocomplete="off"></label></div>
-    </div>
-    <label>Bemerkung<input data-w="modem.bem" autocomplete="off"></label>
-  </div>
-  <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="pri" data-close>Fertig</button></div>
-</div></dialog>
-<dialog id="wxDlgWandler" class="wxDlg"><div class="wxDlgIn">
-  <h2>Wandlerwechsel</h2>
-  <label class="chk wxNone"><input type="checkbox" data-w="wandler.none"> Wechsel nicht notwendig</label>
-  <div id="wxWandlerBody">
-    <div class="grid2" style="margin-top:8px">
-      <div class="wxSub"><b>Stromwandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.i.aus.typ" autocomplete="off"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.aus.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.i.aus.ue" placeholder="z. B. 200/5 A" autocomplete="off"></label></div>
-      <div class="wxSub"><b>Stromwandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.i.ein.typ" autocomplete="off"></label><label>Nr. (z. B. L1, L2, L3)<input data-w="wandler.i.ein.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.i.ein.ue" placeholder="z. B. 200/5 A" autocomplete="off"></label></div>
-      <div class="wxSub"><b>Spannungswandler Ausbau</b><label>Typ / Fabrikat<input data-w="wandler.u.aus.typ" autocomplete="off"></label><label>Nr.<input data-w="wandler.u.aus.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.u.aus.ue" placeholder="z. B. 20000/100 V" autocomplete="off"></label></div>
-      <div class="wxSub"><b>Spannungswandler Einbau</b><label>Typ / Fabrikat<input data-w="wandler.u.ein.typ" autocomplete="off"></label><label>Nr.<input data-w="wandler.u.ein.nr" autocomplete="off"></label><label>Übersetzung<input data-w="wandler.u.ein.ue" placeholder="z. B. 20000/100 V" autocomplete="off"></label></div>
-    </div>
-    <label>Bemerkung<input data-w="wandler.bem" autocomplete="off"></label>
-  </div>
-  <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="pri" data-close>Fertig</button></div>
-</div></dialog>
 <!-- WERTE -->
 <section class="tab" id="tab-werte">
   <div class="card" id="chkCard" hidden>
@@ -585,14 +614,15 @@ html[data-theme=light] dialog.wxDlg::backdrop{background:rgba(0,0,0,.35)}
 <!-- ZÄHLERWECHSEL-EINSTELLUNGEN -->
   <div class="card">
     <h2>Zählerwechsel</h2>
-    <label>Lastgang beim Ausbau lesen<select id="sWLg"><option value="0">nicht lesen</option><option value="1">letzter Tag</option><option value="7">letzte 7 Tage</option><option value="14">letzte 14 Tage</option><option value="30">letzte 30 Tage</option></select></label>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="sWQ4"> Q4-Dateien beim Auslesen speichern (Einbau: <span class="mono">.RAW</span>, Ausbau: <span class="mono">.txt</span>, <span class="mono">.VL</span>, <span class="mono">.LP</span>)</label>
+    <label>Lastgang beim Ausbau lesen (nur nötig, wenn er ins Protokoll soll)<select id="sWLg"><option value="0">nicht lesen</option><option value="1">letzter Tag</option><option value="7">letzte 7 Tage</option><option value="14">letzte 14 Tage</option><option value="30">letzte 30 Tage</option></select></label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="sWPw"> Mit Passwort lesen (Standard: öffentliche Schnittstelle ohne Passwort, schneller)</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWQ4"> Q4-Dateien beim Auslesen speichern (Einbau: <span class="mono">.RAW</span>, Ausbau: <span class="mono">.txt</span>, <span class="mono">.VL</span>, <span class="mono">.LP</span>)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWPng"> Einbau: zusätzlich Empfangs-Bild mit Karte (PNG) speichern</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sProto"> Zusätzlich Checkliste als Bild (PNG) speichern</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinGeo"> Standort automatisch per GPS holen, wenn beim ersten Auslesen noch keiner da ist</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinMdm"> Beim Einbau Empfangstest (5 Messungen)</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinConn"> Beim Einbau Anschlusscheck (Momentanwerte, Drehfeld, Richtung, Zuordnung)</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinClk"> Beim Einbau Uhrzeit prüfen – bei mehr als 10 s Abweichung Stellen anbieten</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinConn"> Momentanwerte und Zeigerdiagramm lesen, Anschlusscheck (Drehfeld, Richtung, Zuordnung)</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinClk"> Uhrzeit-Abweichung dokumentieren (wird nie gestellt)</label>
     <div class="row" style="margin-top:10px"><button id="btnDir">📁 Speicherort wählen</button><span id="dirInfo" class="mut"></span></div>
     <div class="row" style="margin-top:10px"><label>Kennung vorn<input id="sFD" style="width:6em"></label><label>Kennung Mitte<input id="sFZ" style="width:6em"></label></div>
     <label>Software-Eintrag (C.60)<input id="sFSw"></label>
@@ -694,8 +724,8 @@ const fmtDT=d=>d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} 
 
 /* ---------- Einstellungen ---------- */
 const SKEY='zaehlerwechsel.settings';
-const S=Object.assign({transport:'ble',kind:'auto',oInst:false,oProf:false,oLog:false,addr:'',prof:'P.01',auto:false,oLoop:false,ctP:'',ctS:'5',vtP:'',baud:'auto',rcmd:'R5',profFmt:'season',hs:5000,cw:false,bleS:'',bleW:'',bleN:'',swPar:true,fD:'D014',einMdm:true,einGeo:true,einConn:true,einClk:true,proto:false,wQ4:true,wPng:false,wLg:'7',fZ:'ZFA',fSw:'Q4Module-UWP 22.10.161.0'},(()=>{try{let t=localStorage.getItem(SKEY);if(t)return JSON.parse(t)||{};t=localStorage.getItem('zaehlerauslesung.settings');if(t){const o=JSON.parse(t)||{};delete o.proto;delete o.auto;return o;}}catch{}return{}})());
-const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['proto','#sProto'],['wQ4','#sWQ4'],['wPng','#sWPng'],['wLg','#sWLg'],['fZ','#sFZ'],['fSw','#sFSw']];
+const S=Object.assign({transport:'ble',kind:'auto',oInst:false,oProf:false,oLog:false,addr:'',prof:'P.01',auto:false,oLoop:false,ctP:'',ctS:'5',vtP:'',baud:'auto',rcmd:'R5',profFmt:'season',hs:5000,cw:false,bleS:'',bleW:'',bleN:'',swPar:true,fD:'D014',einMdm:true,einGeo:true,einConn:true,einClk:true,proto:false,wQ4:true,wPng:false,wLg:'0',wPw:false,fZ:'ZFA',fSw:'Q4Module-UWP 22.10.161.0'},(()=>{try{let t=localStorage.getItem(SKEY);if(t)return JSON.parse(t)||{};t=localStorage.getItem('zaehlerauslesung.settings');if(t){const o=JSON.parse(t)||{};delete o.proto;delete o.auto;return o;}}catch{}return{}})());
+const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['proto','#sProto'],['wQ4','#sWQ4'],['wPng','#sWPng'],['wLg','#sWLg'],['wPw','#sWPw'],['fZ','#sFZ'],['fSw','#sFSw']];
 if(S.transport==='demoheat')S.transport='demo';S.kind='auto';
 if(!S._v17){S.kind='auto';S._v17=1;}
 const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch{}};
@@ -1484,7 +1514,7 @@ async function run(label,fn){if(busy)return;
   try{const msg=await fn()||label+' fertig';const w=msg.startsWith('⚠');status(msg+` (${Math.round((Date.now()-t0)/1000)} s)`,w?'warn':'ok');}
   catch(e){log('ERR',e.message);status(label+': '+errMsg(e),'err');try{await IECP?.bye()}catch{}}
   finally{ST.live=false;renderVals();setBusy(false);prog(null);if(LINK)LINK.strip=true;}}
-async function withLogin(fn){await IECP.login($('#pw').value);try{return await fn();}finally{await IECP.bye();}}
+async function withLogin(fn){await IECP.login(PWV());try{return await fn();}finally{await IECP.bye();}}
 const tsArg=(d,f=S.profFmt)=>{if(!d)return '';const x=new Date(d);const s=`${pad(x.getFullYear()%100)}${pad(x.getMonth()+1)}${pad(x.getDate())}${pad(x.getHours())}${pad(x.getMinutes())}`;return f==='season'?'0'+s:s;};
 const rangeArg=(a,b,f=S.profFmt)=>f==='all'?'(;)':`(${tsArg(a,f)};${tsArg(b,f)})`;
 /* je Zählertyp gemerkt: welches Profil (P.01/P.02) und Datumsformat der Zähler annimmt */
@@ -1547,16 +1577,16 @@ async function readExtras(ex,pre,notes){
   if(isLGE(IECP.ident)&&ex.includes('inst')){const wI=true,wC=false;let fb=false;
     status(pre+(wI?'Momentanwerte':'Uhrzeit')+' per DLMS …');
     try{await dlmsRun({client:pwList().length?32:16,servers:[1,17]},async d=>{
-      if(wI){const v=await dlmsValues(d,await dlmsInstList(d));if(!v.length)notes.push('keine Momentanwerte');else{setVals(v,false);fillPhInputs();}}
+      if(wI){const v=await dlmsValues(d,await dlmsInstList(d));if(!v.length)notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Mehr → „Mit Passwort lesen“)':'keine Momentanwerte');else{setVals(v,false);fillPhInputs();}}
       if(wC){status(pre+'Uhrzeit wird geprüft …');let c=null;
         await clkCheck(async()=>{if(!c){c=await dlmsClock(d);if(c.t)return c.t;}const [t]=await d.read([c.b+8]);const m=t.ok?dtDec(t.v):null;if(!m)throw new Error('Zählerzeit nicht lesbar');return m;},
           async()=>{await sleep(1000-new Date().getMilliseconds());const code=await d.write(c.b+8,dtEnc(new Date()));if(code!==0)throw new Error(`Zähler lehnt ab (DLMS-Fehler ${code})`);},d.client===32);}});}
     catch(e){log('ERR',e.message);fb=true;log('INFO','Momentanwerte: DLMS geht nicht – nehme Programmiermodus');}
     if(!fb)ex=ex.filter(x=>x!=='inst');if(!ex.length)return;}
-  status(pre+'Programmiermodus'+($('#pw').value?' mit Passwort':'')+' …');prog('ind');
-  await IECP.login($('#pw').value);loadNosup();
+  status(pre+'Programmiermodus'+(PWV()?' mit Passwort':'')+' …');prog('ind');
+  await IECP.login(PWV());loadNosup();
   try{
-    if(ex.includes('inst')){if(!(await readInstant(pre)))notes.push('keine Momentanwerte');else saveNosup();}
+    if(ex.includes('inst')){if(!(await readInstant(pre)))notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Mehr → „Mit Passwort lesen“)':'keine Momentanwerte');else saveNosup();}
     if(ex.includes('clk')){status(pre+'Uhrzeit wird geprüft …');prog('ind');await clkCheck(meterTime,writeClockAny,true);}
     if(ex.includes('prof')){showTab('lastgang');
       const a=$('#lgFrom').value,b=$('#lgTo').value;const exp=Math.max(1,Math.round((new Date(b)-new Date(a))/9e5));
@@ -1587,8 +1617,8 @@ async function quickLoop(mode){
     let pre=true;
     if(isLGE(id)){try{return await dlmsQuick(mode,true);}   /* L+G mit Mode E: DLMS wie Q4 … */
       catch(e){if(stopReq)throw e;log('WARN','DLMS: '+e.message);log('INFO','DLMS geht nicht – nehme den Programmiermodus wie bisher');pre=false;ST.vals.clear();}}   /* … sonst wie bisher */
-    status('Programmiermodus'+($('#pw').value?' mit Passwort':'')+' …');
-    await IECP.login($('#pw').value,pre);loadNosup();
+    status('Programmiermodus'+(PWV()?' mit Passwort':'')+' …');
+    await IECP.login(PWV(),pre);loadNosup();
     try{do{round++;got=mode==='pow'?await readPower('',S.oLoop?round:0):await readInstant('',S.oLoop?round:0);
       /* Leistung gesamt gehört mit dazu: fehlt sie noch (kein 1.7/2.7, keine Phasenwerte), die Summenregister nachlesen */
       if(got&&mode!=='pow'&&!stopReq&&!isFinite(totPQ().P))await readPower('',S.oLoop?round:0);
@@ -1658,7 +1688,7 @@ async function clockOp(write){
   if(busy)return;if(!T&&!(await connect()))return;setBusy(true);prog('ind');showTab('mehr');
   if(LINK){LINK.strip=true;LINK.clear();}   /* evtl. verschmutzten Zustand (z. B. von einem vorangegangenen Modem-Versuch) bereinigen */
   try{status('Zähler wird angesprochen …');const id=await IECP.handshake();
-    status('Programmiermodus …');await IECP.login($('#pw').value,true);
+    status('Programmiermodus …');await IECP.login(PWV(),true);
     try{const df=await readClock();
       if(write){const who=isLG()||/^\/(EMH|MCS)/.test(IECP.ident)?'':`\n\nHinweis: Für ${IECP.ident.slice(1,4)} ist das Stellen noch nicht erprobt (Datum 0.9.2 / Zeit 0.9.1).`;
         if(!confirm(`Zählerzeit weicht ${fmtN(df,0)} s ab.\nJetzt auf Handyzeit ${new Date().toLocaleTimeString('de-DE')} stellen?${who}`)){status('Zeitstellen abgebrochen.');return;}
@@ -1755,7 +1785,8 @@ const DLKEY='zaehlerauslesung.dlms';
 /* je Zählertyp gemerkt: Server-Adresse je Client, Objektliste (Kurzname, Klasse, OBIS) */
 function dlPref(set){let all={};try{all=JSON.parse(localStorage.getItem(DLKEY))||{}}catch{}const t=meterType();
   if(set){all[t]={...(all[t]||{}),...set};try{localStorage.setItem(DLKEY,JSON.stringify(all))}catch{};return;}return all[t]||{};}
-function pwList(){const l=String($('#pw').value||'').split(/[\s,;]+/).filter(Boolean);const p=pwPref();if(p&&l.includes(p))l.sort((a,b)=>(b===p)-(a===p));return l;}
+const PUB=()=>{try{return !S.wPw}catch{return true}};const PWV=()=>PUB()?'':$('#pw').value;
+function pwList(){if(PUB())return [];const l=String($('#pw').value||'').split(/[\s,;]+/).filter(Boolean);const p=pwPref();if(p&&l.includes(p))l.sort((a,b)=>(b===p)-(a===p));return l;}
 /* Sitzung: (Anmeldung) → Mode E → HDLC verbinden (Server-Adressen der Reihe nach) → AARQ → fn(d) → Abbau */
 async function dlmsRun(opt,fn){
   if(!opt.pre){status('Zähler wird angesprochen …');await IECP.handshake(opt.hs);}
@@ -1765,7 +1796,7 @@ async function dlmsRun(opt,fn){
     /* opt.clients: mehrere Clients der Reihe nach (z. B. öffentlich 16, dann 32 mit Passwort) – gemerkter zuerst.
        Wichtig: erst HDLC verbinden UND anmelden; scheitert die Anmeldung, zum nächsten Client (B40 nimmt HDLC auf
        Client 16 an, lehnt aber die öffentliche Anmeldung ab – dann muss Client 32 mit Passwort drankommen). */
-    let cls=opt.clients||[opt.client];
+    let cls=opt.clients||[opt.client];if(PUB())cls=[16];
     if(cls.length>1&&pwList().length&&!opt.keepOrder)cls=[32,...cls.filter(x=>x!==32)];   /* mit Passwort gleich Client 32 (der B40 beantwortet die öffentliche Anmeldung nicht) */
     if(pr.cl&&cls.includes(pr.cl)&&!opt.keepOrder)cls=[pr.cl,...cls.filter(x=>x!==pr.cl)];   /* keepOrder (Modem): Reihenfolge wie die L+G-Software – erst öffentlich 16/Server 17 */
     for(let ci=0;ci<cls.length&&chosen==null;ci++){const cl=cls[ci];
@@ -1798,7 +1829,7 @@ async function dlmsRun(opt,fn){
       else log('INFO',`DLMS: Client ${cl} verbindet (Server ${s2??'?'}), aber Anmeldung nicht möglich`+(cl!==16&&si<svs.length?' – nächste Server-Adresse':ci<cls.length-1?' – nächster Client':''));}}
     if(chosen==null){
       if(!hdlcOk)throw Object.assign(new Error(cls.length>1&&!pwList().length?'Zähler antwortet nicht auf die öffentliche Verbindung – bitte Zählerpasswort unter ⚙ eintragen und nochmal versuchen.':'Zähler antwortet nicht im HDLC-Modus (Mode E). Kopf richtig aufgesetzt? Details unter Mehr → Protokoll.'),{noHdlc:true});
-      throw new Error((pwList().length?'DLMS: Anmeldung von allen Clients abgelehnt/unbeantwortet – Passwort unter ⚙ prüfen':'DLMS: Zähler verlangt ein Passwort – unter ⚙ eintragen')+(d.ble?'. Über Bluetooth beantwortet der Kopf nicht jeden DLMS-Rahmen – Protokoll (Mehr → Protokoll) bitte schicken; am PC über USB/COM läuft es wie bei Q4.':''));}
+      throw new Error((pwList().length?'DLMS: Anmeldung von allen Clients abgelehnt/unbeantwortet – Passwort unter ⚙ prüfen':(PUB()?'DLMS: Zähler lässt die öffentliche Verbindung (ohne Passwort) nicht zu – unter Mehr „Mit Passwort lesen“ einschalten':'DLMS: Zähler verlangt ein Passwort – unter ⚙ eintragen'))+(d.ble?'. Über Bluetooth beantwortet der Kopf nicht jeden DLMS-Rahmen – Protokoll (Mehr → Protokoll) bitte schicken; am PC über USB/COM läuft es wie bei Q4.':''));}
     return await fn(d);
   }finally{await d.close();await IECP.endE();}}
 /* Objektliste (Association SN, Attribut 2) – einmal je Zählertyp lesen und merken */
@@ -2282,17 +2313,23 @@ async function protoPng(kind,items,files,geo){const aus=kind==='aus',W=900,dpr=2
   y+=30;c.fillStyle=GRAY;c.font=`13px ${F}`;c.fillText(`Zählerauslesung · ${aus?'Ausbau':'Einbau'}protokoll · erstellt ${new Date().toLocaleString('de-DE')}`,40,y);y+=24;
   const H=Math.min(HMAX,Math.ceil(y)),o=document.createElement('canvas');o.width=W*dpr;o.height=H*dpr;o.getContext('2d').drawImage(cv,0,0,W*dpr,H*dpr,0,0,W*dpr,H*dpr);
   const blob=await new Promise(r=>o.toBlob(r,'image/png'));return [...new Uint8Array(await blob.arrayBuffer())];}
+/* Uhrzeit-Abweichung aus der öffentlichen Auslesung (0.9.2 Datum JJMMTT, 0.9.1 Zeit hhmmss) – nur dokumentieren */
+function clkFromVals(){try{const d=ST.vals.get('0.9.2'),t=ST.vals.get('0.9.1');if(!d||!t)return null;
+  const dd=String(d.raw||d.value).replace(/\D/g,''),tt=String(t.raw||t.value).replace(/\D/g,'');if(dd.length<6||tt.length<6)return null;
+  const mt=new Date(2000+ +dd.slice(-6,-4),+dd.slice(-4,-2)-1,+dd.slice(-2),+tt.slice(0,2),+tt.slice(2,4),+tt.slice(4,6));
+  if(isNaN(mt))return null;const df=Math.round((mt-new Date())/1000);if(Math.abs(df)>864e3)return null;return{df,note:'öffentlich gelesen, nicht gestellt'};}catch{return null;}}
 /* Einbau / Ausbau: auslesen; Q4-Dateien (.RAW bzw. .txt/.VL/.LP) nach Einstellung speichern */
 let FORCE=null;
 async function ioRun(kind,geoP){const aus=kind==='aus';
   const days=+S.wLg;
   if(aus&&days>0){const dl=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);const t=new Date();t.setHours(0,0,0,0);
     $('#lgFrom').value=dl(new Date(t-days*864e5));$('#lgTo').value=dl(new Date(+t+864e5));}
-  FORCE={ex:aus?[days>0&&'prof','log','clk'].filter(Boolean):[S.einConn!==false&&'inst',S.einClk!==false&&'clk'].filter(Boolean),setClk:!aus};let r;
+  FORCE={ex:[aus&&days>0&&'prof',S.einConn!==false&&'inst',PUB()?null:(S.einClk!==false&&'clk')].filter(Boolean),setClk:false};let r;
   try{r=await OPS.auto();}finally{FORCE=null;}
   if(!ST.vals.size)throw new Error('Keine Werte erhalten.');
+  if(PUB()&&S.einClk!==false&&!ST.clk)ST.clk=clkFromVals();
   const iec=!!ST.rawReadout&&ST.ident!=='SML';
-  const names=[];let warn=r&&r.startsWith('⚠')?r+' · ':'',extra='';const ctx={clk:iec&&(aus||S.einClk!==false),conn:!aus&&S.einConn!==false};
+  const names=[];let warn=r&&r.startsWith('⚠')?r+' · ':'',extra='';const ctx={clk:iec&&S.einClk!==false,conn:S.einConn!==false};
   if(iec&&S.wQ4!==false)names.push(...(aus?ausFiles():einFiles()));
   if(!aus){let mOk=false;if(S.einMdm!==false){await sleep(LINK.t instanceof DemoT?0:500);
       try{await opModem(5);mOk=true;extra=` · Empfang ${MDM.rsrp} dBm (${rateSig(MDM.rsrp)[0]})`;}
@@ -2409,7 +2446,7 @@ class Page{
   circle(cx,cy,r,o={}){const k=r*0.5523,X=cx,Y=A4H-cy;const parts=[];if(o.fill)parts.push(`${rgb(o.fill)} rg`);if(o.stroke)parts.push(`${rgb(o.stroke)} RG ${num(o.lw||0.6)} w`);
     this.ops.push(`q ${parts.join(' ')} ${num(X+r)} ${num(Y)} m ${num(X+r)} ${num(Y+k)} ${num(X+k)} ${num(Y+r)} ${num(X)} ${num(Y+r)} c ${num(X-k)} ${num(Y+r)} ${num(X-r)} ${num(Y+k)} ${num(X-r)} ${num(Y)} c ${num(X-r)} ${num(Y-k)} ${num(X-k)} ${num(Y-r)} ${num(X)} ${num(Y-r)} c ${num(X+k)} ${num(Y-r)} ${num(X+r)} ${num(Y-k)} ${num(X+r)} ${num(Y)} c h ${o.fill&&o.stroke?'B':o.fill?'f':'S'} Q`);return this;}
   line(x1,y1,x2,y2,o={}){this.ops.push(`q ${rgb(o.color||'#999999')} RG ${num(o.lw||0.5)} w ${o.dash?`[${o.dash}] 0 d `:''}${num(x1)} ${num(A4H-y1)} m ${num(x2)} ${num(A4H-y2)} l S Q`);return this;}
-  poly(pts,o={}){if(pts.length<2)return this;this.ops.push(`q ${rgb(o.color||'#000000')} RG ${num(o.lw||0.6)} w ${pts.map((p,i)=>`${num(p[0])} ${num(A4H-p[1])} ${i?'l':'m'}`).join(' ')} S Q`);return this;}
+  poly(pts,o={}){if(pts.length<2)return this;if(o.fill){this.ops.push(`q ${rgb(o.fill)} rg ${pts.map((p,i)=>`${num(p[0])} ${num(A4H-p[1])} ${i?'l':'m'}`).join(' ')} h f Q`);return this;}this.ops.push(`q ${rgb(o.color||'#000000')} RG ${num(o.lw||0.6)} w ${pts.map((p,i)=>`${num(p[0])} ${num(A4H-p[1])} ${i?'l':'m'}`).join(' ')} S Q`);return this;}
   image(id,x,y,w,h){this.imgs.push(id);this.ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(A4H-y-h)} cm /Im${id} Do Q`);return this;}
 }
 class Doc{
@@ -2447,39 +2484,146 @@ return {Doc,width,fit,wrap,wa,A4W,A4H};})();
 </script>
 <script>
 /* ====================================================================================================
-   Zählerwechsel – Ausbau- und Einbauzähler auslesen, Standort, Fotos, Protokoll als PDF
-   Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, gleiche Abläufe für Einbau/Ausbau).
+   Barcode-Erkennung für Fotos: eingebautes BarcodeDetector (Android/Chrome: QR, DataMatrix, Code 128/39 …),
+   sonst eigener 1D-Decoder (Code 128, Code 39, Interleaved 2 of 5) – funktioniert komplett ohne Netz.
+   ==================================================================================================== */
+const BCX=(()=>{
+  const C128=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'].map(s=>[...s].map(Number));
+  const C39T={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
+    'A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn',
+    'K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn',
+    'U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn',
+    '$':'nwnwnwnnn','/':'nwnwnnnwn','+':'nwnnnwnwn','%':'nnnwnwnwn'};
+  const C39R={};for(const k in C39T)C39R[C39T[k]]=k;
+  const ITFT=['nnwwn','wnnnw','nwnnw','wwnnn','nnwnw','wnwnn','nwwnn','nnnww','wnnwn','nwnwn'];
+  const variance=(r,k,pat,maxInd)=>{const n=pat.length;let total=0,pl=0;for(let j=0;j<n;j++){total+=r[k+j];pl+=pat[j];}
+    if(total<pl)return 1e9;const unit=total/pl,mi=maxInd*unit;let tv=0;for(let j=0;j<n;j++){const d=Math.abs(r[k+j]-pat[j]*unit);if(d>mi)return 1e9;tv+=d;}return tv/total;};
+  /* Code 128 */
+  function dec128(r,i){
+    if(i+6>r.length)return null;
+    const best=(k,from,to)=>{let bi=-1,bv=1e9;for(let c=from;c<=to;c++){const len=C128[c].length;if(k+len>r.length)continue;const v=variance(r,k,C128[c],.7);if(v<bv){bv=v;bi=c;}}return bv<.25?bi:-1;};
+    const st=best(i,103,105);if(st<0)return null;
+    const vals=[st];let pos=i+6;
+    for(let n=0;n<90;n++){const c=best(pos,0,106);if(c<0)return null;vals.push(c);if(c===106){pos+=7;break;}pos+=6;if(n===89)return null;}
+    if(vals[vals.length-1]!==106||vals.length<4)return null;
+    const chk=vals[vals.length-2],data=vals.slice(1,-2);let sum=vals[0];data.forEach((v,k)=>{sum+=v*(k+1);});if(sum%103!==chk)return null;
+    let set='ABC'[st-103],shift=false,out='';
+    for(const v of data){
+      if(set==='C'){if(v<100)out+=String(v).padStart(2,'0');else if(v===100)set='B';else if(v===101)set='A';continue;}
+      let s=set;if(shift){s=set==='A'?'B':'A';shift=false;}
+      if(v===98){shift=true;continue;}if(v===99){set='C';continue;}
+      if(v>=96&&v<=102){if(v===100&&set==='A')set='B';else if(v===101&&set==='B')set='A';continue;}
+      out+=s==='A'?String.fromCharCode(v<64?v+32:v-64):String.fromCharCode(v+32);}
+    return{text:out,fmt:'code_128',strong:true,end:pos};}
+  /* Code 39 */
+  const cls=(a,nw)=>{const s=[...a].sort((x,y)=>x-y),nn=a.length-nw;let nar=0,wid=0;for(let j=0;j<nn;j++)nar+=s[j];for(let j=nn;j<a.length;j++)wid+=s[j];nar/=nn;wid/=nw;if(wid<nar*1.5)return null;const thr=(nar+wid)/2;let p='',c=0;for(const x of a){const w=x>thr;p+=w?'w':'n';c+=w;}return c===nw?{p,nar}:null;};
+  function dec39(r,i){
+    const ch=k=>{if(k+9>r.length)return null;const c=cls(r.slice(k,k+9),3);return c?{ch:C39R[c.p]||null,nar:c.nar}:null;};
+    const a=ch(i);if(!a||a.ch!=='*')return null;let k=i+10,out='';
+    for(let n=0;n<60;n++){const c=ch(k);if(!c||!c.ch)return null;
+      if(c.ch==='*')return out.length>=1?{text:out,fmt:'code_39',strong:false,end:k+9}:null;
+      out+=c.ch;if(k+9>=r.length||r[k+9]>a.nar*2.6)return null;k+=10;}
+    return null;}
+  /* Interleaved 2 of 5 */
+  function decITF(r,i){
+    if(i+4>r.length||variance(r,i,[1,1,1,1],.5)>.2)return null;let k=i+4,out='',best=null;
+    for(let n=0;n<40;n++){
+      if(k+3<=r.length&&n>=3&&r[k]>1.6*Math.max(r[k+1],r[k+2])&&r[k+1]<1.6*r[k+2]&&r[k+2]<1.6*r[k+1]&&out.length>=6)best={text:out,fmt:'itf',strong:false,end:k+3};
+      if(k+10>r.length)break;const b=[],s=[];for(let j=0;j<5;j++){b.push(r[k+2*j]);s.push(r[k+2*j+1]);}
+      const cb=cls(b,2),cs=cls(s,2);if(!cb||!cs)break;const d1=ITFT.indexOf(cb.p),d2=ITFT.indexOf(cs.p);if(d1<0||d2<0)break;out+=d1+''+d2;k+=10;}
+    return best;}
+  /* eine Abtastzeile → Läufe → Dekoder (vorwärts und rückwärts) */
+  function runsOf(v){
+    const n=v.length,B=16,nb=Math.ceil(n/B),mn=new Float32Array(nb).fill(255),mx=new Float32Array(nb);
+    for(let j=0;j<n;j++){const b=(j/B)|0;if(v[j]<mn[b])mn[b]=v[j];if(v[j]>mx[b])mx[b]=v[j];}
+    const runs=[];let cur=-1,len=0;
+    for(let j=0;j<n;j++){const b=(j/B)|0;let lo=255,hi=0;for(let q=Math.max(0,b-4);q<=Math.min(nb-1,b+4);q++){if(mn[q]<lo)lo=mn[q];if(mx[q]>hi)hi=mx[q];}
+      const dark=hi-lo>=28&&v[j]<(lo+hi)/2?1:0;if(dark===cur)len++;else{if(cur>=0)runs.push([cur,len]);cur=dark;len=1;}}
+    if(cur>=0)runs.push([cur,len]);
+    /* mit einem Balken beginnen, den letzten Lauf (Rand) weglassen; Ruhezonen merken */
+    let lead=0,trail=0;if(runs.length&&runs[0][0]===0)lead=runs.shift()[1];if(runs.length){const l=runs.pop();if(l[0]===0)trail=l[1];}
+    const r=runs.map(x=>x[1]);r.lead=lead;r.trail=trail;return r;}
+  function tryRuns(r,out){
+    for(let pass=0;pass<2;pass++){const a=pass?r.slice().reverse():r,even=pass&&r.length%2===0,rr=even?a.slice(1):a;
+      const lead=pass?(even?a[0]+r.trail:r.trail):r.lead;
+      for(let i=0;i+10<=rr.length;i+=2){
+        if(rr[i]>400)continue;
+        const q=i===0?lead:rr[i-1],u=(rr[i]+rr[i+1]+rr[i+2]+rr[i+3])/4;
+        let x=dec128(rr,i);if(!x&&q>=4*u)x=dec39(rr,i);if(!x&&q>=6*u)x=decITF(rr,i);
+        if(x){const e=out.get(x.text)||{text:x.text,fmt:x.fmt,hits:0,strong:!!x.strong};e.hits++;out.set(x.text,e);i=x.end-1;}}}}
+  /* Abtastlinien in verschiedenen Winkeln */
+  function sweep(g,w,h,angles,step,out,deadline){
+    const cx=(w-1)/2,cy=(h-1)/2,R=Math.hypot(w,h)/2,ds=.5;
+    for(const ang of angles){const th=ang*Math.PI/180,dx=Math.cos(th),dy=Math.sin(th),nx=-dy,ny=dx;
+      for(let t=-R;t<=R;t+=step){
+        const x0=cx+t*nx,y0=cy+t*ny;let u0=-R,u1=R;
+        /* Linie auf das Bild beschneiden */
+        for(const [p,d,m] of [[x0,dx,w-1],[y0,dy,h-1]]){if(Math.abs(d)<1e-9){if(p<0||p>m){u0=1;u1=0;}}else{let a=(0-p)/d,b=(m-p)/d;if(a>b)[a,b]=[b,a];u0=Math.max(u0,a);u1=Math.min(u1,b);}}
+        if(u1-u0<40)continue;
+        const n=Math.floor((u1-u0)/ds),v=new Float32Array(n);
+        for(let j=0;j<n;j++){const x=x0+(u0+j*ds)*dx,y=y0+(u0+j*ds)*dy,xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,o=yi*w+xi,xo=xi+1<w?1:0,yo=yi+1<h?w:0;
+          v[j]=(g[o]*(1-fx)+g[o+xo]*fx)*(1-fy)+(g[o+yo]*(1-fx)+g[o+yo+xo]*fx)*fy;}
+        const r=runsOf(v);if(r.length>=20)tryRuns(r,out);
+        if(performance.now()>deadline)return;}}}
+  const good=out=>[...out.values()].filter(e=>e.strong||(e.fmt==='itf'?e.hits>=3&&e.text.length>=8:e.hits>=2)).sort((a,b)=>(b.strong-a.strong)||b.hits-a.hits);
+  /* g: Graustufen (Uint8Array, w*h) → [{text,fmt}] */
+  function decodeGray(g,w,h,o={}){
+    const t0=performance.now(),deadline=t0+(o.budget||2500),out=new Map();
+    const stp=Math.max(2.5,Math.min(w,h)/200);
+    const plan=[[0,3,-3,6,-6,10,-10],[90,87,93,84,96,80,100],[15,-15,20,-20,25,-25,30,-30],[75,105,70,110,60,120,45,135]];
+    for(const angles of plan){sweep(g,w,h,angles,stp,out,deadline);if(good(out).length)break;if(performance.now()>deadline)break;}
+    if(!good(out).length&&performance.now()<deadline){sweep(g,w,h,[0,90,5,-5,85,95],stp/2,out,deadline);}
+    return good(out).map(e=>({text:e.text,fmt:e.fmt,hits:e.hits}));}
+  return{decodeGray,_t:{C128,C39T,ITFT}};
+})();
+
+</script>
+<script>
+/* ====================================================================================================
+   Zählerwechsel – Start · Ausbau · Einbau · Modem · Wandler, Standort, Fotos mit Barcode-Erkennung, Protokoll als PDF
+   Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WKEY='wechsel',WMAXFOTOS=6;
-const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:''},snap:null});
+const WKEY='wechsel',WMAXFOTOS=30;
+const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null});
+const wxEmptyL=()=>({L1:'',L2:'',L3:''});
+const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
 const wxEmptyW=()=>({id:Date.now(),created:Date.now(),
   site:{strasse:'',hausnr:'',plz:'',ort:'',lat:null,lon:null,acc:null,t:null},auftrag:'',bearbeiter:'',bem:'',
+  step:'start',sub:{modem:'ein',wandler:'aus'},
   aus:wxEmptyM(),ein:wxEmptyM(),
-  modem:{none:false,aus:{typ:'',nr:'',sim:''},ein:{typ:'',nr:'',sim:''},bem:''},
-  wandler:{none:false,i:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},u:{aus:{typ:'',nr:'',ue:''},ein:{typ:'',nr:'',ue:''}},bem:''},
+  modem:{none:false,ein:{nr:''},aus:{nr:''},bem:''},
+  wandler:{none:false,force:{i:false,u:false},aus:wxEmptyWs(),ein:wxEmptyWs(),bem:''},
   opt:{lg:true,vals:true},fotos:[]});
 let W=wxEmptyW();
 const wget=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],W);
-function wset(p,v){const ks=p.split('.');let o=W;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
+function wset(p,v){const ks=p.split('.');let o=W;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
 function wxMerge(dst,src){for(const k in src){if(src[k]&&typeof src[k]==='object'&&!Array.isArray(src[k])&&!(src[k] instanceof Date)&&dst[k]&&typeof dst[k]==='object'&&!Array.isArray(dst[k]))wxMerge(dst[k],src[k]);else dst[k]=src[k];}return dst;}
 let _wxT=0;
 function wxSaveSoon(){clearTimeout(_wxT);_wxT=setTimeout(()=>{IDB.set(WKEY,W);},350);}
 window.addEventListener('pagehide',()=>{clearTimeout(_wxT);IDB.set(WKEY,W);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(_wxT);IDB.set(WKEY,W);}});
 
-/* ---------- Formularfelder ---------- */
+/* ---------- Formularfelder (auch für später gezeichnete Blätter: Ereignis-Delegation) ---------- */
 function wxFill(){$$('[data-w]').forEach(el=>{const v=wget(el.dataset.w);if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?'':v;});}
-function wxBind(){$$('[data-w]').forEach(el=>{const f=()=>{wset(el.dataset.w,el.type==='checkbox'?el.checked:el.value);wxSaveSoon();wxRenderInfo(el.dataset.w);};el.addEventListener('input',f);el.addEventListener('change',f);});}
+function wxBind(){const root=$('#tab-wechsel');
+  const f=e=>{const el=e.target.closest&&e.target.closest('[data-w]');if(!el)return;const p=el.dataset.w;
+    wset(p,el.type==='checkbox'?el.checked:el.value);wxSaveSoon();
+    if(/^wandler\.force\./.test(p)){wxRenderWandler();wxFill();wxRenderMsgs();}
+    wxRenderInfo();};
+  root.addEventListener('input',f);root.addEventListener('change',f);}
 const wxNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null;};
 const wxClean=s=>String(s??'').replace(/[\x00-\x1f]/g,m=>m==='\x02'?'\\2':'').trim();
 const wxAddr=()=>{const s=W.site;const a=[[s.strasse,s.hausnr].filter(Boolean).join(' '),[s.plz,s.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');return a;};
 const wxHasSite=()=>!!(wxAddr()||W.site.lat!=null);
-const wxAnyStr=o=>Object.values(o).some(v=>v&&typeof v==='object'?wxAnyStr(v):String(v||'').trim()!=='');
-const wxHasMod=()=>wxAnyStr({a:W.modem.aus,e:W.modem.ein,b:W.modem.bem});
-const wxHasWan=()=>wxAnyStr({i:W.wandler.i,u:W.wandler.u,b:W.wandler.bem});
+const wxT=v=>String(v||'').trim();
+const wxWTypes=()=>{const t=[];if(+S.ctP>0||W.wandler.force.i)t.push('i');if(+S.vtP>0||W.wandler.force.u)t.push('u');return t;};
+const wxWsAny=(side,types)=>(types||['i','u']).some(t=>['L1','L2','L3'].some(l=>wxT(W.wandler[side][t]?.[l])!==''));
+const wxHasMod=()=>!!(wxT(W.modem.ein.nr)||wxT(W.modem.aus.nr)||wxT(W.modem.bem));
+const wxHasWan=()=>!!(wxWsAny('aus')||wxWsAny('ein')||wxT(W.wandler.bem));
 const wxModemShown=()=>!W.modem.none&&wxHasMod(),wxWandlerShown=()=>!W.wandler.none&&wxHasWan();
-const wxHasM=k=>!!(W[k].snap||W[k].man.nr||W[k].man.bezug||W[k].man.einsp);
+const wxHasM=k=>!!(W[k].snap||wxT(W[k].man.nr)||wxT(W[k].man.bezug)||wxT(W[k].man.einsp)||wxT(W[k].man.bar));
+function wxSubDone(g,side){return g==='modem'?!!wxT(W.modem[side].nr):wxWsAny(side,wxWTypes());}
 
 /* ---------- Standort: GPS und Adresse ---------- */
 async function wxReverse(lat,lon){
@@ -2503,25 +2647,83 @@ function wxLocate(){   /* GPS holen, Adresse nachschlagen, ins Formular eintrage
     finally{_wxGeo=null;}})();
   return _wxGeo;}
 
-/* ---------- Fotos ---------- */
+/* ---------- Fotos und Barcode-Erkennung ---------- */
+const WTAGROOT={aus:0,ein:100,modem:200,wandler:300};
+function wxTagCap(tag){const t=String(tag||'').split('.');
+  if(t[0]==='aus')return 'Ausbauzähler';if(t[0]==='ein')return 'Einbauzähler';
+  if(t[0]==='modem')return (t[1]==='aus'?'Ausbau':'Einbau')+'-Modem';
+  if(t[0]==='wandler')return `${t[1]==='aus'?'Ausbau':'Einbau'} ${t[2]==='i'?'Stromwandler':'Spannungswandler'} ${t[3]||''}`.trim();
+  return '';}
+function wxTagRank(tag){if(!tag)return 999;const t=tag.split('.'),b=WTAGROOT[t[0]]??900;
+  if(t[0]==='modem')return b+(t[1]==='ein'?0:10);
+  if(t[0]==='wandler')return b+(t[1]==='aus'?0:20)+(t[2]==='u'?5:0)+(+String(t[3]||'L0').slice(1)||0);return b;}
+const wxPhotoCap=f=>f.tag?wxTagCap(f.tag)+(f.code?` · ${f.code}`:''):(f.cap||'');
 async function wxLoadBitmap(file){
   try{if(window.createImageBitmap)return await createImageBitmap(file,{imageOrientation:'from-image'});}catch{}
   return await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),3000);};im.onerror=()=>no(new Error('Bild nicht lesbar'));im.src=u;});}
+function wxJpeg(bm){const w0=bm.width||bm.naturalWidth,h0=bm.height||bm.naturalHeight,k=Math.min(1,1400/Math.max(w0,h0));
+  const w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(bm,0,0,w,h);return{data:cv.toDataURL('image/jpeg',0.8),w,h};}
+function wxAddPhotoBm(bm,{tag='',code='',replace=false}={}){
+  if(replace&&tag)W.fotos=W.fotos.filter(f=>f.tag!==tag);
+  if(W.fotos.length>=WMAXFOTOS){status(`Es sind höchstens ${WMAXFOTOS} Fotos je Wechsel möglich.`,'warn');return null;}
+  const j=wxJpeg(bm),f={id:Date.now()+Math.random(),data:j.data,w:j.w,h:j.h,cap:'',tag,code,t:Date.now()};W.fotos.push(f);wxSaveSoon();return f;}
 async function wxAddPhotos(files){
   for(const f of files){
-    if(W.fotos.length>=WMAXFOTOS){status(`Es sind höchstens ${WMAXFOTOS} Fotos möglich.`,'warn');break;}
-    try{const bm=await wxLoadBitmap(f),w0=bm.width||bm.naturalWidth,h0=bm.height||bm.naturalHeight,k=Math.min(1,1600/Math.max(w0,h0));
-      const w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
-      const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(bm,0,0,w,h);if(bm.close)bm.close();
-      W.fotos.push({id:Date.now()+Math.random(),data:cv.toDataURL('image/jpeg',0.82),w,h,cap:''});}
+    try{const bm=await wxLoadBitmap(f);const r=wxAddPhotoBm(bm);if(bm.close)bm.close();if(!r)break;}
     catch(e){status('Foto konnte nicht gelesen werden: '+e.message,'err');}}
-  wxSaveSoon();wxRenderFotos();wxRenderInfo('fotos');}
-function wxRenderFotos(){const box=$('#wxFotos');
-  box.innerHTML=W.fotos.map((f,i)=>`<div class="wxF"><img src="${f.data}" alt="Foto ${i+1}"><input type="text" data-cap="${i}" placeholder="Beschriftung (z. B. Zähler alt)" value="${esc(f.cap)}"><button data-fdel="${i}" class="icon" title="Foto entfernen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+  wxSaveSoon();wxRenderAll();}
+/* Barcodes: BarcodeDetector (Android/Chrome, auch QR und DataMatrix), sonst eigener Decoder (Code 128/39) */
+let _wxBD=null;
+async function wxBarcodes(bm){
+  const out=[],add=(t,fmt)=>{t=String(t||'').replace(/[\x00-\x1f]+/g,' ').trim();if(t&&!out.some(x=>x.text===t))out.push({text:t,fmt:fmt||''});};
+  try{if('BarcodeDetector' in window){
+      if(_wxBD===null){let f=[];try{f=await BarcodeDetector.getSupportedFormats();}catch{}_wxBD=new BarcodeDetector(f.length?{formats:f}:undefined);}
+      (await _wxBD.detect(bm)).forEach(x=>add(x.rawValue,x.format));}}
+  catch(e){log('WARN','BarcodeDetector: '+e.message);}
+  if(!out.length&&typeof BCX!=='undefined'){
+    const w0=bm.width||bm.naturalWidth,h0=bm.height||bm.naturalHeight,k=Math.min(1,2000/Math.max(w0,h0)),w=Math.round(w0*k),h=Math.round(h0*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(bm,0,0,w,h);
+    const d=c.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+    await new Promise(r=>setTimeout(r,30));
+    try{for(const x of BCX.decodeGray(g,w,h))add(x.text,x.fmt);}catch(e){log('WARN','Barcode-Decoder: '+e.message);}}
+  return out;}
+const wxNormSn=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+function wxSnMatch(a,b){const x=wxNormSn(a),y=wxNormSn(b);if(!x||!y)return null;
+  if(x===y||(x.length>=6&&y.length>=6&&(x.includes(y)||y.includes(x))))return true;
+  const dx=x.replace(/\D/g,''),dy=y.replace(/\D/g,'');return dx.length>=7&&dy.length>=7&&(dx.endsWith(dy)||dy.endsWith(dx));}
+const wxAlt={},wxMsgs={};
+function wxMsg(tag,t,cls){wxMsgs[tag]={t,cls};const el=document.querySelector(`[data-msg="${tag}"]`);if(el){el.textContent=t||'';el.className='wxSerMsg '+(cls||'mut');}}
+function wxPick(codes,tag){if(!codes.length)return null;
+  if(tag==='aus'||tag==='ein'){const ref=W[tag].snap?.meter||W[tag].man.nr;const m=codes.find(c=>wxSnMatch(c.text,ref));if(m)return m;
+    const sn=codes.find(c=>/^[0-9A-Z]{8,}$/i.test(c.text.replace(/[\s-]/g,'')));return sn||codes[0];}
+  return codes[0];}
+function wxApplyCode(tag,path,code){
+  if(tag==='aus'||tag==='ein'){const m=W[tag].man;m.bar=code;if(!String(m.nr||'').trim())m.nr=code;}
+  else wset(path,code);}
+let wxScanTarget=null;
+function wxScanStart(tag,path){wxScanTarget={tag,path};$('#wxFileScan').click();}
+$('#wxFileScan').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!wxScanTarget)return;const tg=wxScanTarget;wxScanTarget=null;await wxScanFile(f,tg);};
+async function wxScanFile(file,{tag,path}){
+  wxMsg(tag,'Foto wird ausgewertet …','mut');let bm=null;const meter=tag==='aus'||tag==='ein';
+  try{bm=await wxLoadBitmap(file);const codes=await wxBarcodes(bm),pick=wxPick(codes,tag);
+    const f=wxAddPhotoBm(bm,{tag,code:pick?pick.text:'',replace:!meter});
+    wxAlt[tag]=codes;
+    if(pick){wxApplyCode(tag,path,pick.text);wxMsg(tag,codes.length>1?`${codes.length} Codes erkannt – ggf. den richtigen antippen.`:meter?'':'Barcode erkannt.','okTxt');}
+    else{wxMsg(tag,'Kein Barcode erkannt – Nummer bitte eintippen.','warnTxt');}
+    if(!f)wxMsg(tag,'Foto nicht gespeichert (zu viele Fotos).','warnTxt');}
+  catch(e){wxMsg(tag,'Foto konnte nicht ausgewertet werden: '+e.message,'errTxt');log('ERR','Foto/Barcode: '+e.message);}
+  finally{if(bm&&bm.close)bm.close();}
+  wxSaveSoon();wxRenderAll();
+  if(!(wxAlt[tag]||[]).length){const el=meter?document.querySelector(`[data-w="${tag}.man.nr"]`):document.querySelector(`[data-w="${path}"]`);if(el)el.focus({preventScroll:true});}}
+const wxThumb=f=>`<span class="wxThumb"><img src="${f.data}" alt="${esc(wxTagCap(f.tag)||'Foto')}"><button type="button" class="wxDel" data-fdelid="${f.id}" title="Foto entfernen">×</button></span>`;
+function wxRenderFotos(){const box=$('#wxFotos'),free=W.fotos.map((f,i)=>({f,i})).filter(x=>!x.f.tag);
+  box.innerHTML=free.map(({f,i})=>`<div class="wxF"><img src="${f.data}" alt="Foto ${i+1}"><input type="text" data-cap="${i}" placeholder="Beschriftung (z. B. Zählerplatz)" value="${esc(f.cap)}"><button data-fdelid="${f.id}" class="icon" title="Foto entfernen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
   $$('#wxFotos [data-cap]').forEach(el=>el.oninput=()=>{W.fotos[+el.dataset.cap].cap=el.value;wxSaveSoon();});
-  $$('#wxFotos [data-fdel]').forEach(b=>b.onclick=()=>{W.fotos.splice(+b.dataset.fdel,1);wxSaveSoon();wxRenderFotos();wxRenderInfo('fotos');});
-  $('#wxFotoCnt').textContent=`${W.fotos.length} von ${WMAXFOTOS}`;
+  $('#wxFotoCnt').textContent=`${W.fotos.length} Fotos gesamt`;
   $('#wxFotoCam').disabled=$('#wxFotoGal').disabled=W.fotos.length>=WMAXFOTOS;}
+$('#tab-wechsel').addEventListener('click',e=>{const d=e.target.closest('[data-fdelid]');if(!d)return;
+  W.fotos=W.fotos.filter(f=>String(f.id)!==d.dataset.fdelid);wxSaveSoon();wxRenderAll();});
 
 /* ---------- Auslesen: Ausbau / Einbau ---------- */
 let wxKind=null;
@@ -2529,7 +2731,7 @@ const _showTab=showTab;
 showTab=function(n){if(wxKind&&n!=='wechsel')return;_showTab(n);if(n==='wechsel')wxRenderAll();};
 function wxSnapshot(kind){
   const vals=[...ST.vals.values()],p=ST.profileRaw?parseProfile(ST.profileRaw):null;
-  let ph=null;if(kind==='ein'&&ST.conn){try{const d=getPh();analyse(d);ph=d.map(x=>({p:x.p,U:x.U,I:x.I,phi:x.phi,P:x.P}));if(!ph.some(x=>isFinite(x.U)||isFinite(x.I)))ph=null;}catch{ph=null;}}
+  let ph=null;if(ST.conn){try{const d=getPh();analyse(d);ph=d.map(x=>({p:x.p,U:x.U,I:x.I,au:x.au,ai:x.ai,phi:x.phi,P:x.P,Q:x.Q,q:x.q}));if(!ph.some(x=>isFinite(x.U)||isFinite(x.I)))ph=null;}catch{ph=null;}}
   const hasM=MDM.rsrp!=null||!!MDM.imei;
   return{kind,t:Date.now(),mode:ST.mode,ident:ST.ident,meter:meterNo(),wf:{ctP:S.ctP,ctS:S.ctS,vtP:S.vtP},vals,raw:ST.rawReadout,profileRaw:ST.profileRaw,logRaw:ST.logRaw,
     ft:{t0:ST.tInfo,tr:ST.tRead,td:ST.tDone,range:ST.range},clk:ST.clk?{...ST.clk}:null,events:meterEvents(),conn:ST.conn?{lvl:ST.conn.lvl,items:ST.conn.items.map(x=>({l:x.l,t:x.t}))}:null,ph,
@@ -2542,52 +2744,123 @@ function wxStore(kind){
   m.man.nr=s.meter||m.man.nr;m.man.typ=wxClean(s.ident)||m.man.typ;
   const reg=k=>{const e=ST.vals.get(k)||ST.vals.get(k+'.0');return e?`${wxFmtVal(e)}${e.unit?' '+e.unit:''}`:'';};
   const b=reg('1.8.0'),ex=reg('2.8.0');if(b)m.man.bezug=b;if(ex)m.man.einsp=ex;
+  if(m.man.bar&&s.meter&&wxSnMatch(m.man.bar,s.meter)!==true){const hit=(wxAlt[kind]||[]).find(c=>wxSnMatch(c.text,s.meter)===true);if(hit)m.man.bar=hit.text;}
   wxSaveSoon();}
 function wxClick(kind){
   if(busy)return;
   if(kind==='aus'&&W.ein.snap&&!W.aus.snap&&!confirm('Der Einbauzähler ist schon ausgelesen. Jetzt trotzdem den Ausbauzähler lesen?'))return;
   if(W[kind].snap&&!confirm(`Der ${kind==='aus'?'Ausbau':'Einbau'}zähler ist schon ausgelesen (${fmtDT(new Date(W[kind].snap.t))}). Neu auslesen und ersetzen?`))return;
   const geoP=(!wxHasSite()&&S.einGeo!==false)?wxLocate():null;
+  lastOp=$(kind==='aus'?'#btnAus':'#btnEin');
   run(kind==='aus'?'Ausbau':'Einbau',async()=>{wxKind=kind;
     try{const msg=await ioRun(kind,geoP);wxStore(kind);if(geoP){status('Standort wird ermittelt …');await geoP;}return msg;}
     finally{wxKind=null;_showTab('wechsel');wxRenderAll();}});}
-$('#btnEin').onclick=()=>wxClick('ein');
-$('#btnAus').onclick=()=>wxClick('aus');
 $('#wxReadAus').onclick=()=>wxClick('aus');
 $('#wxReadEin').onclick=()=>wxClick('ein');
+$('#wxCamaus').onclick=()=>wxScanStart('aus','');
+$('#wxCamein').onclick=()=>wxScanStart('ein','');
 for(const k of ['aus','ein']){
   $('#wxView'+k).onclick=()=>{const s=W[k].snap;if(s)loadSnap(s);};
-  $('#wxClear'+k).onclick=()=>{if(!confirm(`${k==='aus'?'Ausbau':'Einbau'}zähler-Daten dieses Wechsels löschen?`))return;W[k]=wxEmptyM();wxSaveSoon();wxFill();wxRenderAll();};}
+  $('#wxClear'+k).onclick=()=>{if(!confirm(`${k==='aus'?'Ausbau':'Einbau'}zähler-Daten dieses Wechsels löschen? (Fotos bleiben)`))return;W[k]=wxEmptyM();wxSaveSoon();wxFill();wxRenderAll();};}
 $('#wxGps').onclick=()=>{wxLocate();};
 
+/* ---------- Schritte: Start · Ausbau · Einbau · Modem · Wandler ---------- */
+const WSTEPS=['start','aus','ein','modem','wandler'];
+const wxUebText=()=>[+S.ctP>0&&`Strom ${S.ctP}/${S.ctS} A`,+S.vtP>0&&`Spannung ${S.vtP}/100 V`].filter(Boolean).join(' · ');
+function wxStepState(k){
+  if(k==='start')return wxHasSite()?['Adresse','ok']:['offen',''];
+  if(k==='aus'||k==='ein')return W[k].snap?['ausgelesen','ok']:wxHasM(k)?['von Hand','man']:['offen',''];
+  if(k==='modem')return W.modem.none?['kein Wechsel','']:wxHasMod()?['erfasst','ok']:['offen',''];
+  return W.wandler.none?['kein Wechsel','']:wxHasWan()?['erfasst','ok']:wxWTypes().length?['offen','']:['kein Wandler',''];}
+const wxCamSvg='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+function wxSerRow(label,path,tag){const ph=W.fotos.filter(f=>f.tag===tag);
+  return `<div class="wxSer"><div class="wxSerLb">${label}</div><div class="wxSerIn"><input data-w="${path}" autocomplete="off" autocapitalize="characters" placeholder="Seriennummer"><button type="button" class="wxCam" data-scan="${tag}|${path}" title="Foto mit Seriennummer-Erkennung">📷</button></div>${ph.map(wxThumb).join('')}<div class="wxSerMsg mut" data-msg="${tag}"></div><div class="wxAlt" data-alt="${tag}"></div></div>`;}
+function wxSubBtn(group,side,label,done){return `<button type="button" class="st wxSm${W.sub[group]===side?' sel':''}" data-sub="${group}.${side}"><span class="ring"><span class="ico">${wxCamSvg}</span></span><span class="lb">${label}</span><span class="sub ${done?'ok':''}">${done?'erfasst':'offen'}</span></button>`;}
+function wxRenderModem(){const el=$('#wxP-modem'),s=W.sub.modem,none=W.modem.none;
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Modemwechsel</h2><span class="chip" id="wxChipModem"></span></div>
+    <label class="chk wxNone"><input type="checkbox" data-w="modem.none"> Wechsel nicht notwendig</label>
+    <div id="wxModemBody"${none?' hidden':''}>
+      <div class="wxSubRow">${wxSubBtn('modem','ein','Einbau',wxSubDone('modem','ein'))}${wxSubBtn('modem','aus','Ausbau',wxSubDone('modem','aus'))}</div>
+      ${wxSerRow(`${s==='aus'?'Ausbau':'Einbau'}-Modem · Seriennummer / IMEI`,`modem.${s}.nr`,`modem.${s}`)}
+      <label>Bemerkung (freiwillig)<input data-w="modem.bem" autocomplete="off"></label>
+    </div></div>
+    <div class="row wxNext"><button class="pri" data-goto="wandler">Weiter: Wandler ›</button></div>`;}
+function wxRenderWandler(){const el=$('#wxP-wandler'),s=W.sub.wandler,none=W.wandler.none,types=wxWTypes(),ue=wxUebText();
+  let body;
+  if(!types.length)body=`<div class="mut" style="margin:6px 0">Im Start ist kein Wandlerfaktor eingetragen – der Zähler misst direkt. Wurden doch Wandler getauscht, hier auswählen:</div>
+    <label class="chk"><input type="checkbox" data-w="wandler.force.i"> Stromwandler</label><label class="chk" style="margin-top:6px"><input type="checkbox" data-w="wandler.force.u"> Spannungswandler</label>`;
+  else{const done=side=>wxSubDone('wandler',side);
+    const rows=types.map(t=>`<div class="wxSerHd">${t==='i'?'Stromwandler':'Spannungswandler'}</div>`+['L1','L2','L3'].map(l=>wxSerRow(`${l}`,`wandler.${s}.${t}.${l}`,`wandler.${s}.${t}.${l}`)).join('')).join('');
+    body=`<div class="wxUeb"><span class="mut">Übersetzung (für Aus- und Einbau gleich)</span><b>${esc(ue)}</b><button type="button" class="lnk" data-goto="start">im Start ändern</button></div>
+      <div class="wxSubRow">${wxSubBtn('wandler','aus','Ausbau',done('aus'))}${wxSubBtn('wandler','ein','Einbau',done('ein'))}</div>
+      <div class="mut" style="font-size:13px;margin-bottom:4px">${s==='aus'?'Ausbau':'Einbau'}: pro Wandler Typenschild fotografieren – nur die Seriennummer wird übernommen.</div>${rows}
+      <label>Bemerkung (freiwillig)<input data-w="wandler.bem" autocomplete="off"></label>`;}
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Wandlerwechsel</h2><span class="chip" id="wxChipWandler"></span></div>
+    <label class="chk wxNone"><input type="checkbox" data-w="wandler.none"> Wechsel nicht notwendig</label>
+    <div id="wxWandlerBody"${none?' hidden':''}>${body}</div></div>`;}
+function wxRenderMsgs(){$$('[data-msg]').forEach(el=>{const m=wxMsgs[el.dataset.msg];if(m){el.textContent=m.t||'';el.className='wxSerMsg '+(m.cls||'mut');}});
+  $$('[data-alt]').forEach(el=>{const tag=el.dataset.alt,c=wxAlt[tag]||[];if(c.length<2){el.innerHTML='';return;}
+    el.innerHTML=c.map((x,i)=>`<button type="button" class="wxChipBtn" data-altpick="${esc(tag)}|${i}">${esc(x.text.length>28?x.text.slice(0,27)+'…':x.text)}</button>`).join('');});}
+function wxRenderMeterExtra(){
+  for(const k of ['aus','ein']){const m=W[k].man,snap=W[k].snap,box=$('#wxBar'+k);
+    if(!m.bar)box.innerHTML='';
+    else{const ref=snap?.meter||'',mt=ref?wxSnMatch(m.bar,ref):null;
+      box.innerHTML=`<div class="wxBarLine">Barcode <b>${esc(m.bar)}</b>${mt===true?' <span class="okTxt">✓ stimmt mit der Auslesung überein</span>':mt===false?` <span class="warnTxt">⚠ weicht von der Auslesung ab (gelesen: ${esc(ref)})</span>`:''}</div><div class="wxAlt" data-alt="${k}"></div><div class="wxSerMsg mut" data-msg="${k}"></div>`;}
+    if(!m.bar&&wxMsgs[k]&&wxMsgs[k].t)box.innerHTML=`<div class="wxSerMsg mut" data-msg="${k}"></div>`;
+    $('#wxPh'+k).innerHTML=W.fotos.filter(f=>f.tag===k).map(wxThumb).join('');
+    wxRenderZ(k);}}
+function wxRenderZ(k){const s=W[k].snap,ph=s?.ph,card=$('#wxZc'+k);
+  if(!ph||!ph.some(x=>isFinite(x.U)||isFinite(x.I))){card.hidden=true;return;}
+  card.hidden=false;if($('#wxP-'+k).hidden)return;
+  try{const cv=$('#wxZ'+k),dpr=window.devicePixelRatio||1,w=cv.clientWidth||320,h=Math.min(w,300);cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
+    const c=cv.getContext('2d');c.scale(dpr,dpr);const css=getComputedStyle(document.documentElement),col=v=>css.getPropertyValue(v).trim();drawPh(c,w,h,col,ph);}catch(e){log('WARN','Zeigerbild: '+e.message);}
+  const f=(v,d)=>isFinite(v)?fmtN(v,d):'–';
+  const qs=[...new Set(ph.map(x=>x.q).filter(q=>q&&q!=='–'))];
+  $('#wxZt'+k).innerHTML=ph.map(x=>`<div><b>${x.p}</b> ${f(x.U,1)} V · ${f(x.I,2)} A · φ ${f(x.phi,1)}° · cos φ ${isFinite(x.phi)?fmtN(Math.cos(x.phi*Math.PI/180),3):'–'} · P ${isFinite(x.P)?fmtN(x.P/1000,2):'–'} kW</div>`).join('')+(qs.length===1?`<div class="mut">${esc(qs[0])}</div>`:'');}
+function wxGoStep(step,scroll){if(!WSTEPS.includes(step))step='start';W.step=step;wxSaveSoon();
+  if(step==='modem')wxRenderModem();if(step==='wandler')wxRenderWandler();
+  WSTEPS.forEach(s=>{const p=$('#wxP-'+s);if(p)p.hidden=s!==step;});
+  $$('.wxStep').forEach(b=>b.classList.toggle('sel',b.dataset.step===step));
+  wxFill();wxRenderMsgs();wxRenderInfo();if(step==='aus'||step==='ein')wxRenderZ(step);
+  if(wxTabNow()!=='wechsel')_showTab('wechsel');if(scroll)window.scrollTo({top:0,behavior:'smooth'});}
+const wxTabNow=()=>document.querySelector('#tabs button.act')?.dataset.tab;
+document.addEventListener('click',e=>{
+  const st=e.target.closest('.wxStep');if(st){wxGoStep(st.dataset.step);return;}
+  const g=e.target.closest('[data-goto]');if(g){wxGoStep(g.dataset.goto,true);return;}
+  const sb=e.target.closest('[data-sub]');if(sb){const [grp,side]=sb.dataset.sub.split('.');W.sub[grp]=side;wxSaveSoon();grp==='modem'?wxRenderModem():wxRenderWandler();wxFill();wxRenderMsgs();wxRenderInfo();return;}
+  const sc=e.target.closest('[data-scan]');if(sc){const [tag,path]=sc.dataset.scan.split('|');wxScanStart(tag,path);return;}
+  const ap=e.target.closest('[data-altpick]');if(ap){const [tag,i]=ap.dataset.altpick.split('|'),c=(wxAlt[tag]||[])[+i];if(c){
+    const path=tag==='aus'||tag==='ein'?'':$$(`[data-scan]`).map(b=>b.dataset.scan.split('|')).find(x=>x[0]===tag)?.[1]||'';
+    if(tag==='aus'||tag==='ein'){const m=W[tag].man;if(!wxT(m.nr)||m.nr===m.bar)m.nr=c.text;m.bar=c.text;}else if(path)wset(path,c.text);
+    const f=[...W.fotos].reverse().find(x=>x.tag===tag);if(f)f.code=c.text;wxSaveSoon();wxFill();wxRenderAll();}}
+});
+
 /* ---------- Anzeige ---------- */
-function wxMeterInfo(k){const s=W[k].snap;if(!s)return wxHasM(k)?'Von Hand eingetragen.':`Noch nicht ausgelesen – oben „${k==='aus'?'Ausbau':'Einbau'}“ tippen oder Werte von Hand eintragen.`;
-  const p=[`ausgelesen ${fmtDT(new Date(s.t))}`,`${s.vals.length} Werte`];if(s.lgN)p.push(`Lastgang ${s.lgN} Werte`);if(s.logN)p.push(`Logbuch ${s.logN}`);if(s.mdm&&s.mdm.rsrp!=null)p.push(`Empfang ${s.mdm.rsrp} dBm (${s.mdm.rate})`);
+function wxMeterInfo(k){const s=W[k].snap;if(!s)return wxHasM(k)?'Von Hand bzw. per Foto erfasst.':'Noch nicht ausgelesen – „Kopf auslesen“ tippen und/oder Nummer per Foto erfassen.';
+  const p=[`ausgelesen ${fmtDT(new Date(s.t))}`,`${s.vals.length} Werte`];if(s.ph)p.push('Momentanwerte');if(s.lgN)p.push(`Lastgang ${s.lgN} Werte`);if(s.mdm&&s.mdm.rsrp!=null)p.push(`Empfang ${s.mdm.rsrp} dBm (${s.mdm.rate})`);
   const bad=(s.chk?.items||[]).filter(x=>x.l==='warn'||x.l==='err');if(bad.length)p.push(`⚠ ${bad.length} Hinweis${bad.length>1?'e':''}`);return p.join(' · ');}
-function wxRenderInfo(path){
-  $('#wxCoord').textContent=W.site.lat!=null?`GPS ${W.site.lat.toFixed(6)}, ${W.site.lon.toFixed(6)} (± ${W.site.acc??'?'} m)`:'';
-  for(const k of ['aus','ein']){$('#wxInfo'+k).textContent=wxMeterInfo(k);const has=wxHasM(k),s=W[k].snap;
-    $('#wxChip'+k).textContent=s?'ausgelesen':has?'von Hand':'offen';$('#wxChip'+k).className='chip '+(s?'ok':has?'man':'');
+const WSTEPID={start:'Start',aus:'Aus',ein:'Ein',modem:'Modem',wandler:'Wandler'};
+function wxRenderInfo(){
+  const co=$('#wxCoord');if(co)co.textContent=W.site.lat!=null?`GPS ${W.site.lat.toFixed(6)}, ${W.site.lon.toFixed(6)} (± ${W.site.acc??'?'} m)`:'';
+  for(const k of ['aus','ein']){const has=wxHasM(k),s=W[k].snap;$('#wxInfo'+k).textContent=wxMeterInfo(k);
+    $('#wxChip'+k).textContent=s?'ausgelesen':has?'erfasst':'offen';$('#wxChip'+k).className='chip '+(s?'ok':has?'man':'');
     $('#wxView'+k).hidden=!s;$('#wxClear'+k).hidden=!has;}
-  const stt={aus:W.aus.snap?['ausgelesen','ok']:wxHasM('aus')?['von Hand','man']:['offen',''],ein:W.ein.snap?['ausgelesen','ok']:wxHasM('ein')?['von Hand','man']:['offen',''],
-    modem:W.modem.none?['kein Wechsel','']:wxHasMod()?['erfasst','ok']:['offen',''],wandler:W.wandler.none?['kein Wechsel','']:wxHasWan()?['erfasst','ok']:['offen','']};
-  for(const [id,k] of [['Aus','aus'],['Ein','ein'],['Modem','modem'],['Wandler','wandler']]){const e=$('#wxSub'+id);e.textContent=stt[k][0];e.className='sub '+stt[k][1];}
+  for(const k of WSTEPS){const [t,c]=wxStepState(k),e=$('#wxSub'+WSTEPID[k]);if(e){e.textContent=t;e.className='sub '+c;}
+    const chip=$('#wxChip'+WSTEPID[k]);if(chip&&(k==='modem'||k==='wandler')){chip.textContent=t;chip.className='chip '+(c==='ok'?'ok':c==='man'?'man':'');}}
   $('#wxBtnModem').classList.toggle('off',!!W.modem.none);$('#wxBtnWandler').classList.toggle('off',!!W.wandler.none);
-  $('#wxModemBody').hidden=!!W.modem.none;$('#wxWandlerBody').hidden=!!W.wandler.none;
-  const miss=[];if(!wxHasSite())miss.push('Standort');if(!wxHasM('aus'))miss.push('Ausbauzähler');if(!wxHasM('ein'))miss.push('Einbauzähler');if(!W.modem.none&&!wxHasMod())miss.push('Modem');if(!W.wandler.none&&!wxHasWan())miss.push('Wandler');
+  const mb=$('#wxModemBody'),wb=$('#wxWandlerBody');if(mb)mb.hidden=!!W.modem.none;if(wb)wb.hidden=!!W.wandler.none;
+  $$('[data-sub]').forEach(b=>{const [g,s]=b.dataset.sub.split('.'),d=wxSubDone(g,s),e=b.querySelector('.sub');if(e){e.textContent=d?'erfasst':'offen';e.className='sub '+(d?'ok':'');}});
+  $$('.wxStep').forEach(b=>b.classList.toggle('sel',b.dataset.step===W.step));
+  const lg=$('#wxOptLg');if(lg)lg.hidden=!(W.aus.snap?.lgN||W.ein.snap?.lgN);
+  const miss=[];if(!wxHasSite())miss.push('Standort');if(!wxHasM('aus'))miss.push('Ausbauzähler');if(!wxHasM('ein'))miss.push('Einbauzähler');
+  if(!W.modem.none&&!wxHasMod())miss.push('Modem');if(!W.wandler.none&&wxWTypes().length&&!wxHasWan())miss.push('Wandler');
   const el=$('#wxCheck');el.textContent=miss.length?`⚠ Es fehlt noch: ${miss.join(', ')} (das Protokoll geht trotzdem)`:`✓ Standort und beide Zähler erfasst${W.fotos.length?` · ${W.fotos.length} Foto${W.fotos.length>1?'s':''}`:' · noch keine Fotos'}`;
   el.className='wxCheck '+(miss.length?'warn':'ok');}
-function wxRenderAll(){wxFill();wxRenderFotos();wxRenderInfo();}
-const wxDlgOf={modem:'#wxDlgModem',wandler:'#wxDlgWandler'};
-function wxOpenDlg(k){
-  if(k==='modem'&&!W.modem.none&&!wxHasMod()&&W.ein.snap?.mdm){const m=W.ein.snap.mdm;if(m.imei||m.iccid){W.modem.ein.nr=m.imei||'';W.modem.ein.sim=m.iccid||'';wxSaveSoon();}}
-  wxFill();wxRenderInfo();const d=$(wxDlgOf[k]);if(!d.open)d.showModal();}
-for(const k of ['modem','wandler']){const d=$(wxDlgOf[k]);
-  $('#wxBtn'+(k==='modem'?'Modem':'Wandler')).onclick=()=>wxOpenDlg(k);
-  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});
-  d.addEventListener('close',()=>{wxSaveSoon();wxRenderInfo();});}
+function wxRenderAll(){
+  if(W.step==='modem')wxRenderModem();if(W.step==='wandler')wxRenderWandler();
+  wxFill();wxRenderFotos();wxRenderMeterExtra();wxRenderMsgs();wxRenderInfo();}
 
-/* ---------- Fotos: Auswahl ---------- */
+/* ---------- Fotos: Auswahl (freie Fotos) ---------- */
 $('#wxFotoCam').onclick=()=>$('#wxFileCam').click();
 $('#wxFotoGal').onclick=()=>$('#wxFileGal').click();
 for(const id of ['#wxFileCam','#wxFileGal'])$(id).onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await wxAddPhotos(fs);};
@@ -2609,6 +2882,23 @@ function wxRegs(s){if(!s)return[];
 function wxWfText(wf){const ci=+wf.ctP>0?+wf.ctP/(+wf.ctS||5):1,cu=+wf.vtP>0?+wf.vtP/100:1;if(ci===1&&cu===1)return '';
   return `${+wf.ctP>0?`${wf.ctP}/${wf.ctS} A`:''}${+wf.vtP>0?` · ${wf.vtP}/100 V`:''} · Faktor ${fmtN(ci*cu,(ci*cu)%1?2:0)}`.replace(/^ · /,'');}
 
+
+const wxFac=wf=>{const ci=+wf.ctP>0?+wf.ctP/(+wf.ctS||5):1,cu=+wf.vtP>0?+wf.vtP/100:1;return ci*cu;};
+const PHC=['#e3a800','#1e9e3e','#8e3fd1'],PHT=['#a87c00','#177a30','#6f2fa6'];
+/* Zeigerdiagramm als Vektorgrafik (gleiche Darstellung wie in der App) */
+function wxDrawZeiger(pg,cx,cy,R,ph){
+  const f=v=>isFinite(v);
+  for(const k of [.33,.66,1])pg.circle(cx,cy,R*k,{stroke:'#d1d5db',lw:.5});
+  for(let a=0;a<360;a+=30){const r=a*Math.PI/180;pg.line(cx,cy,cx+R*Math.cos(r),cy-R*Math.sin(r),{color:'#d9dce1',lw:.4});
+    if(a%90===0)pg.text(cx+(R+6.5)*Math.cos(r),cy-(R+6.5)*Math.sin(r)+2.2,a+'°',{size:5.6,color:PDFWG,align:'center'});}
+  const Um=Math.max(...ph.map(x=>x.U).filter(f),1),Im=Math.max(...ph.map(x=>x.I).filter(f),1e-9);
+  const arrow=(ang,len,i,lw,label,head)=>{const r=ang*Math.PI/180,x=cx+len*Math.cos(r),y=cy-len*Math.sin(r);
+    pg.line(cx,cy,x,y,{color:PHC[i%3],lw});
+    if(head){const hs=4.6,p1=[x-hs*Math.cos(r-.4),y+hs*Math.sin(r-.4)],p2=[x-hs*Math.cos(r+.4),y+hs*Math.sin(r+.4)];pg.poly([[x,y],p1,p2],{fill:PHC[i%3]});}
+    const lx=cx+len*.86*Math.cos(r)-5.5*Math.sin(r),ly=cy-len*.86*Math.sin(r)-5.5*Math.cos(r)+2;pg.text(lx,ly,label,{font:'b',size:6.2,color:PHT[i%3],align:'center'});};
+  ph.forEach((x,i)=>{if(f(x.U)&&f(x.au))arrow(x.au,R*.95*x.U/Um,i,2.2,'U'+(i+1),false);});
+  ph.forEach((x,i)=>{if(f(x.I)&&f(x.au)&&f(x.ai)&&x.I>0)arrow(x.au+x.ai,R*.62*Math.max(x.I/Im,.04),i,1.1,'I'+(i+1),true);});}
+const PDFWG='#6b7280';
 function wxDrawP1(pg,sc){
   const {A4W,A4H,wrap,fit,width}=PDFW,M=34,CW=A4W-2*M,GAP=14,CWc=(CW-GAP)/2;let y;
   pg.rect(0,0,A4W,7,{fill:PC.green});
@@ -2633,7 +2923,8 @@ function wxDrawP1(pg,sc){
   if(mb||wb){let h=0;if(mb&&wb){h=Math.max(box(M,CWc,'MODEMWECHSEL',mb),box(M+CWc+GAP,CWc,'WANDLERWECHSEL',wb));}
     else h=box(M,CW,mb?'MODEMWECHSEL':'WANDLERWECHSEL',mb||wb);y+=h+7*sc;}
   /* Hinweise */
-  const notes=[];for(const [k,n] of [['aus','Ausbau'],['ein','Einbau']])for(const x of (W[k].snap?.chk?.items||[]))if(x.l==='warn'||x.l==='err')notes.push({l:x.l,t:`${n}: ${x.t}${x.d?' – '+x.d:''}`});
+  const notes=[];for(const [k,n] of [['aus','Ausbau'],['ein','Einbau']]){for(const x of (W[k].snap?.chk?.items||[]))if(x.l==='warn'||x.l==='err')notes.push({l:x.l,t:`${n}: ${x.t}${x.d?' – '+x.d:''}`});
+    const m=W[k].man,ref=W[k].snap?.meter;if(m.bar&&ref&&wxSnMatch(m.bar,ref)===false)notes.push({l:'warn',t:`${n}: Barcode ${m.bar} weicht von der ausgelesenen Zählernummer ${ref} ab`});}
   if(notes.length){const fs=8*sc,L=notes.slice(0,7),more=notes.length-L.length;const lines=L.flatMap(n=>wrap(n.t,CW-26,'r',fs).map((t,i)=>({t,l:n.l,first:i===0})));
     const h=13*sc+lines.length*fs*1.28+(more>0?fs*1.28:0)+7*sc;pg.rect(M,y,CW,h,{fill:'#fff8e1',r:5});pg.text(M+9,y+10.5*sc,'HINWEISE',{font:'b',size:7.5*sc,color:PC.warn});
     lines.forEach((n,i)=>{const yy=y+13*sc+(i+1)*fs*1.28-2;if(n.first)pg.circle(M+14,yy-fs*0.33,2.2,{fill:n.l==='err'?PC.err:PC.warn});pg.text(M+22,yy,n.t,{size:fs});});
@@ -2643,11 +2934,12 @@ function wxDrawP1(pg,sc){
     pg.text(M+9,y+10.5*sc,'BEMERKUNG',{font:'b',size:7.5*sc,color:PC.gray});L.forEach((t,i)=>pg.text(M+9,y+13*sc+(i+1)*fs*1.28-2,t,{size:fs}));y+=h+7*sc;}
   return y;}
 function wxModemLines(){const m=W.modem,L=[];
-  for(const [k,n] of [['aus','Ausbau'],['ein','Einbau']]){const x=m[k],p=[x.typ,x.nr&&'IMEI/Nr. '+x.nr,x.sim&&'SIM '+x.sim].filter(Boolean).join(' · ');if(p)L.push(`${n}: ${p}`);}
-  if(m.bem)L.push(m.bem);return L.length?L:['Modem wurde gewechselt.'];}
-function wxWandlerLines(){const w=W.wandler,L=[];
-  for(const [k,n] of [['i','Stromwandler'],['u','Spannungswandler']])for(const [s,sn] of [['aus','Ausbau'],['ein','Einbau']]){const x=w[k][s],p=[x.typ,x.nr&&'Nr. '+x.nr,x.ue].filter(Boolean).join(' · ');if(p)L.push(`${n} ${sn}: ${p}`);}
-  if(w.bem)L.push(w.bem);return L.length?L:['Wandler wurden gewechselt.'];}
+  for(const [k,n] of [['ein','Einbau-Modem'],['aus','Ausbau-Modem']])if(wxT(m[k].nr))L.push(`${n}: ${wxT(m[k].nr)}`);
+  if(wxT(m.bem))L.push(wxT(m.bem));return L.length?L:['Modem wurde gewechselt.'];}
+function wxWandlerLines(){const w=W.wandler,L=[],ue=wxUebText();if(ue)L.push('Übersetzung: '+ue);
+  for(const [s,sn] of [['aus','Ausbau'],['ein','Einbau']])for(const [k,n] of [['i','Stromwandler'],['u','Spannungswandler']]){
+    const x=w[s][k],p=['L1','L2','L3'].filter(l=>wxT(x[l])).map(l=>`${l} ${wxT(x[l])}`);if(p.length)L.push(`${sn} ${n}: ${p.join(' · ')}`);}
+  if(wxT(w.bem))L.push(wxT(w.bem));return L.length?L:['Wandler wurden gewechselt.'];}
 function wxDrawMeter(pg,x,w,y0,kind,sc){
   const {wrap,fit}=PDFW,m=W[kind],s=m.snap,man=m.man,col=kind==='aus'?PC.amber:PC.green;let y=y0;
   pg.rect(x,y,w,17*sc,{fill:col,r:4});pg.text(x+8,y+11.8*sc,kind==='aus'?'AUSBAUZÄHLER':'EINBAUZÄHLER',{font:'b',size:9.2*sc,color:'#ffffff'});
@@ -2657,6 +2949,8 @@ function wxDrawMeter(pg,x,w,y0,kind,sc){
     pg.text(x+2,y+fs-0.5,label,{size:7.2*sc,color:PC.gray});L.forEach((t,i)=>pg.text(x+LW,y+fs+i*fs*1.2,t,{font:o.bold?'b':'r',size:fs,color:o.color||PC.ink}));y+=L.length*fs*1.2+3.2*sc;};
   const head=t=>{y+=2*sc;pg.text(x+2,y+7*sc,t,{font:'b',size:6.9*sc,color:PC.gray});y+=9*sc;pg.line(x+2,y,x+w-2,y,{color:PC.line,lw:.6});y+=3.5*sc;};
   kv('Zähler-Nr.',man.nr||s?.meter,{bold:true,fs:11.5});
+  if(man.bar){const mt=s?.meter?wxSnMatch(man.bar,s.meter):null;
+    kv('Barcode',man.bar+(mt===true?' – stimmt mit Auslesung überein':mt===false?` – WEICHT AB (Auslesung ${s.meter})`:''),{color:mt===false?PC.warn:PC.ink});}
   kv('Typ / Kennung',man.typ||wxClean(s?.ident));
   /* Zählerstände */
   const regs=wxRegs(s);head('ZÄHLERSTÄNDE');
@@ -2672,27 +2966,43 @@ function wxDrawMeter(pg,x,w,y0,kind,sc){
     for(const e of (s.events||[]))if(e.t==='Fehlerregister')kv('Fehlerregister',e.d.replace(/^F\.F = /,'').replace(/ – Zähler meldet Fehler.*/,' – Fehler gemeldet'),{color:e.l==='warn'?PC.warn:PC.ink});
     for(const e of (s.events||[]))if(/^Spannungsausf/.test(e.t))kv('Spannungsausf.',e.d);
     kv('Wandler',wxWfText(s.wf));
-    if(kind==='aus'||s.lgN)kv('Lastgang',s.lgN?`${s.lgN} Werte · ${fmtDT(new Date(s.lgFrom))} – ${fmtDT(new Date(s.lgTo))}`:'kein Lastgang vorhanden / nicht gelesen');
-    if(kind==='ein'&&s.conn){const bad=s.conn.items.filter(i=>i.l==='err'||i.l==='warn'),ok=s.conn.items.filter(i=>i.l==='ok').length;
-      kv('Anschluss',bad.length?bad.map(i=>i.t).join(' · '):`${ok} Prüfungen in Ordnung`,{color:bad.length?PC.warn:PC.ink});}
-    if(kind==='ein'&&s.ph){head('MOMENTANWERTE');const wf=WF();const f=(v,d,k=1)=>isFinite(v)?fmtN(v*k,d):'–';
-      const hdr=['','U [V]','I [A]','φ [°]','P [kW]'];hdr.forEach((t,i)=>pg.text(i===0?x+3:x+[0,98,150,200,w-4][i],y+6*sc,t.replace('φ','phi'),{size:6.6*sc,color:PC.gray,align:i?'right':'left'}));y+=9*sc;
-      s.ph.forEach(r=>{pg.text(x+3,y+7*sc,r.p,{font:'b',size:7.6*sc});[[98,f(r.U,1)],[150,f(r.I,2)],[200,f(r.phi,1)],[w-4,isFinite(r.P)?fmtN(r.P/1000,2):'–']].forEach(([cx2,t])=>pg.text(x+cx2,y+7*sc,t,{size:7.6*sc,align:'right'}));y+=10*sc;});y+=1*sc;}
+    if(s.lgN)kv('Lastgang',`${s.lgN} Werte · ${fmtDT(new Date(s.lgFrom))} – ${fmtDT(new Date(s.lgTo))}`);
+    if(s.conn){const bad=s.conn.items.filter(i=>i.l==='err'||i.l==='warn'),ok=s.conn.items.filter(i=>i.l==='ok').length;
+      kv('Anschluss',bad.length?`${bad.length} Hinweis${bad.length>1?'e':''} – siehe Hinweise unten`:`${ok} Prüfungen in Ordnung`,{color:bad.length?PC.warn:PC.ink});}
+    if(s.ph){head('MOMENTANWERTE');const f=(v,d)=>isFinite(v)?fmtN(v,d):'–';
+      const sek=wxFac(s.wf||{})!==1?' sek.':'',hdr=['','U [V]'+sek,'I [A]'+sek,'phi [°]','P [kW]'+sek];hdr.forEach((t,i)=>pg.text(i===0?x+3:x+[0,98,150,200,w-4][i],y+6*sc,t,{size:6.6*sc,color:PC.gray,align:i?'right':'left'}));y+=9*sc;
+      s.ph.forEach((r,i)=>{pg.circle(x+6,y+4.2*sc,2.1,{fill:PHC[i%3]});pg.text(x+11,y+7*sc,r.p,{font:'b',size:7.6*sc});[[98,f(r.U,1)],[150,f(r.I,2)],[200,f(r.phi,1)],[w-4,isFinite(r.P)?fmtN(r.P/1000,2):'–']].forEach(([cx2,t])=>pg.text(x+cx2,y+7*sc,t,{size:7.6*sc,align:'right'}));y+=10*sc;});y+=3*sc;
+      /* Zeigerdiagramm + Summen */
+      const D=Math.min(112*sc,w*.44),R=D/2,cx=x+R+9,cy=y+R+7;wxDrawZeiger(pg,cx,cy,R,s.ph);
+      const kf=wxFac(s.wf||{}),pr=kf!==1,Pt=s.ph.reduce((a,r)=>a+(isFinite(r.P)?r.P:0),0),Qt=s.ph.reduce((a,r)=>a+(isFinite(r.Q)?r.Q:0),0),St=Math.hypot(Pt,Qt);
+      const tx=x+D+22,tw=w-D-24,fs=7.6*sc;let ty=cy-R+4;
+      const ln=(t,o={})=>{pg.text(tx,ty+fs,fit(t,tw,o.font||'r',o.fs||fs),{font:o.font||'r',size:o.fs||fs,color:o.color||PC.ink});ty+=(o.fs||fs)*1.45;};
+      const qs=[...new Set(s.ph.map(r=>r.q).filter(q=>q&&q!=='–'))];
+      ln(`P gesamt${pr?' (primär)':''}`,{color:PC.gray,fs:6.8*sc});ln(`${fmtN(Pt*kf/1000,2)} kW`,{font:'b'});
+      ln(`Q gesamt${pr?' (primär)':''}`,{color:PC.gray,fs:6.8*sc});ln(`${fmtN(Qt*kf/1000,2)} kvar`,{font:'b'});
+      ln('cos phi gesamt',{color:PC.gray,fs:6.8*sc});ln(St?fmtN(Pt/St,3):'–',{font:'b'});
+      if(qs.length===1)ln(qs[0],{fs:6.8*sc,color:PC.gray});
+      y=Math.max(cy+R+8,ty)+2*sc;}
     if(kind==='ein'&&s.mdm){head('MODEM / EMPFANG');
       if(s.mdm.rsrp!=null)kv(s.mdm.sigT||'Empfang',`${s.mdm.rsrp} dBm (${s.mdm.rate})`,{bold:true});
       for(const [k,v] of s.mdm.rows)if(/^(Netz|Provider|IMEI|ICCID|IP$)/.test(k))kv(k,v);}}
   return y;}
 
+/* Fotos: Reihenfolge Ausbau, Einbau, Modem, Wandler, danach frei; Beschriftung automatisch (Seriennummer / Barcode) */
+function wxPhotoList(){return W.fotos.map((f,i)=>({f,i,r:wxTagRank(f.tag)})).sort((a,b)=>a.r-b.r||a.i-b.i).map(x=>x.f);}
 function wxDrawPhotos(doc){
-  const fo=W.fotos;if(!fo.length)return;const {A4W,A4H,fit}=PDFW,M=34,CW=A4W-2*M,pg=doc.page();
-  pg.rect(0,0,A4W,7,{fill:PC.green});pg.text(M,40,'Fotos',{font:'b',size:17,color:PC.ink});
-  const a=wxAddr();pg.text(M+CW,40,fit([a,wxDt(W.ein.snap?.t||W.aus.snap?.t||W.created)].filter(Boolean).join('  ·  '),CW-90,'r',8.6),{size:8.6,color:PC.gray,align:'right'});
-  const n=fo.length,land=fo.filter(f=>f.w>=f.h).length,cols=n===1||(n===2&&land===2)?1:2,rows=Math.ceil(n/cols),top=60,bottom=A4H-46,gap=12,capH=20;
-  const cw=(CW-gap*(cols-1))/cols,ch=((bottom-top)-gap*(rows-1))/rows;
-  fo.forEach((f,i)=>{const r=Math.floor(i/cols),c=i%cols,x0=M+c*(cw+gap),y0=top+r*(ch+gap),bw=cw,bh=ch-capH;
-    const bytes=Uint8Array.from(atob(f.data.split(',')[1]),ch2=>ch2.charCodeAt(0)),id=doc.addJpeg(bytes,f.w,f.h);
-    const k=Math.min(bw/f.w,bh/f.h),iw=f.w*k,ih=f.h*k;pg.rect(x0,y0,bw,bh,{fill:PC.bg,r:3});pg.image(id,x0+(bw-iw)/2,y0+(bh-ih)/2,iw,ih);
-    pg.text(x0,y0+bh+12,fit(`Foto ${i+1}${f.cap?': '+f.cap:''}`,cw,'r',8.6),{size:8.6,color:PC.gray});});}
+  const all=wxPhotoList();if(!all.length)return;const {A4W,A4H,fit}=PDFW,M=34,CW=A4W-2*M;
+  const per=6;let idx=0,pageNo=0;
+  while(idx<all.length){const fo=all.slice(idx,idx+per);const pg=doc.page();
+    pg.rect(0,0,A4W,7,{fill:PC.green});pg.text(M,40,pageNo?'Fotos (Fortsetzung)':'Fotos',{font:'b',size:17,color:PC.ink});
+    const a=wxAddr();pg.text(M+CW,40,fit([a,wxDt(W.ein.snap?.t||W.aus.snap?.t||W.created)].filter(Boolean).join('  ·  '),CW-120,'r',8.6),{size:8.6,color:PC.gray,align:'right'});
+    const n=fo.length,land=fo.filter(f=>f.w>=f.h).length,cols=n===1||(n===2&&land===2)?1:2,rows=Math.ceil(n/cols),top=60,bottom=A4H-46,gap=12,capH=20;
+    const cw=(CW-gap*(cols-1))/cols,ch=((bottom-top)-gap*(rows-1))/Math.max(rows,n<=2?2:3);
+    fo.forEach((f,i)=>{const r=Math.floor(i/cols),c=i%cols,x0=M+c*(cw+gap),y0=top+r*(ch+gap),bw=cw,bh=ch-capH;
+      const bytes=Uint8Array.from(atob(f.data.split(',')[1]),ch2=>ch2.charCodeAt(0)),id=doc.addJpeg(bytes,f.w,f.h);
+      const k=Math.min(bw/f.w,bh/f.h),iw=f.w*k,ih=f.h*k;pg.rect(x0,y0,bw,bh,{fill:PC.bg,r:3});pg.image(id,x0+(bw-iw)/2,y0+(bh-ih)/2,iw,ih);
+      const cap=wxPhotoCap(f)||`Foto ${idx+i+1}`;pg.text(x0,y0+bh+12,fit(cap,cw,'r',8.6),{font:f.tag?'b':'r',size:8.6,color:f.tag?PC.ink:PC.gray});});
+    idx+=per;pageNo++;}}
 
 /* Tabellen für den Anhang: Seitenumbruch mit Kopfzeile */
 function wxTable(doc,title,sub,cols,rows,o={}){
@@ -2728,7 +3038,7 @@ function wxBuildPdf(){
   const {Doc,A4W,A4H}=PDFW,doc=new Doc();
   doc.info={title:`Zählerwechsel ${W.ein.man.nr||W.aus.man.nr||''}`.trim(),author:W.bearbeiter||'Zählerwechsel'};
   /* Seite 1: so groß, dass alles auf eine Seite passt */
-  let pg1=null;for(const sc of [1,.95,.9,.85,.8,.75,.7,.66]){const t=new Doc(),p=t.page(),y=wxDrawP1(p,sc);if(y<=A4H-44||sc===.66){pg1=p;break;}}
+  let pg1=null;for(const sc of [1,.95,.9,.85,.8,.75,.7,.66,.62]){const t=new Doc(),p=t.page(),y=wxDrawP1(p,sc);if(y<=A4H-44||sc===.62){pg1=p;break;}}
   doc.pages.push(pg1);
   wxDrawPhotos(doc);
   if(W.opt.lg){wxDrawProfile(doc,'aus');wxDrawProfile(doc,'ein');}
@@ -2744,13 +3054,15 @@ $('#wxPdf').onclick=async()=>{try{status('PDF wird erstellt …');const bytes=wx
 $('#wxPdfView').onclick=()=>{try{const b=new Blob([wxBuildPdf()],{type:'application/pdf'}),u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w)location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);}
   catch(e){log('ERR','PDF: '+e.message);status('PDF konnte nicht erstellt werden: '+e.message,'err');}};
 $('#wxNew').onclick=()=>{if(!confirm('Diesen Wechsel verwerfen und einen neuen beginnen? Daten, Fotos und Protokoll-Angaben werden gelöscht.'))return;
-  W=wxEmptyW();IDB.set(WKEY,W);ST.vals.clear();ST.profile=null;ST.profileRaw='';ST.logbook=[];ST.logRaw='';ST.rawReadout='';ST.chk=null;ST.conn=null;ST.clk=null;
-  renderChk();renderVals();renderProfile();renderLogbook();$('#wxGpsInfo').textContent='';wxRenderAll();status('Neuer Wechsel – oben „Ausbau“ tippen.');window.scrollTo(0,0);};
+  W=wxEmptyW();IDB.set(WKEY,W);for(const o of [wxAlt,wxMsgs])for(const k in o)delete o[k];
+  ST.vals.clear();ST.profile=null;ST.profileRaw='';ST.logbook=[];ST.logRaw='';ST.rawReadout='';ST.chk=null;ST.conn=null;ST.clk=null;
+  renderChk();renderVals();renderProfile();renderLogbook();$('#wxGpsInfo').textContent='';wxGoStep('start');wxRenderAll();status('Neuer Wechsel – Adresse im Start festlegen.');window.scrollTo(0,0);};
 
 /* ---------- Start ---------- */
 wxBind();
-IDB.get(WKEY).then(w=>{if(w){W=wxMerge(wxEmptyW(),w);}wxRenderAll();});
-wxRenderAll();
+wxGoStep('start');
+IDB.get(WKEY).then(w=>{if(w){W=wxMerge(wxEmptyW(),w);}wxGoStep(W.step,false);wxRenderAll();});
+for(const id of ['#ctP','#ctS','#vtP'])$(id).addEventListener('input',()=>{wxRenderInfo();if(W.step==='wandler'){wxRenderWandler();wxFill();wxRenderMsgs();}});
 
 </script>
 </body>

@@ -1,6 +1,6 @@
 {
   "name": "Zählerwechsel",
-  "description": "Zählerwechsel-Protokoll: Ausbau- und Einbauzähler über Tastkopf auslesen, Modem- und Wandlerwechsel, Standort per GPS, Fotos – PDF mit allen Angaben, Fotos und Lastgängen",
+  "description": "Zählerwechsel-Protokoll in 5 Schritten (Start, Ausbau, Einbau, Modem, Wandler): Zähler über Tastkopf ohne Passwort auslesen, Foto mit automatischer Barcode-/Seriennummer-Erkennung, Zeigerdiagramm, Standort per GPS – PDF mit allen Angaben und Fotos",
   "icon": "icon.svg",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
