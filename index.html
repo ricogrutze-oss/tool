@@ -201,6 +201,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <div class="view" id="viewAll">
     <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="search" placeholder="Suchen"></div>
     <div id="status" class="status">Lade Tools …</div>
+    <div id="listWarn" class="status" style="display:none"></div>
     <div class="grid" id="grid"></div>
     <footer>Neuer Ordner mit <code>index.html</code> in diesem Repo → taucht automatisch hier auf.<br>Optional: <code>meta.json</code> im Ordner für Titel/Beschreibung/Icon.</footer>
   </div>
@@ -253,6 +254,19 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   let allTools = [];
   let pins = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
 
+  function setListWarn(msg){
+    const el = document.getElementById('listWarn');
+    el.textContent = msg; el.style.display = msg ? 'block' : 'none';
+  }
+  // Icon wie bisher: Bildname im Tool-Ordner -> relativer Pfad, bei manuellem Aktualisieren mit Zeitstempel
+  function toolIcon(folder, icon0, force, bust){
+    let icon = icon0 || '🔧';
+    const looksLikeImage = /\.(svg|png|jpe?g|webp|gif)$/i.test(icon);
+    const isAbsolute = /^(https?:\/\/|\.\/|\/)/.test(icon);
+    if(looksLikeImage && !isAbsolute) icon = `${encodeURIComponent(folder)}/${icon}${bust}`;
+    else if(looksLikeImage && isAbsolute && force) icon = icon + (icon.includes('?') ? '&' : '?') + `t=${Date.now()}`;
+    return icon;
+  }
   async function loadTools(force){
     if(!force){
       const cached = localStorage.getItem(CACHE_KEY);
@@ -268,6 +282,34 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     const bust = force ? `?t=${Date.now()}` : '';
     els.status.textContent = 'Lade Tools …';
     els.status.style.display = 'block';
+    // 1) Bevorzugt: tools.json vom selben Server (wird bei jedem Push automatisch erzeugt). Funktioniert auch dort, wo api.github.com
+    //    gesperrt oder durch das Anfrage-Limit blockiert ist (z. B. im Firmennetz).
+    try{
+      const tr = await fetch(`./tools.json?t=${Date.now()}`, {cache:'no-cache'});
+      if(tr.ok){
+        const tj = await tr.json();
+        if(tj && Array.isArray(tj.tools) && tj.tools.length){
+          const folderTools = tj.tools.filter(t => t.hidden !== true).map(t => ({
+            folder: t.folder,
+            title: t.title || t.folder,
+            description: t.description || '',
+            icon: toolIcon(t.folder, t.icon, force, bust),
+            url: `./${encodeURIComponent(t.folder)}/`
+          }));
+          let externalTools = [];
+          try{
+            const er = await fetch(`./external-tools.json?t=${Date.now()}`, {cache:'no-cache'});
+            if(er.ok) externalTools = (await er.json()).map(t => ({folder:t.url, title:t.title, description:t.description || '', icon:t.icon || '🔗', url:t.url}));
+          }catch(e){ /* keine externe Liste, egal */ }
+          allTools = [...folderTools, ...externalTools];
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools}));
+          setListWarn('');
+          render();
+          return;
+        }
+      }
+    }catch(e){ /* weiter mit GitHub-API */ }
+    // 2) Ersatz: GitHub-API (wie bisher)
     try{
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
       if(!res.ok){
@@ -321,11 +363,15 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       allTools = [...folderTools, ...externalTools];
 
       localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools}));
+      setListWarn('');
       render();
     }catch(err){
       els.status.textContent = '⚠ ' + err.message;
       const cached = localStorage.getItem(CACHE_KEY);
-      if(cached){ try{ allTools = JSON.parse(cached).data; render(); }catch(e){} }
+      if(cached){ try{ const c = JSON.parse(cached); allTools = c.data; render();
+        const d = new Date(c.ts), p2 = n => String(n).padStart(2,'0');
+        setListWarn(`⚠ Liste konnte nicht aktualisiert werden (${err.message}). Angezeigt wird die gespeicherte Liste vom ${p2(d.getDate())}.${p2(d.getMonth()+1)}. ${p2(d.getHours())}:${p2(d.getMinutes())} (${allTools.length} Tools). Oben „Aktualisieren“ tippen oder später erneut öffnen.`);
+      }catch(e){} }
     }
   }
 

@@ -1,0 +1,44 @@
+name: tools.json
+
+# Hält tools.json (Liste der Tools für die Toolbox) automatisch aktuell: bei jedem Push, der Tool-Ordner ändert.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "tools.json"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: tools-json
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: tools.json erzeugen
+        run: python3 .github/scripts/build_tools.py
+
+      - name: Änderung committen
+        id: commit
+        run: |
+          if git diff --quiet -- tools.json; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools.json
+          git commit -m "tools.json: Liste aktualisiert"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Pages-Build anstoßen
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
