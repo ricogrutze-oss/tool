@@ -411,6 +411,25 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
 .wxRlmRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px;font-size:13px}
 .wxRlmRow label{display:flex;align-items:center;gap:8px;margin:0;color:var(--mut);font-weight:600}
 .wxRlmRow select{width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px}
+
+/* 1.6: Karte oben rechts im Standort-Feld */
+.wxCardHd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.wxCardHd h2{margin:0}
+.wxMapBox{position:relative;display:block;flex:none;width:112px;height:70px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:rgba(128,128,128,.14);color:var(--acc);text-decoration:none}
+.wxMapBox[hidden]{display:none}
+.wxMapBox img{display:block;width:100%;height:100%;object-fit:cover}
+.wxMapLb{position:absolute;left:0;right:0;bottom:0;padding:2px 0;text-align:center;font-size:10.5px;font-weight:600;background:rgba(0,0,0,.6);color:#fff}
+.wxMapNo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;font-size:12px;font-weight:600}
+.wxSlot small{font-weight:400;opacity:.7}
+.wxCardHd{margin-bottom:0}
+.wxCardL{flex:1 1 auto;min-width:0}
+.wxCardL h2{margin:0 0 8px}
+/* Historie */
+.wxH{display:flex;flex-direction:column;gap:3px}
+.wxHh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.wxHh b{font-size:16px}
+.wxHb{margin-top:8px;gap:8px}
+.wxHb .icon{margin-left:auto}
 </style>
 </head>
 <body>
@@ -460,9 +479,8 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
 <nav class="tabs" id="tabs">
   <button data-tab="wechsel" class="act"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13m0 0l-3-3m3 3l-3 3"/><path d="M20 16H7m0 0l3-3m-3 3l3 3"/></svg><span>Wechsel</span></button>
   <button data-tab="zeiger"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg><span>Zeiger</span></button>
-  <button data-tab="werte"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>Werte</span></button>
   <button data-tab="lastgang" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg><span>Lastgang</span></button>
-  <button data-tab="logbuch" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg><span>Logbuch</span></button>
+  <button data-tab="historie"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.5 4v4.2h4.2"/><path d="M12 7.6V12l3 2"/></svg><span>Historie</span></button>
   <button data-tab="mehr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span></button>
 </nav>
 
@@ -474,8 +492,8 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
         <button type="button" role="radio" data-v="both">Wechsel</button><button type="button" role="radio" data-v="ein">Einbau</button><button type="button" role="radio" data-v="aus">Ausbau</button></div>
     </div>
     <div class="card">
-      <h2>Standort</h2>
-      <div class="row"><button id="wxGps" class="pri">📍 Standort ermitteln</button><span id="wxGpsInfo" class="mut"></span></div>
+      <div class="wxCardHd"><div class="wxCardL"><h2>Standort</h2><div class="row"><button id="wxGps" class="pri">📍 Standort ermitteln</button><span id="wxGpsInfo" class="mut"></span></div></div>
+        <a id="wxMapBox" class="wxMapBox" target="_blank" rel="noopener" hidden aria-label="Karte öffnen"></a></div>
       <div class="grid2" style="margin-top:10px">
         <label>Straße<input data-w="site.strasse" autocomplete="off"></label>
         <label>Hausnummer<input data-w="site.hausnr" autocomplete="off"></label>
@@ -605,14 +623,22 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
         <label class="chk" id="wxOptLg"><input type="checkbox" data-w="opt.lg"> Lastgang</label>
         <label class="chk"><input type="checkbox" data-w="opt.vals"> alle Messwerte</label></div>
       <div id="wxCheck" class="wxCheck"></div>
-      <div class="row"><button id="wxPdf" class="pri big">📄 Protokoll als PDF</button><button id="wxPdfView" class="big">Vorschau</button></div>
-      <div class="mut" style="font-size:13px;margin-top:8px">Seite 1: alle Angaben mit Zeigerdiagrammen · danach Fotos · dann Lastgang (falls gelesen) und alle Messwerte.</div>
+      <div class="row"><button id="wxPdf" class="big">📄 PDF speichern</button><button id="wxPdfView" class="big">Vorschau</button></div>
+      <div class="mut" style="font-size:13px;margin:8px 0 12px">Seite 1: alle Angaben mit Zeigerdiagrammen und Karte · danach Fotos · dann Lastgang (falls gelesen) und alle Messwerte.</div>
+      <label>E-Mail an <span class="mut">(wird auf diesem Gerät gemerkt)</span><input id="wxMailTo" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@firma.de; weitere …"></label>
+      <div class="row" style="margin-top:8px"><button id="wxMail" class="pri big" style="flex:1 1 100%">✉ Per Mail senden</button></div>
+      <div class="mut" style="font-size:13px;margin-top:8px">Öffnet die Teilen-Funktion des Geräts mit dem PDF als Anhang. Jedes erzeugte Protokoll liegt danach in der Historie.</div>
       <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="wxNew" class="lnk">Neuer Wechsel …</button></div>
     </div>
   </div>
   <input type="file" id="wxFileCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="wxFileGal" accept="image/*" multiple hidden>
   <input type="file" id="wxFileScan" accept="image/*" capture="environment" hidden>
+</section>
+<!-- HISTORIE -->
+<section class="tab" id="tab-historie">
+  <div class="card"><h2>Historie</h2><div class="mut">Fertige Protokolle auf diesem Gerät: PDF öffnen, erneut per Mail senden oder zum Ändern wieder laden.</div></div>
+  <div id="wxHistList"></div>
 </section>
 <!-- WERTE -->
 <section class="tab" id="tab-werte">
@@ -2581,6 +2607,7 @@ class Page{
     this.ops.push(`q ${parts.join(' ')} ${num(X+r)} ${num(Y)} m ${num(X+r)} ${num(Y+k)} ${num(X+k)} ${num(Y+r)} ${num(X)} ${num(Y+r)} c ${num(X-k)} ${num(Y+r)} ${num(X-r)} ${num(Y+k)} ${num(X-r)} ${num(Y)} c ${num(X-r)} ${num(Y-k)} ${num(X-k)} ${num(Y-r)} ${num(X)} ${num(Y-r)} c ${num(X+k)} ${num(Y-r)} ${num(X+r)} ${num(Y-k)} ${num(X+r)} ${num(Y)} c h ${o.fill&&o.stroke?'B':o.fill?'f':'S'} Q`);return this;}
   line(x1,y1,x2,y2,o={}){this.ops.push(`q ${rgb(o.color||'#999999')} RG ${num(o.lw||0.5)} w ${o.dash?`[${o.dash}] 0 d `:''}${num(x1)} ${num(A4H-y1)} m ${num(x2)} ${num(A4H-y2)} l S Q`);return this;}
   poly(pts,o={}){if(pts.length<2)return this;if(o.fill){this.ops.push(`q ${rgb(o.fill)} rg ${pts.map((p,i)=>`${num(p[0])} ${num(A4H-p[1])} ${i?'l':'m'}`).join(' ')} h f Q`);return this;}this.ops.push(`q ${rgb(o.color||'#000000')} RG ${num(o.lw||0.6)} w ${pts.map((p,i)=>`${num(p[0])} ${num(A4H-p[1])} ${i?'l':'m'}`).join(' ')} S Q`);return this;}
+  link(x,y,w,h,url){(this.links||(this.links=[])).push({x,y,w,h,url});return this;}
   image(id,x,y,w,h){this.imgs.push(id);this.ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(A4H-y-h)} cm /Im${id} Do Q`);return this;}
 }
 class Doc{
@@ -2603,11 +2630,14 @@ class Doc{
     const d=new Date(),pd=n=>String(n).padStart(2,'0'),ds=`D:${d.getFullYear()}${pd(d.getMonth()+1)}${pd(d.getDate())}${pd(d.getHours())}${pd(d.getMinutes())}${pd(d.getSeconds())}`;
     obj(6,`<< /Title (${esc(wa(this.info.title||''))}) /Author (${esc(wa(this.info.author||''))}) /Creator (Zaehlerwechsel) /Producer (Zaehlerwechsel) /CreationDate (${ds}) >>`);
     this.images.forEach((im,i)=>{const n=firstImg+i;offs[n]=off;push(`${n} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);push(im.bytes);push('\nendstream\nendobj\n');});
+    let an=firstPage+2*nP;const ann=[];
     this.pages.forEach((p,i)=>{const cn=firstPage+2*i,pn=cn+1,content=p.ops.join('\n');
       obj(cn,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+      const lk=(p.links||[]).map(l=>{const n=an++;ann.push([n,l]);return `${n} 0 R`;});
       const xo=[...new Set(p.imgs)].map(id=>`/Im${id} ${firstImg+id-1} 0 R`).join(' ');
-      obj(pn,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4W} ${A4H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>${xo?` /XObject << ${xo} >>`:''} >> /Contents ${cn} 0 R >>`);});
-    const total=firstPage+2*nP;const xr=off;
+      obj(pn,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4W} ${A4H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>${xo?` /XObject << ${xo} >>`:''} >> /Contents ${cn} 0 R${lk.length?` /Annots [${lk.join(' ')}]`:''} >>`);});
+    ann.forEach(([n,l])=>obj(n,`<< /Type /Annot /Subtype /Link /Rect [${num(l.x)} ${num(A4H-l.y-l.h)} ${num(l.x+l.w)} ${num(A4H-l.y)}] /Border [0 0 0] /A << /S /URI /URI (${esc(wa(l.url))}) >> >>`));
+    const total=an;const xr=off;
     let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
     push(x+`trailer\n<< /Size ${total} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
     const out=new Uint8Array(off);let o=0;for(const p of parts){if(typeof p==='string'){for(let i=0;i<p.length;i++)out[o++]=p.charCodeAt(i)&255;}else{out.set(p,o);o+=p.length;}}
@@ -2808,6 +2838,37 @@ function wxLocate(){   /* GPS holen, Adresse nachschlagen, ins Formular eintrage
     finally{_wxGeo=null;}})();
   return _wxGeo;}
 
+
+/* ---------- Karte: OpenStreetMap-Ausschnitt mit Markierung (wie im Vor-/Inbetriebnahme-Protokoll), antippbar → Google Maps ---------- */
+const wxMapKey=()=>{const g=W.site;return g.lat!=null&&g.lon!=null?`${(+g.lat).toFixed(5)},${(+g.lon).toFixed(5)}`:'';};
+function wxMapUrl(){const g=W.site;if(g.lat!=null&&g.lon!=null)return `https://www.google.com/maps?q=${(+g.lat).toFixed(6)},${(+g.lon).toFixed(6)}`;
+  const a=wxAddr();return a?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a):'';}
+const wxMapImg=()=>{const m=W.site.map;return m&&m.k===wxMapKey()&&m.d?m.d:'';};
+let _wxMapP=null,_wxMapFail={k:'',t:0};
+const wxMapWait=()=>Promise.race([wxEnsureMap(),new Promise(r=>setTimeout(()=>r(''),2500))]);   /* nicht ewig warten (Fingertipp-Geste bleibt gültig) */
+function wxEnsureMap(){   /* lädt (einmal je Position) die 9 Kacheln und schneidet 570×357 px aus; ohne Netz: leer */
+  const key=wxMapKey();if(!key)return Promise.resolve('');if(wxMapImg())return Promise.resolve(wxMapImg());
+  if(_wxMapP&&_wxMapP.key===key)return _wxMapP.p;
+  const p=(async()=>{try{const g=W.site,Z=16,n=2**Z,latR=g.lat*Math.PI/180;
+    const fx=(g.lon+180)/360*n,fy=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy);
+    const big=document.createElement('canvas');big.width=big.height=768;const bx=big.getContext('2d');bx.fillStyle='#e8e8e8';bx.fillRect(0,0,768,768);let ok=0;
+    await Promise.all([-1,0,1].flatMap(dy=>[-1,0,1].map(dx=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(res,7000);
+      im.onload=()=>{try{bx.drawImage(im,(dx+1)*256,(dy+1)*256,256,256);ok++;}catch{}clearTimeout(t);res();};im.onerror=()=>{clearTimeout(t);res();};
+      im.src=`https://tile.openstreetmap.org/${Z}/${tx+dx}/${ty+dy}.png`;}))));
+    if(ok<5){_wxMapFail={k:key,t:Date.now()};return '';}
+    const px=256+(fx-tx)*256,py=256+(fy-ty)*256,w=570,h=357,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');
+    c.drawImage(big,Math.round(px-w/2),Math.round(py-h/2),w,h,0,0,w,h);
+    c.fillStyle='#d0021b';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(w/2,h/2-14,11,0,Math.PI*2);c.fill();c.stroke();
+    c.beginPath();c.moveTo(w/2-8,h/2-8);c.lineTo(w/2+8,h/2-8);c.lineTo(w/2,h/2+4);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(w/2,h/2-14,4,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(255,255,255,.8)';c.fillRect(w-190,h-16,190,16);c.fillStyle='#333';c.font='11px Arial';c.textAlign='right';c.fillText('© OpenStreetMap-Mitwirkende',w-4,h-4);
+    const d=o.toDataURL('image/jpeg',.82);if(wxMapKey()===key){W.site.map={k:key,d};wxSaveSoon();}return d;}
+    catch{_wxMapFail={k:key,t:Date.now()};return '';}finally{_wxMapP=null;}})();
+  _wxMapP={key,p};return p;}
+/* kleine Kartenvorschau oben rechts im Standort-Feld (Antippen öffnet die Karte) */
+function wxRenderMap(){const a=$('#wxMapBox');if(!a)return;const u=wxMapUrl();a.hidden=!u;if(!u)return;a.href=u;
+  const d=wxMapImg();a.innerHTML=d?`<img src="${d}" alt="Karte"><span class="wxMapLb">Karte öffnen</span>`:`<span class="wxMapNo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg><span>Karte</span></span>`;
+  /* im Hintergrund nachladen; nach einem Fehlschlag (offline) frühestens nach 2 Minuten erneut von selbst */
+  if(W.site.lat!=null&&!d&&!_wxMapP&&!(_wxMapFail.k===wxMapKey()&&Date.now()-_wxMapFail.t<120000))wxEnsureMap().then(r=>{if(r)wxRenderMap();});}
 /* ---------- Geräte: je 2 Foto-Plätze + Seriennummer ---------- */
 const WSLOT=[1,2];
 const wxSlotTag=(b,n)=>`${b}.${n}`;
@@ -2902,11 +2963,12 @@ async function wxScanFile(file,{b,n}){
 
 /* ---------- Bausteine: Foto-Plätze, Gerät, Panels ---------- */
 const wxCamSvg='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+const wxChipTxt=k=>k?`${k} Foto${k>1?'s':''} ✓`:'1 Foto nötig';
 function wxSlotHtml(b,n){const f=wxSlotPhoto(b,n);
-  return `<div class="wxSlot${f?' full':''}" role="button" tabindex="0" data-slot="${b}|${n}" aria-label="Foto ${n} ${f?'ersetzen':'aufnehmen'}">${f?`<img src="${f.data}" alt="Foto ${n}"><span class="wxSlotN">Foto ${n}</span><span class="wxDel" role="button" data-fdelid="${f.id}" aria-label="Foto ${n} entfernen">×</span>`:`${wxCamSvg}<span>Foto ${n}</span>`}</div>`;}
+  return `<div class="wxSlot${f?' full':''}" role="button" tabindex="0" data-slot="${b}|${n}" aria-label="Foto ${n} ${f?'ersetzen':'aufnehmen'}">${f?`<img src="${f.data}" alt="Foto ${n}"><span class="wxSlotN">Foto ${n}</span><span class="wxDel" role="button" data-fdelid="${f.id}" aria-label="Foto ${n} entfernen">×</span>`:`${wxCamSvg}<span>Foto ${n}${n>1?'<small> · optional</small>':''}</span>`}</div>`;}
 function wxDevHtml(b,{title='',label='Seriennummer',ph='Seriennummer'}={}){
   const k=wxDevPhotos(b).length;
-  return `<div class="wxDev" data-dev="${b}"><div class="wxDevHd"><b>${esc(title)}</b><span class="chip ${k===2?'ok':k?'man':''}" data-devchip="${b}">${k} / 2 Fotos</span></div>
+  return `<div class="wxDev" data-dev="${b}"><div class="wxDevHd"><b>${esc(title)}</b><span class="chip ${k?'ok':''}" data-devchip="${b}">${wxChipTxt(k)}</span></div>
     <div class="wxSlots">${WSLOT.map(n=>wxSlotHtml(b,n)).join('')}</div>
     <label class="wxSerLb">${esc(label)}<input data-w="${wxSerPath(b)}" autocomplete="off" autocapitalize="characters" placeholder="${esc(ph)}"></label>
     <div class="wxBarLine" data-bar="${b}"></div><div class="wxSerMsg mut" data-msg="${b}"></div><div class="wxAlt" data-alt="${b}"></div></div>`;}
@@ -2933,7 +2995,8 @@ function wxRenderMsgs(){$$('#tab-wechsel [data-dev]').forEach(d=>{const b=d.data
 /* ---------- Auslesen: Ausbau / Einbau ---------- */
 let wxKind=null;
 const _showTab=showTab;
-showTab=function(n){if(wxKind&&n!=='wechsel')return;_showTab(n);if(n==='wechsel')wxRenderAll();};
+showTab=function(n){if(n==='werte'||n==='logbuch')n='wechsel';   /* Werte und Logbuch haben keinen eigenen Reiter mehr */
+  if(wxKind&&n!=='wechsel')return;_showTab(n);if(n==='wechsel')wxRenderAll();if(n==='historie')wxRenderHist();};
 function wxSnapshot(kind){
   const vals=[...ST.vals.values()],p=ST.profileRaw?parseProfile(ST.profileRaw):null;
   let ph=null;if(ST.conn){try{const d=getPh();analyse(d);ph=d.map(x=>({p:x.p,U:x.U,I:x.I,au:x.au,ai:x.ai,phi:x.phi,P:x.P,Q:x.Q,q:x.q}));if(!ph.some(x=>isFinite(x.U)||isFinite(x.I)))ph=null;}catch{ph=null;}}
@@ -3008,10 +3071,10 @@ const WSTEPBTN={start:'#wxStStart',aus:'#btnAus',ein:'#btnEin',mein:'#wxStMEin',
 const wxDevState=b=>({ph:wxDevPhotos(b).length,sr:!!wxT(wget(wxSerPath(b)))});
 function wxStepMiss(k){const o=[];
   if(k==='start'){if(!wxHasSite())o.push('Adresse');if(!wxT(W.bearbeiter))o.push('Name');}
-  else if(k==='aus'||k==='ein'){const {ph}=wxDevState(k);if(!wxHasM(k))o.push('Auslesung oder Nr.');if(ph<2)o.push(`Fotos ${ph}/2`);
+  else if(k==='aus'||k==='ein'){const {ph}=wxDevState(k);if(!wxHasM(k))o.push('Auslesung oder Nr.');if(ph<1)o.push('Foto');
     if(!W[k].pws.none){if(!wxSlotPhoto(k+'.pws',1))o.push('PWS-Foto');if(wxNum(W[k].pws.err)==null)o.push('PWS-Fehlerwert');}}
-  else if(k==='mein'||k==='maus'){const {ph,sr}=wxDevState('modem.'+(k==='mein'?'ein':'aus'));if(!sr)o.push('Seriennr.');if(ph<2)o.push(`Fotos ${ph}/2`);}
-  else if(k==='waus'||k==='wein'){let ns=0,np=0;for(const d of wxWDevs(k==='waus'?'aus':'ein')){const s=wxDevState(d.base);if(!s.sr)ns++;np+=2-s.ph;}
+  else if(k==='mein'||k==='maus'){const {ph,sr}=wxDevState('modem.'+(k==='mein'?'ein':'aus'));if(!sr)o.push('Seriennr.');if(ph<1)o.push('Foto');}
+  else if(k==='waus'||k==='wein'){let ns=0,np=0;for(const d of wxWDevs(k==='waus'?'aus':'ein')){const s=wxDevState(d.base);if(!s.sr)ns++;if(s.ph<1)np++;}
     if(ns)o.push(`${ns} Seriennr.`);if(np)o.push(`${np} Foto${np>1?'s':''}`);}
   return o;}
 function wxStepAny(k){
@@ -3024,10 +3087,10 @@ const wxStepState=k=>k==='abs'?(W.pdfAt?'ok':''):!wxStepMiss(k).length?'ok':wxSt
 /* Fortschritt eines Schritts in Prozent (grüner Ring um den Kreis) */
 function wxStepProg(k){let d=0,t=0;const add=ok=>{t++;if(ok)d++;};
   if(k==='start'){add(wxHasSite());add(!!wxT(W.bearbeiter));}
-  else if(k==='aus'||k==='ein'){add(wxHasM(k));const {ph}=wxDevState(k);add(ph>=1);add(ph>=2);
+  else if(k==='aus'||k==='ein'){add(wxHasM(k));const {ph}=wxDevState(k);add(ph>=1);
     if(!W[k].pws.none){add(!!wxSlotPhoto(k+'.pws',1));add(wxNum(W[k].pws.err)!=null);}}
-  else if(k==='mein'||k==='maus'){const s=wxDevState('modem.'+(k==='mein'?'ein':'aus'));add(s.sr);add(s.ph>=1);add(s.ph>=2);}
-  else if(k==='waus'||k==='wein'){for(const x of wxWDevs(k==='waus'?'aus':'ein')){const s=wxDevState(x.base);add(s.sr);add(s.ph>=1);add(s.ph>=2);}}
+  else if(k==='mein'||k==='maus'){const s=wxDevState('modem.'+(k==='mein'?'ein':'aus'));add(s.sr);add(s.ph>=1);}
+  else if(k==='waus'||k==='wein'){for(const x of wxWDevs(k==='waus'?'aus':'ein')){const s=wxDevState(x.base);add(s.sr);add(s.ph>=1);}}
   else add(!!W.pdfAt);
   return t?Math.round(100*d/t):0;}
 function wxRenderStories(){const list=wxStepList();
@@ -3053,6 +3116,7 @@ function wxMeterInfo(k){const s=W[k].snap;if(!s)return wxHasM(k)?'Von Hand bzw. 
 function wxMirrorConn(){const p=$('#connPill');$$('.wxConn').forEach(e=>{e.textContent=p.textContent;e.className='pill wxConn'+(p.classList.contains('on')?' on':'');});}
 new MutationObserver(wxMirrorConn).observe($('#connPill'),{childList:true,characterData:true,subtree:true,attributes:true});
 function wxRenderInfo(){
+  if(typeof wxRenderMap==='function')wxRenderMap();
   const co=$('#wxCoord');if(co)co.textContent=W.site.lat!=null?`GPS ${W.site.lat.toFixed(6)}, ${W.site.lon.toFixed(6)} (± ${W.site.acc??'?'} m)`:'';
   for(const k of ['aus','ein']){const has=wxHasM(k),s=W[k].snap;$('#wxInfo'+k).textContent=wxMeterInfo(k);
     $('#wxChip'+k).textContent=s?'ausgelesen':has?'erfasst':'offen';$('#wxChip'+k).className='chip '+(s?'ok':has?'man':'');
@@ -3067,7 +3131,7 @@ function wxRenderInfo(){
     const wy=$('#wxRlmWhy'+k);if(wy)wy.textContent=W[k].rlm?'':why.length?'erkannt an: '+why.join(', '):(W[k].snap?'':'wird nach dem Auslesen erkannt');
     if(r)wxRenderPr(k);}
   const sum=$('#wxWfSum');if(sum)sum.textContent=wxUebText()||'direkt messender Zähler';
-  $$('#tab-wechsel [data-devchip]').forEach(c=>{const k=wxDevPhotos(c.dataset.devchip).length;c.textContent=`${k} / 2 Fotos`;c.className='chip '+(k===2?'ok':k?'man':'');});
+  $$('#tab-wechsel [data-devchip]').forEach(c=>{const k=wxDevPhotos(c.dataset.devchip).length;c.textContent=wxChipTxt(k);c.className='chip '+(k?'ok':'');});
   wxRenderStories();wxRenderNext();wxMirrorConn();
   const lg=$('#wxOptLg');if(lg)lg.hidden=!(W.aus.snap?.lgN||W.ein.snap?.lgN);
   const miss=[];for(const k of wxStepList()){if(k==='abs')continue;const d=wxStepMiss(k);if(d.length)miss.push(`${WSTEPNAME[k]} (${d.join(', ')})`);}
@@ -3138,9 +3202,14 @@ function wxDrawZeiger(pg,cx,cy,R,ph){
   ph.forEach((x,i)=>{if(f(x.U)&&f(x.au))arrow(x.au,R*.95*x.U/Um,i,2.2,'U'+(i+1),false);});
   ph.forEach((x,i)=>{if(f(x.I)&&f(x.au)&&f(x.ai)&&x.I>0)arrow(x.au+x.ai,R*.62*Math.max(x.I/Im,.04),i,1.1,'I'+(i+1),true);});}
 const PDFWG='#6b7280';
-function wxDrawP1(pg,sc){
-  const {A4W,A4H,wrap,fit,width}=PDFW,M=34,CW=A4W-2*M,GAP=14,CWc=(CW-GAP)/2;let y;
+function wxDrawP1(pg,sc,mid){
+  const {A4W,A4H,wrap,fit,width}=PDFW,M=34,CWf=A4W-2*M,GAP=14;let y;
+  /* Karte oben rechts (antippbar → Google Maps); ohne Karte volle Breite */
+  const mu=wxMapUrl(),MW=mu?126*sc:0,MH=MW/1.597;let CW=mu?CWf-MW-12:CWf;
   pg.rect(0,0,A4W,7,{fill:PC.green});
+  if(mu){const mx=M+CWf-MW,my=16;if(mid){pg.image(mid,mx,my,MW,MH);pg.rect(mx,my,MW,MH,{stroke:PC.line,lw:.7});}
+    else{pg.rect(mx,my,MW,MH,{fill:PC.bg,stroke:PC.line,lw:.7,r:4});pg.text(mx+MW/2,my+MH/2-1,'Karte',{font:'b',size:11*sc,align:'center',color:PC.gray});pg.text(mx+MW/2,my+MH/2+10*sc,'antippen zum Öffnen',{size:7.4*sc,align:'center',color:PC.gray});}
+    pg.link(mx,my,MW,MH,mu);}
   y=38;pg.text(M,y,W.mode==='ein'?'Zählereinbau':W.mode==='aus'?'Zählerausbau':'Zählerwechsel',{font:'b',size:20*sc,color:PC.ink});
   const when=W.ein.snap?.t||W.aus.snap?.t||W.created;pg.text(M+CW,y,wxDt(when),{font:'b',size:10.5*sc,align:'right'});
   y+=13*sc;const sub=[W.auftrag&&'Auftrag/Anlage: '+W.auftrag,W.bearbeiter&&'Bearbeiter: '+W.bearbeiter].filter(Boolean).join('    ·    ');
@@ -3152,6 +3221,7 @@ function wxDrawP1(pg,sc){
     pg.text(M+9,y+10*sc,'STANDORT',{font:'b',size:6.8*sc,color:PC.gray});
     let yy=y+10*sc+fs+1;pg.text(M+9,yy,fit(a||'Standort nicht erfasst',CW-18,'b',fs),{font:'b',size:fs,color:a?PC.ink:PC.warn});
     if(l3)pg.text(M+9,yy+10*sc,l3,{size:8*sc,color:PC.gray});y+=h+8*sc;}
+  CW=CWf;if(mu)y=Math.max(y,16+MH+8*sc);const CWc=(CW-GAP)/2;
   /* zwei Zählerspalten */
   if(wxSideOn('aus')&&wxSideOn('ein')){const ya=wxDrawMeter(pg,M,CWc,y,'aus',sc),ye=wxDrawMeter(pg,M+CWc+GAP,CWc,y,'ein',sc);y=Math.max(ya,ye)+4*sc;}
   else y=wxDrawMeter(pg,M,CW,y,wxSideOn('aus')?'aus':'ein',sc)+4*sc;
@@ -3293,7 +3363,8 @@ function wxBuildPdf(){
   const {Doc,A4W,A4H}=PDFW,doc=new Doc();
   doc.info={title:`${W.mode==='ein'?'Zählereinbau':W.mode==='aus'?'Zählerausbau':'Zählerwechsel'} ${wxMainNr()}`.trim(),author:W.bearbeiter||'Zählerwechsel'};
   /* Seite 1: so groß, dass alles auf eine Seite passt */
-  let pg1=null;for(const sc of [1,.95,.9,.85,.8,.75,.7,.66,.62]){const t=new Doc(),p=t.page(),y=wxDrawP1(p,sc);if(y<=A4H-44||sc===.62){pg1=p;break;}}
+  const md=wxMapImg(),mid=md?doc.addJpeg(Uint8Array.from(atob(md.split(',')[1]),c=>c.charCodeAt(0)),570,357):0;
+  let pg1=null;for(const sc of [1,.95,.9,.85,.8,.75,.7,.66,.62]){const t=new Doc(),p=t.page(),y=wxDrawP1(p,sc,mid);if(y<=A4H-44||sc===.62){pg1=p;break;}}
   doc.pages.push(pg1);
   wxDrawPhotos(doc);
   for(const k of ['aus','ein'])if(wxSideOn(k)&&W.opt.lg)wxDrawProfile(doc,k);
@@ -3305,10 +3376,79 @@ function wxBuildPdf(){
   return doc.save();}
 const wxMainNr=()=>(wxSideOn('ein')&&W.ein.man.nr)||(wxSideOn('aus')&&W.aus.man.nr)||'';
 const wxPdfName=()=>`${W.mode==='ein'?'Zaehlereinbau':W.mode==='aus'?'Zaehlerausbau':'Zaehlerwechsel'}_${(wxMainNr()||'Protokoll').replace(/[^\w-]/g,'')}_${stamp()}.pdf`;
-$('#wxPdf').onclick=async()=>{try{status('PDF wird erstellt …');const bytes=wxBuildPdf(),m=await saveFiles([[wxPdfName(),bytes]],true);W.pdfAt=Date.now();wxSaveSoon();wxRenderInfo();status(`Protokoll: ${m}`,'ok');}
+$('#wxPdf').onclick=async()=>{try{status('PDF wird erstellt …');await wxMapWait();const bytes=wxBuildPdf(),name=wxPdfName();wxHistSave(bytes,name).catch(()=>{});const m=await saveFiles([[name,bytes]],true);W.pdfAt=Date.now();wxSaveSoon();wxRenderInfo();status(`Protokoll: ${m}`,'ok');}
   catch(e){log('ERR','PDF: '+e.message);status('PDF konnte nicht erstellt werden: '+e.message,'err');}};
-$('#wxPdfView').onclick=()=>{try{const b=new Blob([wxBuildPdf()],{type:'application/pdf'}),u=URL.createObjectURL(b);W.pdfAt=W.pdfAt||Date.now();wxSaveSoon();wxRenderInfo();const w=window.open(u,'_blank');if(!w)location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('#wxPdfView').onclick=async()=>{let w=null;try{try{w=window.open('about:blank','_blank');}catch{}await wxMapWait();const b=new Blob([wxBuildPdf()],{type:'application/pdf'}),u=URL.createObjectURL(b);W.pdfAt=W.pdfAt||Date.now();wxSaveSoon();wxRenderInfo();if(w)w.location.href=u;else location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);}
   catch(e){log('ERR','PDF: '+e.message);status('PDF konnte nicht erstellt werden: '+e.message,'err');}};
+/* ---------- Mail-Versand und Historie (fertige Protokolle auf diesem Gerät) ---------- */
+const WHMAX=40,WHIDX='wechsel.hidx',WHK=id=>'wechsel.h.'+id;
+const wxHistIdx=async()=>{const i=await IDB.get(WHIDX);return Array.isArray(i)?i:[];};
+const wxModeName=m=>m==='ein'?'Zählereinbau':m==='aus'?'Zählerausbau':'Zählerwechsel';
+const wxLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch{}return '';};
+const wxMailTo=()=>wxLS('wechsel.mailto').split(/[;,\s]+/).filter(Boolean);
+const wxSize=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function wxHistMeta(size,name){return{id:W.id,t:Date.now(),mode:W.mode,nrAus:wxSideOn('aus')?wxT(W.aus.man.nr):'',nrEin:wxSideOn('ein')?wxT(W.ein.man.nr):'',
+  addr:wxAddr(),by:wxT(W.bearbeiter),size,name,fotos:W.fotos.filter(f=>wxTagActive(f.tag)).length,mdm:wxMdm('ein')||wxMdm('aus'),wan:wxWan('aus')||wxWan('ein'),sent:null,how:'',to:''};}
+async function wxHistSave(bytes,name,meta){
+  meta=meta||wxHistMeta(bytes.length,name);
+  const idx=await wxHistIdx(),prev=idx.find(e=>e.id===meta.id);if(prev&&prev.sent){meta.sent=prev.sent;meta.how=prev.how;meta.to=prev.to;}
+  await IDB.set(WHK(meta.id),{W:JSON.parse(JSON.stringify(W)),pdf:bytes,name});
+  const n=[meta,...idx.filter(e=>e.id!==meta.id)];for(const old of n.splice(WHMAX))IDB.set(WHK(old.id),null);
+  await IDB.set(WHIDX,n);if(wxTabNow()==='historie')wxRenderHist();return meta;}
+async function wxHistMark(id,o){const idx=await wxHistIdx(),e=idx.find(x=>x.id===id);if(!e)return;Object.assign(e,o);await IDB.set(WHIDX,idx);if(wxTabNow()==='historie')wxRenderHist();}
+function wxMailText(m){const L=(c,t)=>c?t:null,nrs=[m.nrAus&&'Ausbau '+m.nrAus,m.nrEin&&'Einbau '+m.nrEin].filter(Boolean).join(' / ');
+  return{subject:`${wxModeName(m.mode)}${nrs?' '+nrs:''}${m.addr?' – '+m.addr:''}`,
+    body:[`${wxModeName(m.mode)}-Protokoll`,'',L(m.addr,`Anschrift: ${m.addr}`),L(m.nrAus,`Ausgebauter Zähler: ${m.nrAus}`),L(m.nrEin,`Eingebauter Zähler: ${m.nrEin}`),L(m.by,`Bearbeiter: ${m.by}`),`Datum: ${fmtDT(new Date(m.t))}`,'','Das Protokoll liegt als PDF bei.'].filter(x=>x!==null).join('\n')};}
+function wxDownload(file){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);}
+/* Teilen-Dialog des Geräts (Mail-App nimmt das PDF als Anhang); ohne Teilen: PDF speichern + Mail-Programm mit Empfänger/Betreff/Text öffnen */
+async function wxMailSend(bytes,name,meta){
+  const to=wxMailTo(),{subject,body}=wxMailText(meta),file=new File([bytes],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    let kop=false;if(to.length&&navigator.clipboard){try{await navigator.clipboard.writeText(to.join('; '));kop=true;}catch{}}
+    try{await navigator.share({title:subject,text:body,files:[file]});
+      status('Zum Versand übergeben'+(kop?' – die Empfänger liegen in der Zwischenablage (in der Mail im Feld „An“ einfügen).':'.'),'ok');return{how:'share',to:to.join('; ')};}
+    catch(e){if(e&&e.name==='AbortError'){status('Versand abgebrochen.','warn');return null;}}}
+  wxDownload(file);
+  const href=`mailto:${to.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body+'\n\n(PDF „'+name+'“ bitte anhängen)')}`;
+  status(`PDF gespeichert („${name}“) – bitte in der Mail anhängen.`,'ok');setTimeout(()=>{location.href=href;},600);return{how:'mailto',to:to.join('; ')};}
+async function wxMailNow(){
+  status('Mail wird vorbereitet …');
+  await wxMapWait();
+  const bytes=wxBuildPdf(),name=wxPdfName();W.pdfAt=Date.now();wxSaveSoon();wxRenderInfo();
+  const meta=wxHistMeta(bytes.length,name),saved=wxHistSave(bytes,name,meta).catch(()=>null);
+  const r=await wxMailSend(bytes,name,meta);await saved;
+  if(r)await wxHistMark(meta.id,{sent:Date.now(),how:r.how,to:r.to});}
+$('#wxMail').onclick=async()=>{const b=$('#wxMail');b.disabled=true;try{await wxMailNow();}catch(e){log('ERR','Mail: '+e.message);status('Mail konnte nicht vorbereitet werden: '+e.message,'err');}finally{b.disabled=false;}};
+{const el=$('#wxMailTo');el.value=wxLS('wechsel.mailto');el.addEventListener('input',()=>wxLS('wechsel.mailto',el.value));}
+
+/* Historie */
+function wxEngineReset(){for(const o of [wxAutoVal,wxMsgs])for(const k in o)delete o[k];
+  ST.vals.clear();ST.profile=null;ST.profileRaw='';ST.logbook=[];ST.logRaw='';ST.rawReadout='';ST.chk=null;ST.conn=null;ST.clk=null;
+  renderChk();renderVals();renderProfile();renderLogbook();$('#wxGpsInfo').textContent='';}
+async function wxHistLoad(id){
+  const r=await IDB.get(WHK(id));if(!r||!r.W){status('Eintrag nicht lesbar.','err');return;}
+  const busy=!W.pdfAt&&(wxHasSite()||wxHasM('aus')||wxHasM('ein')||W.fotos.length);
+  if(busy&&!confirm('Der aktuelle Wechsel ist noch nicht als PDF gesichert und wird durch diesen Eintrag ersetzt. Trotzdem laden?'))return;
+  W=wxMerge(wxEmptyW(),r.W);wxMigrate(r.W);W.step='abs';IDB.set(WKEY,W);wxEngineReset();wxFill();
+  wxGoStep('abs',true);wxRenderAll();status('Protokoll geladen – Änderungen möglich, danach PDF bzw. Mail erneut erzeugen.','ok');}
+function wxHistOpen(id){const w=(()=>{try{return window.open('about:blank','_blank');}catch{return null;}})();return IDB.get(WHK(id)).then(r=>{if(!r||!r.pdf){if(w)w.close();status('PDF nicht gefunden.','err');return;}
+  const u=URL.createObjectURL(new Blob([r.pdf],{type:'application/pdf'}));if(w)w.location.href=u;else location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);});}
+async function wxRenderHist(){
+  const el=$('#wxHistList'),idx=await wxHistIdx();
+  el.innerHTML=idx.length?idx.map(e=>{const nrs=[e.nrAus&&`Ausbau ${esc(e.nrAus)}`,e.nrEin&&`Einbau ${esc(e.nrEin)}`].filter(Boolean).join(' · ');
+    const ex=[e.mdm&&'Modem',e.wan&&'Wandler'].filter(Boolean).join(' + '),sent=e.sent?`<span class="okTxt">✉ ${e.how==='share'?'gesendet':'vorbereitet'} ${fmtDT(new Date(e.sent))}</span>`:'';
+    return `<div class="card wxH" data-hid="${e.id}"><div class="wxHh"><b>${wxModeName(e.mode)}${ex?' + '+ex:''}</b><span class="mut">${fmtDT(new Date(e.t))}</span></div>
+      <div>${esc(e.addr||'Adresse nicht erfasst')}</div>${nrs?`<div class="mut mono">${nrs}</div>`:''}
+      <div class="mut" style="font-size:13px">${wxSize(e.size||0)} · ${e.fotos||0} Foto${e.fotos===1?'':'s'}${sent?' · ':''}${sent}</div>
+      <div class="row wxHb"><button type="button" data-hact="pdf">📄 PDF</button><button type="button" data-hact="mail">✉ Mail</button><button type="button" data-hact="edit">✎ Bearbeiten</button><button type="button" class="icon" data-hact="del" aria-label="Eintrag löschen">🗑</button></div></div>`;}).join('')
+    :'<div class="card"><div class="mut">Noch kein Protokoll in der Historie. Jedes erzeugte PDF (und jede versendete Mail) wird hier automatisch auf diesem Gerät abgelegt – bis zu '+WHMAX+' Einträge, mit Fotos und Daten zum erneuten Bearbeiten.</div></div>';}
+$('#wxHistList').addEventListener('click',async e=>{const b=e.target.closest('[data-hact]');if(!b)return;const id=+b.closest('[data-hid]').dataset.hid,a=b.dataset.hact;
+  try{if(a==='pdf')await wxHistOpen(id);
+    else if(a==='edit')await wxHistLoad(id);
+    else if(a==='del'){if(!confirm('Diesen Eintrag samt PDF und Fotos löschen?'))return;const idx=(await wxHistIdx()).filter(x=>x.id!==id);await IDB.set(WHK(id),null);await IDB.set(WHIDX,idx);wxRenderHist();}
+    else if(a==='mail'){const r=await IDB.get(WHK(id));if(!r||!r.pdf){status('PDF nicht gefunden.','err');return;}
+      const idx=await wxHistIdx(),meta=idx.find(x=>x.id===id);const o=await wxMailSend(r.pdf,r.name||meta.name,meta);if(o)await wxHistMark(id,{sent:Date.now(),how:o.how,to:o.to});}}
+  catch(err){log('ERR','Historie: '+err.message);status('Historie: '+err.message,'err');}});
 $('#wxNew').onclick=()=>{if(!confirm('Diesen Wechsel verwerfen und einen neuen beginnen? Daten, Fotos und Protokoll-Angaben werden gelöscht.'))return;
   W=wxEmptyW();IDB.set(WKEY,W);for(const o of [wxAutoVal,wxMsgs])for(const k in o)delete o[k];
   ST.vals.clear();ST.profile=null;ST.profileRaw='';ST.logbook=[];ST.logRaw='';ST.rawReadout='';ST.chk=null;ST.conn=null;ST.clk=null;
