@@ -203,7 +203,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <div id="status" class="status">Lade Tools …</div>
     <div id="listWarn" class="status" style="display:none"></div>
     <div class="grid" id="grid"></div>
-    <footer>Neuer Ordner mit <code>index.html</code> in diesem Repo → taucht automatisch hier auf.<br>Optional: <code>meta.json</code> im Ordner für Titel/Beschreibung/Icon.</footer>
+    <footer>Neuer Ordner mit <code>index.html</code> in diesem Repo → taucht automatisch hier auf.<br>Optional: <code>meta.json</code> im Ordner für Titel/Beschreibung/Icon.<br><span id="listInfo" style="display:block;margin-top:8px;opacity:.7;font-size:12px"></span></footer>
   </div>
 </main>
 
@@ -254,6 +254,11 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   let allTools = [];
   let pins = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
 
+  const TBV = '2026-12-05b';
+  function setListInfo(src){
+    const d = new Date(), p2 = n => String(n).padStart(2,'0');
+    document.getElementById('listInfo').textContent = `Toolbox ${TBV} · Quelle: ${src} · ${allTools.length} Tools · ${p2(d.getHours())}:${p2(d.getMinutes())} · ${location.host}${location.pathname.replace(/[^/]*$/, '')}`;
+  }
   function setListWarn(msg){
     const el = document.getElementById('listWarn');
     el.textContent = msg; el.style.display = msg ? 'block' : 'none';
@@ -273,7 +278,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       if(cached){
         try{
           const {ts, data} = JSON.parse(cached);
-          if(Date.now() - ts < CACHE_TTL_MS){ allTools = data; render(); return; }
+          if(Date.now() - ts < CACHE_TTL_MS){ allTools = data; render(); setListInfo('Zwischenspeicher (jünger als 10 Min.)'); return; }
         }catch(e){}
       }
     }
@@ -305,6 +310,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
           localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools}));
           setListWarn('');
           render();
+          setListInfo('tools.json');
           return;
         }
       }
@@ -365,12 +371,14 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools}));
       setListWarn('');
       render();
+      setListInfo('GitHub-Schnittstelle');
     }catch(err){
       els.status.textContent = '⚠ ' + err.message;
       const cached = localStorage.getItem(CACHE_KEY);
       if(cached){ try{ const c = JSON.parse(cached); allTools = c.data; render();
         const d = new Date(c.ts), p2 = n => String(n).padStart(2,'0');
         setListWarn(`⚠ Liste konnte nicht aktualisiert werden (${err.message}). Angezeigt wird die gespeicherte Liste vom ${p2(d.getDate())}.${p2(d.getMonth()+1)}. ${p2(d.getHours())}:${p2(d.getMinutes())} (${allTools.length} Tools). Oben „Aktualisieren“ tippen oder später erneut öffnen.`);
+        setListInfo('alter Zwischenspeicher (Fehler)');
       }catch(e){} }
     }
   }
