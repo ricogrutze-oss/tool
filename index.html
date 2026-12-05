@@ -204,7 +204,8 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <div id="status" class="status">Lade Tools …</div>
     <div id="listWarn" class="status" style="display:none"></div>
     <div class="grid" id="grid"></div>
-    <footer>Neuer Ordner mit <code>index.html</code> in diesem Repo → taucht automatisch hier auf.<br>Optional: <code>meta.json</code> im Ordner für Titel/Beschreibung/Icon.<br><span id="listInfo" style="display:block;margin-top:8px;opacity:.7;font-size:12px"></span></footer>
+    <footer>Neuer Ordner mit <code>index.html</code> in diesem Repo → taucht automatisch hier auf.<br>Optional: <code>meta.json</code> im Ordner für Titel/Beschreibung/Icon.<br><span id="listInfo" style="display:block;margin-top:8px;opacity:.7;font-size:12px;cursor:pointer;-webkit-tap-highlight-color:transparent"></span>
+      <div id="listDiag" style="display:none;margin-top:8px;text-align:left"><pre id="listDiagTxt" style="white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.4;background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:10px;margin:0 0 8px;color:var(--text)"></pre><button id="listDiagCopy" type="button" style="font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--panel2);color:var(--text)">Kopieren</button></div></footer>
   </div>
 </main>
 
@@ -228,6 +229,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <button id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4z"/></svg><span>Teilen</span></button>
 </nav>
 
+<script type="application/json" id="toolsSnap">{"generated":"2026-12-05T13:43:46Z","tools":[{"folder":"auftragsmappe","title":"Auftragsmappe","description":"Außendienst: GPS-Tracking, Fotodokumentation, Barcode-Scan, Kalender","icon":"icon.svg"},{"folder":"blinkzaehler","title":"Leistung Zähler über LED","description":"Erfasst die Blink-LED eines Zählers per Kamera und berechnet die Leistung.","icon":"icon.svg"},{"folder":"buerde-rechner","title":"Bürde Rechner","description":"Bürde Strom, Bürde Spannung (mit Spannungsfall) und Stromwandler-Prüfprotokoll in einer App","icon":"icon.svg"},{"folder":"fae-pv-test","title":"FRE-Test","description":"PV-Netzkonformitätstest, vier Teststufen mit Toleranzbändern","icon":"icon.svg"},{"folder":"fahrtenbuch","title":"Fahrtenbuch","description":"Škoda-CSV-Import, Monatssperre, Druckberichte","icon":"icon.svg"},{"folder":"irlm-ian","title":"IAN-Monitor (iRLM)","description":"Android-App: iRLM-Zähler über IAN (DLMS-Push) und Smart-Meter-Gateway über HAN auslesen – Werte, Zeigerdiagramm, Mitschnitt","icon":"icon.svg"},{"folder":"leistung-spannungsfall","title":"Leistung und Spannungsfall","description":"Anschlussplanung, Leitungsberechnung und Netzberechnung in einer App","icon":"icon.svg"},{"folder":"materialkatalog-zaehler","title":"Materialkatalog Zähler und Zubehör","description":"Zubehör-Katalog und Zähler-Katalog mit Warenkorb und PDF-Bestellung","icon":"icon.svg"},{"folder":"messkonzept","title":"Messkonzept-Editor","description":"Zähler-Diagramme nach VBEW/Avacon-Standard, PDF/SVG-Export","icon":"icon.svg"},{"folder":"rundsteuer-fty","title":"Rundsteuerempfänger","description":"Rundsteuerempfänger per optischem Kopf auslesen: L+G FTY (Lesen, Empfang, Ereignisse, Relais) und FER1001 (Konfiguration)","icon":"icon.svg"},{"folder":"sim-karten","title":"Rückgabe SIM-Karten","description":"OCR-Erfassung von SIM-Karten für die Metering-Arbeit","icon":"icon.svg"},{"folder":"standortfoto","title":"Standortfoto","description":"Zählerstandort als Kartenbild (JPEG) mit Koordinaten, Genauigkeit und Maßstab","icon":"icon.svg"},{"folder":"vorinbetriebnahme-protokoll","title":"Vor-/Inbetriebnahme","description":"Protokoll für Zähleranlagen NS/MS/HS mit Zählerauslese, Bewertung je Komponente und Mängelschein","icon":"icon.svg"},{"folder":"zaehler-wandler","title":"Impulswertigkeit Zähler","description":"Wandlerfaktoren (ki, ku) und reale primärseitige Impulswertigkeit berechnen","icon":"icon.svg"},{"folder":"zaehlerauslesung","title":"Zählerauslesung","description":"Zähler über optischen Tastkopf (DvBTIR, Bluetooth/COM) auslesen – Einbau/Ausbau-Dateien, Werte, Zeigerdiagramm, Lastgang, Logbuch","icon":"icon.svg"},{"folder":"zaehlerwechsel","title":"Zählerwechsel","description":"Zählerwechsel-Protokoll: Wechsel / Einbau / Ausbau, Schritt-Kreise mit grünem Fortschritt, nur 1 Foto je Gerät Pflicht (2. optional), RLM automatisch erkannt (Zeigerdiagramm, Prüfungen, PWS), Karte oben rechts im PDF (antippbar), PDF per Mail versenden, Historie fertiger Protokolle (PDF öffnen, erneut senden, bearbeiten), Auslesung ohne Passwort","icon":"icon.svg"}]}</script>
 <script>
 (() => {
   // ---- Repo-Konfiguration: hier anpassen falls Name/Owner abweicht ----
@@ -255,10 +257,52 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   let allTools = [];
   let pins = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
 
-  const TBV = '2026-12-05b';
+  const TBV = '2026-12-05c';
+  // Eingebaute Liste (wird vom Workflow zusammen mit tools.json erzeugt). index.html wird bei jedem Start frisch geholt,
+  // tools.json kann dagegen von einem Proxy/Zwischenspeicher veraltet ausgeliefert werden – dann gewinnt die neuere Liste.
+  let SNAP = {generated:'', tools:[]};
+  try{ const x = JSON.parse(document.getElementById('toolsSnap').textContent); if(x && Array.isArray(x.tools)) SNAP = x; }catch(e){}
+  let DIAG = [];
   function setListInfo(src){
     const d = new Date(), p2 = n => String(n).padStart(2,'0');
-    document.getElementById('listInfo').textContent = `Toolbox ${TBV} · Quelle: ${src} · ${allTools.length} Tools · ${p2(d.getHours())}:${p2(d.getMinutes())} · ${location.host}${location.pathname.replace(/[^/]*$/, '')}`;
+    document.getElementById('listInfo').textContent = `Toolbox ${TBV} · Quelle: ${src} · ${allTools.length} Tools · ${p2(d.getHours())}:${p2(d.getMinutes())} · ${location.host}${location.pathname.replace(/[^/]*$/, '')} (antippen für Details)`;
+    DIAG.unshift(`Toolbox ${TBV} · ${d.toLocaleString('de-DE')}`, `Quelle: ${src}`, `Angezeigt: ${allTools.length} Tools`, `Adresse: ${location.href.split('#')[0]}`);
+    document.getElementById('listDiagTxt').textContent = DIAG.join('\n') + '\n\nOrdner: ' + allTools.map(t => t.folder).join(', ');
+    DIAG = [];
+  }
+  document.getElementById('listInfo').addEventListener('click', () => {
+    const b = document.getElementById('listDiag'); b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('listDiagCopy').addEventListener('click', async (e) => {
+    const t = document.getElementById('listDiagTxt').textContent;
+    try{ await navigator.clipboard.writeText(t); e.target.textContent = 'Kopiert ✓'; }catch(x){
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('listDiagTxt'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = 'Markiert – bitte kopieren';
+    }
+  });
+  // Entscheidet, welche Liste angezeigt wird: die vom Server (tools.json) oder die in index.html eingebaute.
+  function pickList(live){
+    const vis = a => (Array.isArray(a) ? a : []).filter(t => t && t.hidden !== true && t.folder);
+    const lt = vis(live && live.tools), st = vis(SNAP.tools);
+    const lg = (live && live.generated) || '', sg = SNAP.generated || '';
+    DIAG.push(`tools.json: ${lt.length} Einträge, erzeugt ${lg || 'ohne Zeitstempel'}`, `Eingebaut: ${st.length} Einträge, erzeugt ${sg || '—'}`);
+    if(!st.length) return {tools: lt, src: 'tools.json', warn: '', gen: lg};
+    if(!lt.length) return {tools: st, src: 'eingebaute Liste', warn: '', gen: sg};
+    const lf = new Set(lt.map(t => t.folder)), sf = new Set(st.map(t => t.folder));
+    const fehltLive = st.filter(t => !lf.has(t.folder)).map(t => t.folder);
+    const extraLive = lt.filter(t => !sf.has(t.folder)).map(t => t.folder);
+    if(lg < sg){
+      if(!fehltLive.length && !extraLive.length) return {tools: lt, src: 'tools.json', warn: '', gen: sg};
+      DIAG.push(`→ tools.json ist älter als die eingebaute Liste. Fehlt dort: ${fehltLive.join(', ') || '—'}`);
+      return {tools: st, src: 'eingebaute Liste (tools.json ist veraltet)', gen: sg,
+        warn: `ℹ Die Liste vom Server ist veraltet (vermutlich ein Zwischenspeicher im Netzwerk). Es wird die in der App eingebaute Liste mit ${st.length} Tools angezeigt.`};
+    }
+    if(lg === sg && fehltLive.length){
+      DIAG.push(`→ gleiche Version, aber tools.json lässt aus: ${fehltLive.join(', ')}`);
+      return {tools: [...lt, ...st.filter(t => !lf.has(t.folder))], src: 'tools.json + eingebaute Liste', gen: lg,
+        warn: `ℹ Die Liste vom Server war unvollständig (fehlt: ${fehltLive.join(', ')}). Ergänzt aus der in der App eingebauten Liste.`};
+    }
+    return {tools: lt, src: 'tools.json', warn: '', gen: lg};
   }
   function setListWarn(msg){
     const el = document.getElementById('listWarn');
@@ -278,8 +322,8 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       const cached = localStorage.getItem(CACHE_KEY);
       if(cached){
         try{
-          const {ts, data} = JSON.parse(cached);
-          if(Date.now() - ts < CACHE_TTL_MS){ allTools = data; render(); setListInfo('Zwischenspeicher (jünger als 10 Min.)'); return; }
+          const {ts, data, gen} = JSON.parse(cached);
+          if(Date.now() - ts < CACHE_TTL_MS && (gen || '') >= (SNAP.generated || '')){ allTools = data; render(); setListInfo('Zwischenspeicher (jünger als 10 Min.)'); return; }
         }catch(e){}
       }
     }
@@ -292,10 +336,13 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     //    gesperrt oder durch das Anfrage-Limit blockiert ist (z. B. im Firmennetz).
     try{
       const tr = await fetch(`./tools.json?t=${Date.now()}`, {cache:'no-cache'});
+      const hd = ['date','age','etag','last-modified','via','x-cache','x-served-by','server','content-length'].map(k => tr.headers.get(k) ? `${k}: ${tr.headers.get(k)}` : '').filter(Boolean).join(' | ');
+      DIAG.push(`Abruf tools.json: HTTP ${tr.status}${tr.redirected ? ' (umgeleitet)' : ''}`, `URL: ${tr.url}`, hd ? `Antwort: ${hd}` : 'Antwort: ohne Kopfzeilen');
       if(tr.ok){
         const tj = await tr.json();
         if(tj && Array.isArray(tj.tools) && tj.tools.length){
-          const folderTools = tj.tools.filter(t => t.hidden !== true).map(t => ({
+          const pk = pickList(tj);
+          const folderTools = pk.tools.map(t => ({
             folder: t.folder,
             title: t.title || t.folder,
             description: t.description || '',
@@ -308,14 +355,15 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
             if(er.ok) externalTools = (await er.json()).map(t => ({folder:t.url, title:t.title, description:t.description || '', icon:t.icon || '🔗', url:t.url}));
           }catch(e){ /* keine externe Liste, egal */ }
           allTools = [...folderTools, ...externalTools];
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools}));
-          setListWarn('');
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ts: Date.now(), data: allTools, gen: pk.gen || ''}));
+          setListWarn(pk.warn || '');
           render();
-          setListInfo('tools.json');
+          setListInfo(pk.src);
           return;
         }
+        DIAG.push('tools.json war leer oder unlesbar');
       }
-    }catch(e){ /* weiter mit GitHub-API */ }
+    }catch(e){ DIAG.push('Abruf tools.json fehlgeschlagen: ' + (e && e.message || e)); /* weiter mit GitHub-API */ }
     // 2) Ersatz: GitHub-API (wie bisher)
     try{
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`);
@@ -374,13 +422,25 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       render();
       setListInfo('GitHub-Schnittstelle');
     }catch(err){
+      DIAG.push('GitHub-Schnittstelle: ' + err.message);
       els.status.textContent = '⚠ ' + err.message;
-      const cached = localStorage.getItem(CACHE_KEY);
-      if(cached){ try{ const c = JSON.parse(cached); allTools = c.data; render();
+      let c = null;
+      try{ c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); }catch(e){}
+      const snapOk = SNAP.tools.length > 0;
+      if(c && Array.isArray(c.data) && (!snapOk || (c.gen || '') >= (SNAP.generated || ''))){
+        allTools = c.data; render();
         const d = new Date(c.ts), p2 = n => String(n).padStart(2,'0');
         setListWarn(`⚠ Liste konnte nicht aktualisiert werden (${err.message}). Angezeigt wird die gespeicherte Liste vom ${p2(d.getDate())}.${p2(d.getMonth()+1)}. ${p2(d.getHours())}:${p2(d.getMinutes())} (${allTools.length} Tools). Oben „Aktualisieren“ tippen oder später erneut öffnen.`);
         setListInfo('alter Zwischenspeicher (Fehler)');
-      }catch(e){} }
+      } else if(snapOk){
+        allTools = SNAP.tools.filter(t => t.hidden !== true).map(t => ({
+          folder: t.folder, title: t.title || t.folder, description: t.description || '',
+          icon: toolIcon(t.folder, t.icon, false, ''), url: `./${encodeURIComponent(t.folder)}/`
+        }));
+        render();
+        setListWarn(`ℹ Die Liste konnte nicht vom Server geladen werden. Angezeigt wird die in der App eingebaute Liste (${allTools.length} Tools).`);
+        setListInfo('eingebaute Liste (Server nicht erreichbar)');
+      }
     }
   }
 

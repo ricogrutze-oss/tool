@@ -28,10 +28,10 @@ jobs:
       - name: Änderung committen
         id: commit
         run: |
-          if git diff --quiet -- tools.json; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --quiet -- tools.json index.html; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools.json
+          git add tools.json index.html
           git commit -m "tools.json: Liste aktualisiert"
           git pull --rebase origin main
           git push origin HEAD:main
