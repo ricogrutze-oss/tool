@@ -21,6 +21,11 @@
   .back:active,.newtab:active{background:var(--tb-panel2)}
   .title{ font-size:16px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; text-align:center }
   iframe{ flex:1; width:100%; border:0; background:var(--tb-bg); }
+  .upd{ display:flex; align-items:center; gap:10px; padding:7px 10px; background:var(--tb-panel2); border-bottom:1px solid var(--edge); flex-shrink:0; font-size:14px; color:var(--text) }
+  .upd[hidden]{ display:none }
+  .upd span{ flex:1; min-width:0 }
+  .upd button{ font:inherit; font-weight:600; border:0; border-radius:8px; padding:7px 14px; background:var(--amber); color:var(--tb-on-acc); cursor:pointer }
+  .upd button.x{ background:transparent; color:var(--text-dim); padding:7px 10px; font-size:18px; line-height:1 }
   .fallback{
     display:none; flex:1; align-items:center; justify-content:center; flex-direction:column; gap:14px;
     padding:24px; text-align:center; color:var(--text-dim); font-size:14px;
@@ -157,6 +162,8 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <a href="#" id="newTabLink" class="newtab" target="_blank" title="In neuem Tab öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
 </div>
 
+<div class="upd" id="upd" role="status" hidden><span>Neue Version dieser App verfügbar.</span><button type="button" id="updGo">Neu laden</button><button type="button" class="x" id="updX" aria-label="Hinweis schließen">×</button></div>
+
 <iframe id="frame" allow="camera; microphone; geolocation" allowfullscreen></iframe>
 
 <div class="fallback" id="fallback">
@@ -204,6 +211,43 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       frame.style.display = 'none';
     }
   }, 4000);
+})();
+</script>
+
+<script>
+/* Update-Hinweis: Die Toolbox bleibt als installierte App oft tagelang geöffnet. Darum fragt sie regelmäßig (ohne Zwischenspeicher) beim Server nach,
+   ob die eingebettete App geändert wurde, und bietet dann „Neu laden“ an. Funktioniert für alle Tools, ohne dass sie etwas einbauen müssen. */
+(() => {
+  const raw = new URLSearchParams(location.search).get('url');
+  let target; try{ target = new URL(raw, location.href); }catch(e){ return; }
+  if(!raw || target.origin !== location.origin) return;
+  const frame = document.getElementById('frame'), box = document.getElementById('upd');
+  const hash = t => { let h = 5381; for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'h' + t.length + '-' + (h >>> 0); };
+  async function stamp(){
+    const r = await fetch(target.href, { cache: 'no-cache' });
+    if(!r.ok) throw new Error('http ' + r.status);
+    return r.headers.get('etag') || r.headers.get('last-modified') || hash(await r.text());
+  }
+  let base = null, last = 0, busy = false;
+  async function check(setBase){
+    if(busy) return; busy = true; last = Date.now();
+    try{
+      const s = await stamp();
+      if(setBase || base === null){ base = s; box.hidden = true; }
+      else if(s !== base){ box.hidden = false; }
+    }catch(e){ /* offline o. ä.: nichts anzeigen */ }
+    finally{ busy = false; }
+  }
+  frame.addEventListener('load', () => { setTimeout(() => check(true), 1500); });
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - last > 30000) check(false); });
+  window.addEventListener('online', () => check(false));
+  setInterval(() => { if(document.visibilityState === 'visible') check(false); }, 5 * 60 * 1000);
+  document.getElementById('updX').onclick = () => { box.hidden = true; };
+  document.getElementById('updGo').onclick = async () => {
+    box.hidden = true;
+    try{ await fetch(target.href, { cache: 'reload' }); }catch(e){}      /* Zwischenspeicher des Browsers auffrischen */
+    try{ frame.contentWindow.location.reload(); }catch(e){ frame.src = target.href; }
+  };
 })();
 </script>
 
