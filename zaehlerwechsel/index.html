@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
 <title>Zählerwechsel</title>
 <style>
 :root{--bg:#0b0f14;--card:#121821;--fg:#e6e8eb;--mut:#8b96a3;--line:#243040;--acc:#8cc63f;--acc2:#18240f;--ok:#3fb950;--warn:#ffb020;--err:#ff6b6b;--l1:#ffd60a;--l2:#30d158;--l3:#bf5af2;--grid:#1d2733;color-scheme:dark}
@@ -430,6 +431,10 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
 .wxHh b{font-size:16px}
 .wxHb{margin-top:8px;gap:8px}
 .wxHb .icon{margin-left:auto}
+/* Update-Hinweis */
+.wxUpd{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--acc);box-shadow:0 8px 28px rgba(0,0,0,.4);max-width:560px;margin-inline:auto}
+.wxUpd[hidden]{display:none}
+.wxUpdB{display:flex;gap:8px;align-items:center;margin-left:auto}
 </style>
 </head>
 <body>
@@ -635,6 +640,8 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
   <input type="file" id="wxFileGal" accept="image/*" multiple hidden>
   <input type="file" id="wxFileScan" accept="image/*" capture="environment" hidden>
 </section>
+<!-- UPDATE-HINWEIS -->
+<div class="wxUpd" id="wxUpd" role="status" hidden><span>Neue Version <b id="wxUpdV"></b> verfügbar</span><span class="wxUpdB"><button type="button" id="wxUpdLater" class="lnk">Später</button><button type="button" id="wxUpdGo" class="pri">Jetzt aktualisieren</button></span></div>
 <!-- HISTORIE -->
 <section class="tab" id="tab-historie">
   <div class="card"><h2>Historie</h2><div class="mut">Fertige Protokolle auf diesem Gerät: PDF öffnen, erneut per Mail senden oder zum Ändern wieder laden.</div></div>
@@ -2748,7 +2755,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.1',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
@@ -3449,6 +3456,37 @@ $('#wxHistList').addEventListener('click',async e=>{const b=e.target.closest('[d
     else if(a==='mail'){const r=await IDB.get(WHK(id));if(!r||!r.pdf){status('PDF nicht gefunden.','err');return;}
       const idx=await wxHistIdx(),meta=idx.find(x=>x.id===id);const o=await wxMailSend(r.pdf,r.name||meta.name,meta);if(o)await wxHistMark(id,{sent:Date.now(),how:o.how,to:o.to});}}
   catch(err){log('ERR','Historie: '+err.message);status('Historie: '+err.message,'err');}});
+/* ---------- Aktualisierung: neue Version erkennen und per Fingertipp laden ----------
+   Hintergrund: GitHub Pages liefert Dateien mit bis zu 10 Minuten Zwischenspeicher, und eine geöffnete Toolbox (installierte App) behält
+   die einmal geladene Seite im Speicher. Darum fragt die Seite selbst nach (ohne Zwischenspeicher) und meldet eine neuere Version. */
+const wxPageUrl=()=>location.href.split('#')[0].split('?')[0];
+let _wxUpdAt=0,_wxNewV='';
+async function wxCheckUpdate(manual){
+  const msg=$('#wxVerMsg');
+  try{if(!/^https?:$/.test(location.protocol))throw 0;
+    if(manual&&msg)msg.textContent='Suche …';
+    _wxUpdAt=Date.now();
+    const r=await fetch(wxPageUrl(),{cache:'no-cache'});if(!r.ok)throw 0;
+    const m=(await r.text()).match(new RegExp('WVE'+"R='([0-9.]+)'")),nv=m&&m[1];
+    if(nv&&nv!==WVER){_wxNewV=nv;$('#wxUpdV').textContent=nv;$('#wxUpd').hidden=false;if(msg)msg.textContent='Neue Version '+nv+' verfügbar.';return nv;}
+    $('#wxUpd').hidden=true;if(manual&&msg)msg.textContent='Aktuell – Version '+WVER+'.';return null;}
+  catch{if(manual&&msg)msg.textContent='Prüfung nicht möglich (offline?).';return null;}}
+async function wxApplyUpdate(){
+  const b=$('#wxUpdGo');if(b)b.disabled=true;
+  try{clearTimeout(_wxT);await IDB.set(WKEY,W);}catch{}                       /* Daten sichern */
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.filter(r=>/zaehlerwechsel/.test(r.scope)).map(r=>r.unregister()));}catch{}
+  try{for(const k of await caches.keys())if(/^zaehlerwechsel/.test(k))await caches.delete(k);}catch{}
+  try{await fetch(wxPageUrl(),{cache:'reload'});}catch{}                        /* Zwischenspeicher des Browsers auffrischen */
+  location.reload();}
+$('#wxUpdGo').onclick=wxApplyUpdate;
+$('#wxUpdLater').onclick=()=>{$('#wxUpd').hidden=true;};
+{const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2>Version</h2><div class="mono" id="wxVerNo">Zählerwechsel ${WVER}</div><div class="row" style="margin-top:8px"><button type="button" id="wxVerChk">Nach Update suchen</button><button type="button" id="wxVerClr" class="lnk">Zwischenspeicher leeren und neu laden</button></div><div id="wxVerMsg" class="mut" style="margin-top:6px"></div>`;
+  $('#wxConnCard').after(c);$('#wxVerChk').onclick=()=>wxCheckUpdate(true);$('#wxVerClr').onclick=()=>{if(confirm('Zwischenspeicher dieser App leeren und neu laden? Deine Daten bleiben erhalten.'))wxApplyUpdate();};}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-_wxUpdAt>30000)wxCheckUpdate(false);});
+setTimeout(()=>wxCheckUpdate(false),4000);
+/* Service Worker dieses Tools (holt die Seite immer frisch vom Server) */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});});
 $('#wxNew').onclick=()=>{if(!confirm('Diesen Wechsel verwerfen und einen neuen beginnen? Daten, Fotos und Protokoll-Angaben werden gelöscht.'))return;
   W=wxEmptyW();IDB.set(WKEY,W);for(const o of [wxAutoVal,wxMsgs])for(const k in o)delete o[k];
   ST.vals.clear();ST.profile=null;ST.profileRaw='';ST.logbook=[];ST.logRaw='';ST.rawReadout='';ST.chk=null;ST.conn=null;ST.clk=null;
