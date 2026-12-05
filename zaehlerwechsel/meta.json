@@ -1,6 +1,6 @@
 {
   "name": "Zählerwechsel",
-  "description": "Zählerwechsel-Protokoll: feste Schritt-Kreise, Modem/Wandler wahlweise Einbau, Ausbau oder Wechsel, je Gerät 2 Fotos mit Seriennummer aus dem Barcode, bei RLM Zeigerdiagramm mit Prüfungen, PWS-Foto und Fehlerwert je Zähler, Auslesung ohne Passwort – PDF mit allen Angaben und Fotos",
+  "description": "Zählerwechsel-Protokoll: oben Wechsel / Einbau / Ausbau wählen, Schritt-Kreise mit grünem Fortschritt und Haken, Modem/Wandler dezent per Kreis zuschaltbar, RLM automatisch aus der Auslesung erkannt (Zeigerdiagramm + Prüfungen, PWS-Foto, Fehlerwert), je Gerät 2 Fotos mit Seriennummer aus dem Barcode, Auslesung ohne Passwort – PDF mit allen Angaben und Fotos",
   "icon": "icon.svg",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
