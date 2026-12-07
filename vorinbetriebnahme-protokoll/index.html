@@ -721,10 +721,25 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 63<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 61</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 64<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><button class="btn btn-block" id="mnSp">SharePoint-Tabelle</button><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
+</div>
+<div class="modal" id="spModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>SharePoint-Tabelle</h2>
+    <div class="hint" style="margin:0">Verbindung über einen Power-Automate-Flow (Excel-Tabelle in SharePoint). Fotos werden nicht übertragen.</div>
+    <label>Flow-URL (HTTP-Anforderung)</label><input type="url" id="spUrl" placeholder="https://prod-xx.westeurope.logic.azure.com/…" autocomplete="off">
+    <label>Schlüssel (optional, wird im Flow geprüft)</label><input type="password" id="spKey" autocomplete="off">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="spAuto" style="width:auto"> Beim Abschluss (E-Mail) automatisch speichern</label>
+    <div class="modal-actions" style="margin-top:10px">
+      <button class="btn btn-block" id="spTest">Verbindung testen</button>
+      <button class="btn btn-block btn-primary" id="spSave">Aktuelles Protokoll speichern</button>
+      <button class="btn btn-block" id="spList">Aus SharePoint laden</button>
+    </div>
+    <div class="hint" id="spMsg"></div><div id="spRows"></div>
+    <div class="modal-actions"><button class="btn btn-block" id="spClose">Schließen</button></div>
+  </div>
 </div>
 <div class="modal" id="histModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="histTitle">
@@ -3800,6 +3815,8 @@ function finishDone(key){   // E-Mail übergeben → wenn alle Empfängergruppen
   const need = Math.max(1, groupsFor().length);
   if(Object.keys(_finish.sent).length < need){ finishLine('Gesendet. Noch '+(need-Object.keys(_finish.sent).length)+' Empfänger offen.'); return; }
   finishLine('Vorgang abgeschlossen – das Protokoll liegt im Verlauf. Es wird ein neues, leeres Protokoll gestartet …','finish-res');
+  const c = spCfg();
+  if(c.url && c.auto){ spSaveCurrent().then(()=>finishLine('In SharePoint gespeichert. Neues Protokoll wird gestartet …','finish-res'),e=>finishLine('SharePoint-Speichern fehlgeschlagen: '+e.message+' (Protokoll bleibt im Verlauf)')).then(()=>setTimeout(()=>resetAll(),2200)); return; }
   setTimeout(()=>resetAll(), 2200);
 }
 function dataJsonText(withPhotos){
@@ -4122,6 +4139,63 @@ document.getElementById('histFile').addEventListener('change', async e=>{
   await renderHist();
   const it = document.querySelector('.hist-item[data-pid="'+pid+'"]'); if(it){ const act = it.querySelector('.hist-act'); if(act) act.hidden = false; it.scrollIntoView({block:'nearest'}); }
 });
+
+
+/* ---------------- SHAREPOINT (Power-Automate-Flow → Excel-Tabelle) ---------------- */
+function spCfg(){ try{ return JSON.parse(localStorage.getItem('vibn_sp')||'{}'); }catch(e){ return {}; } }
+function spCfgSet(o){ try{ localStorage.setItem('vibn_sp', JSON.stringify(Object.assign(spCfg(),o))); }catch(e){} }
+async function spCall(payload){
+  const c = spCfg(); if(!c.url) throw new Error('Keine Flow-URL eingetragen.');
+  payload.key = c.key||'';
+  let r; try{ r = await fetch(c.url, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); }
+  catch(e){ throw new Error('Keine Verbindung zum Flow (Netz, URL oder CORS-Header „Access-Control-Allow-Origin" in der Antwort fehlt).'); }
+  const t = await r.text(); let j = null; try{ j = JSON.parse(t); }catch(e){}
+  if(!r.ok) throw new Error('Flow meldet Fehler '+r.status+(j&&j.fehler?': '+j.fehler:''));
+  if(!j) throw new Error('Antwort des Flows ist kein JSON (Antwort-Aktion im Flow prüfen).');
+  if(j.fehler) throw new Error(j.fehler);
+  return j;
+}
+function spPayload(){
+  const txt = dataJsonText(false);
+  if(txt.length > 90000) throw new Error('Protokoll zu groß für die Tabelle ('+Math.round(txt.length/1000)+' kB, max. ca. 90 kB).');
+  const a = addressLines().join(', '); let erg=''; try{ erg = computeErgebnis().label; }catch(e){}
+  const st = state.standort||{};
+  const parts = []; for(let i=0;i<3;i++) parts.push(txt.slice(i*30000,(i+1)*30000));
+  return {action:'save', id:state.pid, anlage:st.name||'', adresse:a, zaehler:(state.zaehler&&state.zaehler.z_nummer)||'', vorgang:VORGANG_KURZ[state.vorgang]||'', datum:st.datum||'', ergebnis:erg, pruefer:st.pruefer||'', daten1:parts[0], daten2:parts[1], daten3:parts[2]};
+}
+async function spSaveCurrent(){ const r = await spCall(spPayload()); return r; }
+function spMsg(t,err){ const m=document.getElementById('spMsg'); m.textContent=t; m.style.color = err?'var(--bad,#c0392b)':''; }
+function spOpen(){ const c=spCfg(); document.getElementById('spUrl').value=c.url||''; document.getElementById('spKey').value=c.key||''; document.getElementById('spAuto').checked=!!c.auto; document.getElementById('spRows').innerHTML=''; spMsg(''); document.getElementById('menuModal').hidden=true; document.getElementById('spModal').hidden=false; }
+function spRead(){ spCfgSet({url:document.getElementById('spUrl').value.trim(), key:document.getElementById('spKey').value, auto:document.getElementById('spAuto').checked}); }
+document.getElementById('mnSp').onclick = spOpen;
+document.getElementById('spClose').onclick = ()=>{ spRead(); document.getElementById('spModal').hidden=true; };
+['spUrl','spKey','spAuto'].forEach(i=>document.getElementById(i).addEventListener('change',spRead));
+document.getElementById('spTest').onclick = async()=>{ spRead(); spMsg('Teste …'); try{ const r = await spCall({action:'ping'}); spMsg('Verbindung OK'+(r.info?' – '+r.info:'')); }catch(e){ spMsg(e.message,true); } };
+document.getElementById('spSave').onclick = async()=>{ spRead(); spMsg('Speichere …'); try{ await spSaveCurrent(); spMsg('In SharePoint gespeichert ('+new Date().toLocaleTimeString('de-DE')+').'); }catch(e){ spMsg(e.message,true); } };
+document.getElementById('spList').onclick = async()=>{
+  spRead(); spMsg('Lade Liste …');
+  try{
+    const r = await spCall({action:'list'}); const rows = (r.rows||[]).slice(0,60);
+    const box = document.getElementById('spRows');
+    if(!rows.length){ box.innerHTML=''; spMsg('Keine Einträge in der Tabelle.'); return; }
+    spMsg(rows.length+' Einträge – antippen zum Laden.');
+    box.innerHTML = rows.map((x,i)=>`<div class="hist-item" data-i="${i}"><div class="hist-top"><b>${esc(x.anlage||'(ohne Namen)')}</b></div><div class="hist-sub">${esc(x.adresse||'')}</div><div class="hist-sub">${esc((x.vorgang||'')+' · '+(x.datum?fmtIso(x.datum):'')+(x.zaehler?' · Zähler '+x.zaehler:''))}</div>${x.ergebnis?`<div class="hist-res">${esc(x.ergebnis)}</div>`:''}</div>`).join('');
+    box.querySelectorAll('.hist-item').forEach(it=>it.onclick = async()=>{
+      const x = rows[+it.dataset.i]; spMsg('Lade …');
+      try{
+        let txt = x.daten1!==undefined ? [x.daten1,x.daten2,x.daten3].join('') : '';
+        if(!txt){ const g = await spCall({action:'get', id:x.id}); txt = [g.daten1,g.daten2,g.daten3].join(''); }
+        const st = JSON.parse(txt);
+        if(!st || !st.standort || !st.vorgang) throw new Error('Datensatz unvollständig.');
+        const list = await histLoad(); let pid = st.pid; if(!pid || list.some(y=>y.pid===pid)) pid = newPid(); st.pid = pid;
+        const a = st.abschluss||{}, s = st.standort; let label=''; try{ label=(ERG_TEXT[st.vorgang]||{})[a.ergebnis]||''; }catch(e){}
+        list.unshift({pid, ts:Date.now(), name:s.name||'(ohne Namen)', adr:x.adresse||'', datum:s.datum||'', vorgang:st.vorgang, ebene:st.ebene, ergebnis:label, nm:(a.maengelListe||[]).length, zaehler:(st.zaehler&&st.zaehler.z_nummer)||'', fertig:!!a.fertigTs, state:JSON.stringify(st)});
+        await idbSet('hist', list.slice(0,40));
+        spMsg('Geladen. Im Verlauf antippen und „Öffnen" wählen.');
+      }catch(e){ spMsg(e.message,true); }
+    });
+  }catch(e){ spMsg(e.message,true); }
+};
 
 /* ---------------- UNTERSCHRIFTSFELD ---------------- */
 function paintSig(){
