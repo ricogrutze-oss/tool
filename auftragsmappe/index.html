@@ -825,20 +825,67 @@ let folderSyncTimer = null;
 let photoFolderHandle = null;
 let photoFolderNeedsPermission = false;
 
+/* Speicher: IndexedDB (großer Speicher) statt localStorage (nur ca. 5 MB,
+   geteilt mit allen Toolbox-Tools – war er voll, ging z. B. „erledigt“
+   beim nächsten Öffnen verloren). Alte localStorage-Daten werden beim
+   ersten Lesen übernommen und dort gelöscht, um Platz freizugeben. */
+let kvDbP = null;
+function kvDb(){
+  if(!kvDbP) kvDbP = new Promise((res, rej) => {
+    if(!('indexedDB' in window)) return rej(new Error('IndexedDB fehlt'));
+    const r = indexedDB.open('auftragsmappe-kv', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('IndexedDB blockiert'));
+  });
+  return kvDbP;
+}
+async function idbKvGet(key){
+  const db = await kvDb();
+  return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(key); q.onsuccess = () => res(q.result === undefined ? null : q.result); q.onerror = () => rej(q.error); });
+}
+async function idbKvSet(key, val){
+  const db = await kvDb();
+  return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+}
+let kvFailShown = false;
+function kvSaveFailed(key){
+  if(kvFailShown){ showToast('Speichern fehlgeschlagen: ' + key); return; }
+  kvFailShown = true;
+  showModal(`
+    <div class="modal-head"><h3>Speichern fehlgeschlagen</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-body"><p class="hint" style="margin-top:0">Die letzte Änderung (${escapeHtml(key)}) konnte nicht dauerhaft gespeichert werden – der Gerätespeicher für die App ist voll oder gesperrt. Bitte jetzt eine Sicherung machen (Backup) und Fotos nach OneDrive übertragen.</p></div>
+    <div class="modal-foot"><button class="btn primary" onclick="closeModal()">Verstanden</button></div>`);
+}
 async function kvGet(key){
   if(hasClaudeStorage){
     try{ const r = await window.storage.get(key); return r ? r.value : null; }
     catch(e){ return null; }
   }
-  try{ return localStorage.getItem('am_' + key); }catch(e){ return null; }
+  let v = null, idbOk = true;
+  try{ v = await idbKvGet(key); }catch(e){ idbOk = false; }
+  if(v !== null) return v;
+  let ls = null;
+  try{ ls = localStorage.getItem('am_' + key); }catch(e){}
+  if(ls !== null && idbOk){
+    try{ await idbKvSet(key, ls); localStorage.removeItem('am_' + key); }catch(e){}
+  }
+  return ls;
 }
 async function kvSet(key, val){
   if(hasClaudeStorage){
     try{ await window.storage.set(key, val); return; }
     catch(e){ showToast('Speichern fehlgeschlagen: ' + key); return; }
   }
-  try{ localStorage.setItem('am_' + key, val); }catch(e){ showToast('Speichern fehlgeschlagen: ' + key); }
+  try{
+    await idbKvSet(key, val);
+    try{ localStorage.removeItem('am_' + key); }catch(e){}
+    return;
+  }catch(e){ console.warn('IndexedDB-Speichern fehlgeschlagen', key, e); }
+  try{ localStorage.setItem('am_' + key, val); }catch(e){ kvSaveFailed(key); }
 }
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 
 /* ---------------------------------------------------------------
    Foto-Anhang pro Auftrag (eigener Storage-Key pro Auftrag,
