@@ -1,7 +1,7 @@
 // Network-First: immer zuerst die aktuelle Version vom Server, Cache nur als Offline-Fallback.
 // Karte, Stationsdaten (Overpass, DHL) und Adresssuche werden nie zwischengespeichert.
-// Bei größeren Änderungen die Versionsnummer erhöhen (paketstationen-v5 -> paketstationen-v2).
-const CACHE = 'paketstationen-v5';
+// Bei größeren Änderungen die Versionsnummer erhöhen (paketstationen-v6 -> paketstationen-v2).
+const CACHE = 'paketstationen-v6';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css", "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];
 

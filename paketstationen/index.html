@@ -21,7 +21,11 @@ body{margin:0;background:var(--tb-bg);color:var(--tb-text);font:15px/1.4 -apple-
 .srch select option{background:var(--tb-sheet);color:var(--tb-text)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1px solid var(--tb-edge);font-size:13px;font-weight:600;cursor:pointer;user-select:none;min-height:34px;color:var(--tb-text)}
-.chip input{display:none}.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip input{display:none}.chip i.sh{width:11px;height:11px;background:var(--tb-dim)}.sh.s0,.mk .s0{border-radius:3px}.sh.s1,.mk .s1{border-radius:50%}.sh.s2,.mk .s2{border-radius:50% 50% 50% 2px}
+.mk{background:none;border:0}.mk span{display:block;width:100%;height:100%;border:2px solid #fff;box-shadow:0 1px 3px #0008}
+.oh{font-weight:600}.oh.on{color:var(--tb-green)}.oh.off{color:var(--tb-red)}
+.it .det{grid-column:1/-1;display:none;padding:8px 0 2px}.it.open .det{display:block}.it.open{background:var(--tb-panel)}
+.det .igSecBtn{margin:8px 8px 0 0;display:inline-flex;align-items:center;text-decoration:none}.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .chip:has(input:not(:checked)){opacity:.4;text-decoration:line-through}
 #map{height:52vh;min-height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--tb-edge);background:var(--tb-panel2)}
 #status,.empty{padding:10px 0 4px;font-size:13px;color:var(--tb-dim)}
@@ -179,13 +183,33 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       <button class="igPri" id="go" style="flex:1">Suchen</button>
       <button class="igSecBtn" id="loc" style="flex:1">Mein Standort</button>
     </div>
+    <div class="chips" id="types">
+      <label class="chip"><input type="checkbox" id="typAuto" checked><i class="sh s0"></i>Automaten</label>
+      <label class="chip"><input type="checkbox" id="typShop" checked><i class="sh s1"></i>Paketshops</label>
+      <label class="chip"><input type="checkbox" id="typFil" checked><i class="sh s2"></i>Filialen</label>
+    </div>
     <div class="chips" id="chips"></div>
   </section>
   <section class="igSec duo">
     <div id="map"></div>
     <div id="list"><div id="status">Standort wird ermittelt …</div><div id="items"></div></div>
   </section>
-  <p class="igMut">Daten: OpenStreetMap-Mitwirkende, wöchentlich aktualisiert. Freie Fächer gibt kein Anbieter öffentlich heraus – angezeigt wird die DHL-Auslastungsprognose. <span style="opacity:.6">v5</span></p>
+  <p class="igMut">Daten: OpenStreetMap-Mitwirkende, wöchentlich aktualisiert. Freie Fächer gibt kein Anbieter öffentlich heraus – angezeigt wird die DHL-Auslastungsprognose. <span style="opacity:.6">v6</span></p>
+</main>
+
+<div class="igSheet" id="setSheet">
+  <div class="box">
+    <div class="sheetHd"><i class="grab"></i><b>Einstellungen</b><button class="igBtn" id="setX" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="igH2">Über die Daten</div>
+    <div class="igMut" id="about">Alle Paketautomaten, Paketshops und Postfilialen aus OpenStreetMap. Die Daten werden jeden Montag automatisch neu geladen.</div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <section class="igSec duo">
+    <div id="map"></div>
+    <div id="list"><div id="status">Standort wird ermittelt …</div><div id="items"></div></div>
+  </section>
+  <p class="igMut">Daten: OpenStreetMap-Mitwirkende, wöchentlich aktualisiert. Freie Fächer gibt kein Anbieter öffentlich heraus – angezeigt wird die DHL-Auslastungsprognose. <span style="opacity:.6">v6</span></p>
 </main>
 
 <div class="igSheet" id="setSheet">
@@ -226,7 +250,8 @@ async function fromTiles(lat,lon,r){
   const keys=[];for(let a=Math.floor((lat-dLa)*2);a<=Math.floor((lat+dLa)*2);a++)for(let b=Math.floor((lon-dLo)*2);b<=Math.floor((lon+dLo)*2);b++)if(idx.set.has(a+'_'+b))keys.push(a+'_'+b);
   if(!keys.length)return null;
   const parts=await Promise.all(keys.map(async k=>{if(!TILES[k]){const res=await fetch('data/t/'+k+'.json');if(!res.ok)throw new Error('Kachel '+k+': '+res.status);TILES[k]=await res.json()}return TILES[k]}));
-  return parts.flat().map(x=>({id:'osm'+x[0],lat:x[1],lon:x[2],name:x[3],typ:TYP[x[4]],carriers:x[5].split(','),addr:x[6],hours:x[7],feat:x[8]?x[8].split('|'):[],src:'OpenStreetMap',
+  const all=parts.flat(),seen=[];
+  return all.filter(x=>{if(seen.some(y=>y[3]===x[3]&&y[5]===x[5]&&Math.abs(y[1]-x[1])<0.0004&&Math.abs(y[2]-x[2])<0.0006))return false;seen.push(x);return true}).map(x=>({id:'osm'+x[0],lat:x[1],lon:x[2],name:x[3],typ:TYP[x[4]],carriers:x[5].split(','),addr:x[6],hours:x[7],feat:x[8]?x[8].split('|'):[],src:'OpenStreetMap',
     url:`https://www.openstreetmap.org/${{n:'node',w:'way',r:'relation'}[x[0][0]]}/${x[0].slice(1)}`}));
 }
 async function stations(lat,lon,r){
@@ -303,20 +328,52 @@ async function dhlApi(lat,lon,r,proxy){
       hoursTab:oh,feat,capArr,capToday,hours:'',closures:(l.closurePeriods||[]).map(c=>c.fromDate+' bis '+c.toDate),src:'DHL Location Finder',url:''}}).filter(x=>x.lat!=null);
 }
 
+// Einfache Auswertung von OSM-opening_hours: welche Zeiten gelten heute, ist jetzt offen?
+const OD=['Su','Mo','Tu','We','Th','Fr','Sa'],ORD=['Mo','Tu','We','Th','Fr','Sa','Su'];
+function ohToday(oh,now){
+  if(!oh)return null;oh=oh.trim();const today=OD[now.getDay()],mins=now.getHours()*60+now.getMinutes();
+  if(/^24\/7$/.test(oh))return{txt:'24 Stunden',open:true};
+  const rules=oh.split(';').flatMap(r=>r.split(/(?<=\d\d:\d\d|off|closed)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/)).map(r=>r.trim()).filter(Boolean);
+  let hit=null;
+  for(const r of rules){
+    const m=r.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su|PH))*)\s*(.*)$/);
+    let days=ORD,rest=r;
+    if(m){days=[];for(const part of m[1].split(',').map(s=>s.trim())){const [a,b]=part.split('-').map(s=>s.trim());if(a==='PH')continue;
+      if(b&&b!=='PH'){let i=ORD.indexOf(a),j=ORD.indexOf(b);if(i<0||j<0)return null;for(let k=i;;k=(k+1)%7){days.push(ORD[k]);if(k===j)break}}else if(ORD.includes(a))days.push(a)}
+      rest=m[2]}
+    else if(!/^\d/.test(r)&&!/^(off|closed)/.test(r))return null;
+    if(!days.includes(today))continue;
+    if(/^(off|closed)/i.test(rest)){hit=[];continue}
+    const rg=[...rest.matchAll(/(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)/g)].map(x=>[+x[1]*60+ +x[2],+x[3]*60+ +x[4]]);
+    if(!rg.length)return null;hit=rg;
+  }
+  if(hit===null)return{txt:'heute geschlossen',open:false}; // nicht genannter Tag = geschlossen
+  if(!hit.length)return{txt:'heute geschlossen',open:false};
+  const f=v=>String(Math.floor(v/60)%24===0&&v>=1440?24:Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+  const open=hit.some(([s,e])=>e<=s?(mins>=s||mins<e):(mins>=s&&mins<e));
+  return{txt:'heute '+hit.map(([s,e])=>f(s)+'–'+f(e)).join(', '),open};
+}
+function ohBadge(p){
+  const o=ohToday(p.hours,new Date());if(!o)return p.hours?'':'';
+  const st=o.open===true?'<span class="oh on">geöffnet</span> · ':o.open===false?'<span class="oh off">geschlossen</span> · ':'';
+  return st+esc(o.txt);
+}
 function hoursHtml(p){
   if(p.hoursTab&&Object.keys(p.hoursTab).length)return'<table>'+Object.entries(p.hoursTab).map(([d,v])=>`<tr><td>${esc(d)}</td><td>${esc(v.join(', '))}</td></tr>`).join('')+'</table>';
-  if(p.hours)return p.hours.trim()==='24/7'?'<div>rund um die Uhr</div>':'<div>'+esc(p.hours).replace(/;\s*/g,'<br>')+'</div>';
+  if(p.hours){if(p.hours.trim()==='24/7')return'<div>rund um die Uhr geöffnet</div>';
+    const de=esc(p.hours).replace(/\bTu\b/g,'Di').replace(/\bWe\b/g,'Mi').replace(/\bTh\b/g,'Do').replace(/\bSu\b/g,'So').replace(/\bPH\b/g,'Feiertag').replace(/\b(off|closed)\b/g,'geschlossen').replace(/(\d)-(\d)/g,'$1–$2');
+    return'<div style="margin-top:4px"><b>Öffnungszeiten</b><br>'+de.replace(/;\s*|(?<=\d\d:\d\d|geschlossen)\s*,\s*(?=[A-Z])/g,'<br>')+'</div>'}
   return'<div class="src">Keine Öffnungszeiten hinterlegt</div>';
 }
-function popup(p){
+function popup(p,inList){
   const route=`https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${here[0]},${here[1]};${p.lat},${p.lon}`;
   const gm=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
-  return`<div class="pop"><h3>${esc(p.name)}</h3>${p.carriers.map(c=>`<span class="tag" style="background:${col(c)}">${esc(c)}</span>`).join('')}<span class="tag" style="background:#555">${esc(p.typ)}</span>
+  return`<div class="pop">${inList?'':`<h3>${esc(p.name)}</h3>`}${p.carriers.map(c=>`<span class="tag" style="background:${col(c)}">${esc(c)}</span>`).join('')}<span class="tag" style="background:#555">${esc(p.typ)}</span>
   <div>${esc(p.addr)}</div><div><b>${fmtD(p.d)}</b> Luftlinie</div>${hoursHtml(p)}
   ${p.capArr&&p.capArr.length?'<div style="margin-top:4px"><b>Erwartete Auslastung (DHL-Prognose):</b><br>'+p.capArr.map(c=>`<span class="tag" style="background:${capCol(c.c)}">${esc(DAYS[c.d]||c.d)} ${esc(capTxt(c.c))}</span>`).join(' ')+'</div>':''}
   ${p.feat.length?'<div style="margin-top:4px">'+p.feat.map(esc).join(' · ')+'</div>':''}
   ${p.closures&&p.closures.length?'<div>Geschlossen: '+p.closures.map(esc).join(', ')+'</div>':''}
-  <div style="margin-top:6px"><a href="${route}" target="_blank" rel="noopener">Route (OSM)</a><a href="${gm}" target="_blank" rel="noopener">Google Maps</a>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Quelle</a>`:''}</div>
+  <div style="margin-top:6px">${inList?`<a class="igSecBtn" href="${gm}" target="_blank" rel="noopener">Route (Google Maps)</a><a class="igSecBtn" href="${route}" target="_blank" rel="noopener">Route (OSM)</a>`:`<a href="${gm}" target="_blank" rel="noopener">Google Maps</a><a href="${route}" target="_blank" rel="noopener">Route (OSM)</a>`}</div>
   <div class="src">Quelle: ${esc(p.src)}</div></div>`;
 }
 const col=id=>(CARRIERS.find(c=>c.id===id)||CARRIERS[6]).c;
@@ -325,11 +382,14 @@ const typOk=t=>({Automat:$('#typAuto').checked,Paketshop:$('#typShop').checked,F
 function render(){
   layer.clearLayers();markers={};
   const vis=data.filter(p=>p.carriers.some(c=>on.has(c))&&typOk(p.typ));
-  vis.forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:p.typ==='Automat'?9:7,color:'#fff',weight:2,fillColor:col(p.carriers.find(c=>on.has(c))),fillOpacity:.95}).bindPopup(()=>popup(p),{maxWidth:300});m.addTo(layer);markers[p.id]=m});
-  $('#items').innerHTML=vis.slice(0,200).map(p=>`<div class="it" data-id="${esc(p.id)}"><span class="dot" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span><b>${esc(p.name)}</b><span class="d">${fmtD(p.d)}</span><small>${esc(p.typ)} · ${esc(p.carriers.join(', '))}${p.addr?' · '+esc(p.addr):''}${p.hours.trim()==='24/7'?' · 24/7':''}${p.capToday?` <span class="tag" style="background:${capCol(p.capToday)}">heute ${esc(capTxt(p.capToday))}</span>`:''}</small></div>`).join('')||(data.length?'<div class="empty">Keine Treffer mit diesen Filtern.</div>':'');
+  vis.forEach(p=>{const s=TYP.indexOf(p.typ),z=s===0?16:18;const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'mk',html:`<span class="s${s}" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span>`,iconSize:[z,z],iconAnchor:[z/2,z/2],popupAnchor:[0,-z/2]})}).bindPopup(()=>'<h3 style="margin:0 0 4px;font-size:15px">'+esc(p.name)+'</h3>'+popup(p),{maxWidth:300});m.addTo(layer);markers[p.id]=m});
+  $('#items').innerHTML=vis.slice(0,200).map(p=>`<div class="it" data-id="${esc(p.id)}"><span class="dot" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span><b>${esc(p.name)}</b><span class="d">${fmtD(p.d)}</span><small>${esc(p.typ)} · ${esc(p.carriers.join(', '))}${p.addr?' · '+esc(p.addr):''}${ohBadge(p)?'<br>'+ohBadge(p):''}${p.capToday?` <span class="tag" style="background:${capCol(p.capToday)}">heute ${esc(capTxt(p.capToday))}</span>`:''}</small><div class="det"></div></div>`).join('')||(data.length?'<div class="empty">Keine Treffer mit diesen Filtern.</div>':'');
   status(`${vis.length} von ${data.length} Standorten im Umkreis von ${fmtD(+$('#rad').value)}`);
 }
-$('#items').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const m=markers[it.dataset.id];if(m){map.setView(m.getLatLng(),17);m.openPopup()}});
+$('#items').addEventListener('click',e=>{if(e.target.closest('a'))return;const it=e.target.closest('.it');if(!it)return;
+  const p=data.find(x=>x.id===it.dataset.id);if(!p)return;const was=it.classList.contains('open');
+  document.querySelectorAll('.it.open').forEach(x=>x.classList.remove('open'));
+  if(!was){it.querySelector('.det').innerHTML=popup(p,true);it.classList.add('open');const m=markers[p.id];if(m)map.setView(m.getLatLng(),16)}});
 
 let run=0;
 async function search(){
