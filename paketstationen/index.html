@@ -48,7 +48,7 @@ details input{width:100%;margin:6px 0}
 </head>
 <body>
 <header>
-  <h1>Paketstationen in der Nähe</h1>
+  <h1>Paketstationen in der Nähe <small style="font-size:12px;opacity:.6;font-weight:400">v3</small></h1>
   <input id="q" placeholder="Adresse oder Ort (leer = mein Standort)">
   <select id="rad"><option value="1000">1 km</option><option value="2000" selected>2 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select>
   <button id="go">Suchen</button>
@@ -107,18 +107,19 @@ function typeOfOsm(t){if(t.amenity==='parcel_locker')return'Automat';if(t.post_o
 
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function overpassFetch(q){
-  let last='';
+  const errs=[];
   for(const ep of OVERPASS){
+    status('Lade Stationen … ('+new URL(ep).host+')');
     const ac=new AbortController();const t=setTimeout(()=>ac.abort(),15000);
     try{
       const res=await fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal});
-      if(!res.ok){last=new URL(ep).host+': '+res.status;continue}
-      const j=await res.json();if(!j||!Array.isArray(j.elements)){last=new URL(ep).host+': ungültige Antwort';continue}
+      if(!res.ok){errs.push(new URL(ep).host+': HTTP '+res.status);continue}
+      const j=await res.json();if(!j||!Array.isArray(j.elements)){errs.push(new URL(ep).host+': ungültige Antwort');continue}
       return j;
-    }catch(e){last=new URL(ep).host+': '+(e.name==='AbortError'?'Zeitüberschreitung':'nicht erreichbar')}
+    }catch(e){errs.push(new URL(ep).host+': '+(e.name==='AbortError'?'Zeitüberschreitung':(e.message||'nicht erreichbar')))}
     finally{clearTimeout(t)}
   }
-  throw new Error(last||'kein Server erreichbar');
+  throw new Error(errs.join(' | ')||'kein Server erreichbar');
 }
 async function overpass(lat,lon,r){
   const q=`[out:json][timeout:20];(nwr["amenity"~"^(parcel_locker|post_office)$"](around:${r},${lat},${lon});nwr["post_office"](around:${r},${lat},${lon}););out center tags;`;
