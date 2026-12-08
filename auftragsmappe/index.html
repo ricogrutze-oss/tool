@@ -832,6 +832,17 @@ select.amHiddenSel{display:none!important}
 .amIc.on{background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
 .amIc b{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--tb-acc);color:var(--tb-on-acc);font-size:10.5px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--tb-bg)}
 @media(max-width:380px){.amSeg button{padding:6px 8px;font-size:12.5px}.amIc{width:33px;height:33px}.amIcs{gap:4px}}
+
+.amTGrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 90px;gap:10px}
+.amFld2{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tb-dim);margin:0 0 10px}
+.amFld2 input{width:100%;font-size:16px;font-family:inherit!important;padding:10px 12px!important;border-radius:10px!important;min-height:44px;background:var(--tb-inset)!important;border:1px solid var(--tb-edge)!important;color:var(--tb-text)!important}
+.amTgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--tb-edge);border-bottom:1px solid var(--tb-edge);margin:6px 0 10px;font-size:15px;color:var(--tb-text);cursor:pointer}
+.amTgl small{display:block;color:var(--tb-dim);font-size:12.5px;margin-top:2px}
+.amTgl input{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;border-radius:99px;background:var(--tb-toggle);position:relative;flex:none;cursor:pointer;margin:0;border:0!important;padding:0!important}
+.amTgl input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.amTgl input:checked{background:var(--tb-acc)}.amTgl input:checked::after{transform:translateX(18px)}
+.amMoreT summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--tb-acc);padding:4px 0 10px}
+@media(max-width:420px){.amTGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.amTGrid label:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -5223,36 +5234,58 @@ function openTerminModal(id){
   if(!a) return;
   terminModalAuftragId = id;
   const today = new Date().toISOString().slice(0,10);
+  const calOn = settings.calAuto !== false;
   showModal(`
-    <div class="modal-head"><h3>Termin festlegen · ${escapeHtml(a.kundenname || a.vorgang || 'Auftrag')}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="amDet">
+    <div class="modal-head"><h3>Termin festlegen<small>${escapeHtml(a.kundenname || 'Ohne Kundenname')} · ${escapeHtml(a.adresse || '')}</small></h3><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
-      <div class="field-row">
-        <div class="field"><label>Datum</label><input type="date" id="terminDate" value="${a.termin ? a.termin.dateIso : today}"></div>
-        <div class="field"><label>Uhrzeit</label><input type="time" id="terminTime" value="${a.termin ? a.termin.time : '09:00'}"></div>
-        <div class="field" style="max-width:120px"><label>Dauer (Min.)</label><input type="number" id="terminDuration" value="${a.termin ? a.termin.duration : 60}" min="15" step="15"></div>
+      <div class="amTGrid">
+        <label class="amFld2">Datum<input type="date" id="terminDate" value="${a.termin ? a.termin.dateIso : today}"></label>
+        <label class="amFld2">Uhrzeit<input type="time" id="terminTime" value="${a.termin ? a.termin.time : '09:00'}"></label>
+        <label class="amFld2">Dauer (min)<input type="number" id="terminDuration" value="${a.termin ? a.termin.duration : 60}" min="15" step="15"></label>
       </div>
-      <div class="field">
-        <label>Betreff</label>
-        <input type="text" id="terminSubject" value="${escapeHtml(a.vorgang)}">
-      </div>
-      <div class="field">
-        <label>Ort</label>
-        <input type="text" id="terminLocation" value="${escapeHtml(a.adresse)}">
-      </div>
-      <div class="field">
-        <label>Teilnehmer-E-Mail (optional)</label>
-        <input type="email" id="terminAttendee" value="" placeholder="kunde@beispiel.de">
-        <p class="hint">Standardmäßig wird eine normale Kalenderdatei erzeugt, die du beim Öffnen direkt in deinen Kalender übernimmst — ohne dass irgendwas automatisch an eine E-Mail-Adresse geht. Nur wenn du hier selbst eine Adresse einträgst, wird stattdessen eine Termineinladung erzeugt, die du nach dem Öffnen in Outlook noch senden musst.</p>
-      </div>
+      <label class="amTgl"><span>In meinen Handy-Kalender eintragen<small>erzeugt einen Kalendereintrag mit Erinnerung 30 min vorher</small></span><input type="checkbox" id="terminCal" ${calOn?'checked':''}></label>
+      <details class="amMoreT"><summary>Betreff, Ort, Einladung an Kunden</summary>
+        <label class="amFld2">Betreff<input type="text" id="terminSubject" value="${escapeHtml((a.vorgang||'Termin') + (a.kundenname ? ' – ' + a.kundenname : ''))}"></label>
+        <label class="amFld2">Ort<input type="text" id="terminLocation" value="${escapeHtml(a.adresse||'')}"></label>
+        <label class="amFld2">Einladung an E-Mail (optional)<input type="email" id="terminAttendee" value="" placeholder="kunde@beispiel.de"></label>
+        <p class="hint">Eine Einladung geht nur raus, wenn du die Datei selbst in Outlook sendest. Dafür muss oben rechts deine Absenderadresse hinterlegt sein.</p>
+      </details>
     </div>
     <div class="modal-foot">
-      <button class="btn ghost" onclick="closeModal()">Abbrechen</button>
-      <button class="btn primary" onclick="generateIcs()">Termindatei erzeugen</button>
+      ${a.termin ? `<button class="btn ghost" onclick="removeTermin('${a.id}')">Termin löschen</button>` : '<button class="btn ghost" onclick="closeModal()">Abbrechen</button>'}
+      <button class="btn primary" onclick="generateIcs()">Termin speichern</button>
+    </div>
     </div>
   `);
 }
 
 function pad(n){ return n.toString().padStart(2,'0'); }
+
+function removeTermin(id){
+  const a = auftraege.find(x => x.id === id);
+  if(!a || !a.termin) return;
+  const old = `${a.termin.date} ${a.termin.time}`, prev = JSON.parse(JSON.stringify(a.termin));
+  a.history.push({ ts: nowIso(), field:'termin', old, new:'' });
+  a.termin = null;
+  saveAuftraege(); closeModal(); render();
+  showToast('Termin gelöscht – im Handy-Kalender bitte von Hand entfernen', () => { a.termin = prev; a.history.push({ ts: nowIso(), field:'termin', old:'', new: old + ' (rückgängig)' }); saveAuftraege(); render(); });
+}
+
+/* Kalenderdatei an das Handy geben: Teilen (Kalender-App wählbar) oder Herunterladen */
+async function deliverIcs(icsContent, filename){
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  try{
+    const file = new File([blob], filename, { type:'text/calendar' });
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if(isIOS && navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title: filename }); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 
 function generateIcs(){
   const a = auftraege.find(x => x.id === terminModalAuftragId);
@@ -5262,84 +5295,53 @@ function generateIcs(){
   const duration = parseInt(document.getElementById('terminDuration').value, 10) || 60;
   const subject = document.getElementById('terminSubject').value || 'Termin';
   const location = document.getElementById('terminLocation').value || '';
-  const attendee = document.getElementById('terminAttendee').value.trim();
-
+  let attendee = document.getElementById('terminAttendee').value.trim();
+  const toCal = document.getElementById('terminCal').checked;
   if(!dateIso || !time){ showToast('Bitte Datum und Uhrzeit angeben'); return; }
-  if(!settings.organizerEmail){
-    showToast('Bitte zuerst deine Absenderadresse hinterlegen');
-    openSettingsModal();
-    return;
-  }
+  if(settings.calAuto !== toCal){ settings.calAuto = toCal; saveSettings(); }
+  if(attendee && !settings.organizerEmail){ attendee = ''; showToast('Einladung nicht möglich: Absenderadresse fehlt – Termin wird trotzdem gespeichert'); }
 
   const [y,mo,d] = dateIso.split('-').map(n=>parseInt(n,10));
   const [hh,mm] = time.split(':').map(n=>parseInt(n,10));
   const start = new Date(y, mo-1, d, hh, mm, 0);
   const end = new Date(start.getTime() + duration*60000);
-
-  const dtStart = `${start.getFullYear()}${pad(start.getMonth()+1)}${pad(start.getDate())}T${pad(start.getHours())}${pad(start.getMinutes())}00`;
-  const dtEnd = `${end.getFullYear()}${pad(end.getMonth()+1)}${pad(end.getDate())}T${pad(end.getHours())}${pad(end.getMinutes())}00`;
+  const f = x => `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
   const dtStamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
   const eventUid = (a.termin && a.termin.uid) ? a.termin.uid : (uid() + '@auftragsmappe');
   const seq = (a.termin && typeof a.termin.sequence === 'number') ? a.termin.sequence + 1 : 0;
 
-  const descLines = [];
-  if(a.kundenname) descLines.push('Kunde: ' + a.kundenname);
-  if(a.telefonnummer) descLines.push('Telefon: ' + a.telefonnummer);
-  if(a.zaehler) descLines.push('Zähler: ' + a.zaehler);
-  if(a.auftragsbeschreibung) descLines.push('Beschreibung: ' + a.auftragsbeschreibung);
-  if(a.kommentar) descLines.push('Notiz: ' + a.kommentar);
-  const description = descLines.join(String.fromCharCode(10));
-
-  const method = attendee ? 'REQUEST' : 'PUBLISH';
-  let icsLines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Auftragsmappe//DE',
-    'CALSCALE:GREGORIAN',
-    'METHOD:' + method,
-    'BEGIN:VEVENT',
-    'UID:' + eventUid,
-    'DTSTAMP:' + dtStamp,
-    'DTSTART:' + dtStart,
-    'DTEND:' + dtEnd,
-    'SUMMARY:' + icsEscape(subject),
-    'LOCATION:' + icsEscape(location),
-    'DESCRIPTION:' + icsEscape(description),
-    'ORGANIZER;CN=' + icsEscape(settings.organizerEmail) + ':mailto:' + settings.organizerEmail,
-  ];
-  if(attendee){
-    icsLines.push('ATTENDEE;CN=' + icsEscape(a.kundencode) + ';RSVP=TRUE:mailto:' + attendee);
-  }
-  icsLines.push('STATUS:CONFIRMED');
-  icsLines.push('SEQUENCE:' + seq);
-  icsLines.push('END:VEVENT');
-  icsLines.push('END:VCALENDAR');
-
-  const icsContent = icsLines.join('\r\n');
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  const fileStamp = `${y}${pad(mo)}${pad(d)}_${pad(hh)}${pad(mm)}_${Date.now().toString().slice(-4)}`;
-  link.download = `Termin_${(a.kundencode||'auftrag').replace(/[^a-z0-9]/gi,'_')}_${fileStamp}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-
+  // 1) immer zuerst in der Mappe speichern (Termine-Tab)
   const oldTermin = a.termin ? `${a.termin.date} ${a.termin.time}` : '';
-  a.termin = { dateIso, date: `${pad(d)}.${pad(mo)}.${y}`, time, duration, uid: eventUid, sequence: seq };
+  a.termin = Object.assign({}, a.termin || {}, { dateIso, date: `${pad(d)}.${pad(mo)}.${y}`, time, duration, uid: eventUid, sequence: seq, quelle: (a.termin && a.termin.quelle) || 'manuell' });
   a.history.push({ ts: nowIso(), field:'termin', old: oldTermin, new: `${a.termin.date} ${a.termin.time}` });
-  if(a.status === 'offen'){
-    a.history.push({ ts: nowIso(), field:'status', old: STATUS.offen.label, new: STATUS.termin_vereinbart.label });
+  if(a.status === 'offen' || a.status === 'warte_planung'){
+    a.history.push({ ts: nowIso(), field:'status', old: STATUS[a.status].label, new: STATUS.termin_vereinbart.label });
     a.status = 'termin_vereinbart';
   }
   saveAuftraege();
   closeModal();
   render();
-  showToast(attendee
-    ? 'Termindatei heruntergeladen – öffnen und in Outlook senden'
-    : 'Termindatei heruntergeladen – öffnen, um sie in den Kalender zu übernehmen');
+
+  // 2) Kalendereintrag fürs Handy
+  if(!toCal && !attendee){ showToast(`Termin gespeichert: ${a.termin.date} ${a.termin.time}`); return; }
+  const descLines = [];
+  if(a.kundenname) descLines.push('Kunde: ' + a.kundenname);
+  if(a.telefonnummer) descLines.push('Telefon: ' + a.telefonnummer);
+  if(a.vorgang) descLines.push('Vorgang: ' + a.vorgang);
+  if(a.standort) descLines.push('Standort: ' + a.standort);
+  if(a.zaehler) descLines.push('Zähler: ' + a.zaehler);
+  if(a.kommentar) descLines.push('Notiz: ' + a.kommentar);
+  if(a.koordinaten) descLines.push(`Navigation: https://www.google.com/maps/dir/?api=1&destination=${(+a.koordinaten.lat).toFixed(5)},${(+a.koordinaten.lon).toFixed(5)}`);
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe//DE','CALSCALE:GREGORIAN','METHOD:' + (attendee ? 'REQUEST' : 'PUBLISH'),
+    'BEGIN:VEVENT','UID:' + eventUid,'DTSTAMP:' + dtStamp,'DTSTART:' + f(start),'DTEND:' + f(end),
+    'SUMMARY:' + icsEscape(subject),'LOCATION:' + icsEscape(location),'DESCRIPTION:' + icsEscape(descLines.join(String.fromCharCode(10)))];
+  if(settings.organizerEmail) lines.push('ORGANIZER;CN=' + icsEscape(settings.organizerEmail) + ':mailto:' + settings.organizerEmail);
+  if(attendee) lines.push('ATTENDEE;CN=' + icsEscape(a.kundenname || attendee) + ';RSVP=TRUE:mailto:' + attendee);
+  lines.push('STATUS:CONFIRMED','SEQUENCE:' + seq,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsEscape(subject),'TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR');
+  const fileStamp = `${y}${pad(mo)}${pad(d)}_${pad(hh)}${pad(mm)}`;
+  const name = `Termin_${(a.kundenname||'Auftrag').replace(/[^a-z0-9äöüß]/gi,'_')}_${fileStamp}.ics`;
+  deliverIcs(lines.join('\r\n') + '\r\n', name);
+  showToast(attendee ? 'Termin gespeichert – Datei öffnen und in Outlook senden' : 'Termin gespeichert – Datei öffnen und „Zum Kalender hinzufügen“ tippen');
 }
 
 function icsEscape(s){
@@ -5859,16 +5861,15 @@ const TP = (() => {
       if(C.icsDrive)ev(D0,s.home-s.drh,s.home,`tp-${dk}-heim@auftragsmappe`,`Heimfahrt (${Math.round(s.drh)} min)`,'','',true)}
     Lx.push('END:VCALENDAR');return Lx.map(fold).join('\r\n')+'\r\n'}
   function dlIcs(sel){if(!sel.length||sel[0]<0)return;const pl=T.plan,a=dkey(pl.days[sel[0]].day.date),b=dkey(pl.days[sel[sel.length-1]].day.date);
-    const blob=new Blob([buildIcs(sel)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
-    l.href=u;l.download=`Tourenplan_${a}${a!==b?'_bis_'+b:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    deliverIcs(buildIcs(sel),`Tourenplan_${a}${a!==b?'_bis_'+b:''}.ics`);
     showToast('Kalenderdatei heruntergeladen – öffnen, um sie in den Kalender zu übernehmen')}
 
   /* ---------- In die Mappe schreiben ---------- */
   function todoFor(sel){const pl=T.plan,P=T.P,todo=[];sel.forEach(i=>{const d=pl.days[i];d.s.st.forEach(x=>{if(FIX[x.k]==null)todo.push({a:P[x.k].a,d,x})})});return todo}
   function askWrite(sel){const todo=todoFor(sel);if(!todo.length){showToast('Keine neuen Termine in der Auswahl');return}
     const nT=todo.filter(o=>TERM[o.x.k]).length;
-    $('tpConfTxt').innerHTML=`<b>${todo.length} Aufträge</b> bekommen ihren geplanten Termin.<br>${nT} mit Kundentermin → Status „Termin vereinbart“ (mit Zeitfenster).<br>${todo.length-nT} ohne Termin behalten ihren Status.<br><span class="igMut">Danach kurz „Rückgängig“ möglich.</span>`;
-    T.confirmFn=()=>writeBack(todo);closeSh('tpShOut');openSh('tpShConf')}
+    $('tpConfTxt').innerHTML=`<b>${todo.length} Aufträge</b> bekommen ihren geplanten Termin.<br>${nT} mit Kundentermin → Status „Termin vereinbart“ (mit Zeitfenster).<br>${todo.length-nT} ohne Termin behalten ihren Status.<br>${settings.calAuto!==false?'Danach kommt die Kalenderdatei für dein Handy.<br>':''}<span class="igMut">Danach kurz „Rückgängig“ möglich.</span>`;
+    T.confirmFn=()=>{writeBack(todo);if(settings.calAuto!==false)setTimeout(()=>dlIcs(sel),300)};closeSh('tpShOut');openSh('tpShConf')}
   function writeBack(todo){const pl=T.plan;
     const snap=todo.map(o=>({id:o.a.id,termin:o.a.termin?JSON.parse(JSON.stringify(o.a.termin)):null,status:o.a.status,hl:o.a.history.length}));
     todo.forEach(({a,d,x})=>{const dateIso=dkey(d.day.date),time=fmt(x.arr),old=a.termin?`${a.termin.date} ${a.termin.time}`:'';
