@@ -23,9 +23,6 @@
 <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <style>
   :root{
     --bg: #eef1f0;
@@ -680,6 +677,87 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .igNote{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--tb-acc-bg);color:var(--tb-text);margin:8px 0}
 .igMut{color:var(--tb-dim);font-size:13px}
 </style>
+<style id="am-ig2">
+/* Kurzansicht als Karten */
+.amBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
+.amSeg{display:inline-flex;background:var(--tb-panel2);border-radius:10px;padding:3px;gap:2px}
+.amSeg button{border:0;background:transparent;color:var(--tb-dim);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;min-height:32px}
+.amSeg button.on{background:var(--tb-bg);color:var(--tb-text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.amChipBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);font:inherit;font-size:13px;font-weight:600;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:32px}
+.amChipBtn svg{width:15px;height:15px}
+.amChipBtn.on{background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+.amCount{margin-left:auto;font-size:12px;color:var(--tb-dim)}
+.amFilter{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.amFilter .amSearch{position:relative}
+.amFilter .amSearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--tb-dim);pointer-events:none}
+.amFilter input.filter-search{width:100%;padding:10px 12px 10px 38px!important;border-radius:10px!important;background:var(--tb-panel2)!important;border:0!important;font-size:15px;min-height:42px}
+.amFilter .row{display:flex;gap:8px;flex-wrap:wrap}
+.amList{display:flex;flex-direction:column;gap:10px;margin:0 0 20px}
+.amCard{position:relative;background:var(--tb-panel);border:1px solid var(--tb-edge);border-radius:14px;padding:12px 14px;cursor:pointer;transition:background .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.amCard:active{background:var(--tb-panel2)}
+.amCard.selMode{padding-left:48px}
+.amCard.isSel{border-color:var(--tb-acc);background:var(--tb-acc-bg)}
+.amSel{position:absolute;left:13px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid var(--tb-dim);display:grid;place-items:center;color:var(--tb-on-acc)}
+.amSel.on{background:var(--tb-acc);border-color:var(--tb-acc)}
+.amSel svg{width:15px;height:15px}
+.amTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.amKunde{font-size:16px;font-weight:700;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.amStat{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:600;color:var(--tb-text);border:1px solid var(--tb-edge);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.amStat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.amVg{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:14px;font-weight:500;color:var(--tb-text)}
+.amVg i{width:8px;height:8px;border-radius:2px;flex:none}
+.amLine{display:flex;align-items:flex-start;gap:8px;margin-top:6px;font-size:14px;color:var(--tb-dim);line-height:1.35}
+.amLine svg{width:16px;height:16px;flex:none;margin-top:1px}
+.amLine span{min-width:0;overflow-wrap:anywhere}
+.amMeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.amChip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:99px;padding:3px 9px;background:var(--tb-panel2);color:var(--tb-text);white-space:nowrap}
+.amChip svg{width:13px;height:13px}
+.amChip.warn{color:var(--tb-red);font-weight:600}
+.selection-bar{border-radius:12px!important;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px!important;margin:0 0 10px}
+/* Detailansicht */
+.amDet .modal-head h3{display:flex;flex-direction:column;gap:2px;font-size:18px;line-height:1.25}
+.amDet .modal-head h3 small{font-size:13px;font-weight:500;color:var(--tb-dim)}
+.amHero{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.amActs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px -6px 4px}
+.amAct{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;color:var(--tb-text)!important;font:inherit;font-size:11.5px;cursor:pointer;text-decoration:none;padding:0!important;min-height:0}
+.amAct i{width:52px;height:52px;border-radius:50%;background:var(--tb-panel2);display:grid;place-items:center}
+.amAct svg{width:22px;height:22px}
+.amAct.off{opacity:.35}
+.amSecT{font-size:13px;font-weight:700;color:var(--tb-dim);margin:22px 0 2px;display:flex;justify-content:space-between;align-items:center}
+.amSecT button{background:none!important;border:0!important;color:var(--tb-acc)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0!important;min-height:0}
+.amKV{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--tb-edge);font-size:15px;align-items:center}
+.amKV>span:first-child{color:var(--tb-dim);font-size:13px}
+.amKV .v{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.amKV .in{display:flex;gap:6px;align-items:center;min-width:0}
+.amKV .in input,.amKV .in select{flex:1;min-width:0}
+.amKV input,.amKV select,.amKV textarea{width:100%;font-size:15px}
+.amIb{width:38px;height:38px;flex:none;border-radius:50%;border:0!important;background:var(--tb-panel2)!important;color:var(--tb-text)!important;display:grid;place-items:center;cursor:pointer;padding:0!important;text-decoration:none}
+.amIb svg{width:18px;height:18px}
+.amQuick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.amNote textarea{width:100%;min-height:84px;font-size:15px;border-radius:10px;font-family:inherit!important;line-height:1.4}
+.amDet .hint{font-size:12px}
+.amDet details.amLink{margin-top:22px;border-top:1px solid var(--tb-edge);padding-top:10px}
+.amDet details.amLink summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--tb-dim);display:flex;align-items:center;gap:6px;list-style:none}
+.amDet details.amLink summary svg{width:16px;height:16px}
+.amDet details.amLink summary::-webkit-details-marker{display:none}
+.amMono{font-family:var(--font-mono);font-size:13px}
+/* Verlauf */
+.amHist{list-style:none;margin:0;padding:0}
+.amHistDay{font-size:12px;font-weight:700;color:var(--tb-dim);margin:14px 0 2px;list-style:none}
+.amHistDay:first-child{margin-top:4px}
+.amHistIt{display:grid;grid-template-columns:42px 12px minmax(0,1fr);gap:10px;padding:7px 0;font-size:14px;line-height:1.35;position:relative}
+.amHistIt time{color:var(--tb-dim);font-size:12px;font-variant-numeric:tabular-nums;padding-top:2px}
+.amHistIt .d{width:10px;height:10px;border-radius:50%;background:var(--c,var(--tb-dim));margin-top:5px;position:relative}
+.amHistIt .d::after{content:"";position:absolute;left:4px;top:13px;width:2px;height:calc(100% + 8px);background:var(--tb-edge);display:var(--line,block)}
+.amHistIt b{font-weight:600}
+.amHistIt .ch{color:var(--tb-dim);font-size:13px;margin-top:1px;overflow-wrap:anywhere}
+.amHistIt .ch s{opacity:.75}
+.amHistMore{margin-top:8px}
+.leaflet-popup-content .amPop b{font-size:14px}
+.leaflet-popup-content .amPop .s{color:#666;font-size:12px;margin-top:2px}
+.leaflet-popup-content .amPop .btns{display:flex;gap:6px;margin-top:10px}
+.leaflet-popup-content .amPop .btns button{flex:1}
+</style>
 </head>
 <body>
 
@@ -692,10 +770,11 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <div id="reconnectBanner" style="display:none"></div>
 
 <main>
-  <div class="stories am-stories" style="--st-n:5"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="setViewMode(currentTab==='erledigt'?'erledigt':'offen','liste');switchTab(currentTab==='erledigt'?'erledigt':'offen')"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span></span><span class="lb">Liste</span></button><button type="button" class="st" onclick="setViewMode(currentTab==='erledigt'?'erledigt':'offen','karte');switchTab(currentTab==='erledigt'?'erledigt':'offen')"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></span></span><span class="lb">Karte</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
+  <div class="stories am-stories" style="--st-n:3"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
   <div id="view-offen"></div>
   <div id="view-erledigt" style="display:none"></div>
   <div id="view-termine" style="display:none"></div>
+  <div id="view-tour" style="display:none"></div>
   <div id="view-adressbuch" style="display:none"></div>
   <div id="view-statistik" style="display:none"></div>
   <div id="view-einstellungen" style="display:none"></div>
@@ -706,7 +785,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
 <datalist id="standortSuggestions"></datalist>
 
-<nav class="tabbar am-tabs"><button type="button" class="tab active" data-tab="offen" onclick="switchTab('offen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Offen</span><span class="n" id="tabCountOffen">0</span></button><button type="button" class="tab" data-tab="erledigt" onclick="switchTab('erledigt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><span>Erledigt</span><span class="n" id="tabCountErledigt">0</span></button><button type="button" class="tab" data-tab="termine" onclick="switchTab('termine')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Termine</span><span class="n" id="tabCountTermine">0</span><span class="n warnN" id="tabCountCallback" style="display:none"></span></button><button type="button" class="tab" data-tab="adressbuch" onclick="switchTab('adressbuch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Anlagen</span><span class="n" id="tabCountAdr">0</span></button><button type="button" class="tab" data-tab="statistik" onclick="switchTab('statistik')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Statistik</span></button><button type="button" class="tab" data-tab="einstellungen" onclick="switchTab('einstellungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span><span class="n warnN" id="tabWarnBackup" style="display:none">!</span></button></nav>
+<nav class="tabbar am-tabs"><button type="button" class="tab active" data-tab="offen" onclick="switchTab('offen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Offen</span><span class="n" id="tabCountOffen">0</span></button><button type="button" class="tab" data-tab="erledigt" onclick="switchTab('erledigt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><span>Erledigt</span><span class="n" id="tabCountErledigt">0</span></button><button type="button" class="tab" data-tab="termine" onclick="switchTab('termine')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Termine</span><span class="n" id="tabCountTermine">0</span><span class="n warnN" id="tabCountCallback" style="display:none"></span></button><button type="button" class="tab" data-tab="tour" onclick="switchTab('tour')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg><span>Tour</span></button><button type="button" class="tab" data-tab="adressbuch" onclick="switchTab('adressbuch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Anlagen</span><span class="n" id="tabCountAdr">0</span></button><button type="button" class="tab" data-tab="statistik" onclick="switchTab('statistik')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Statistik</span></button><button type="button" class="tab" data-tab="einstellungen" onclick="switchTab('einstellungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span><span class="n warnN" id="tabWarnBackup" style="display:none">!</span></button></nav>
 <button class="fab-scan" onclick="openScanner()" title="Zähler scannen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 
 <div class="toast" id="toast"></div>
@@ -824,20 +903,67 @@ let folderSyncTimer = null;
 let photoFolderHandle = null;
 let photoFolderNeedsPermission = false;
 
+/* Speicher: IndexedDB (großer Speicher) statt localStorage (nur ca. 5 MB,
+   geteilt mit allen Toolbox-Tools – war er voll, ging z. B. „erledigt“
+   beim nächsten Öffnen verloren). Alte localStorage-Daten werden beim
+   ersten Lesen übernommen und dort gelöscht, um Platz freizugeben. */
+let kvDbP = null;
+function kvDb(){
+  if(!kvDbP) kvDbP = new Promise((res, rej) => {
+    if(!('indexedDB' in window)) return rej(new Error('IndexedDB fehlt'));
+    const r = indexedDB.open('auftragsmappe-kv', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('IndexedDB blockiert'));
+  });
+  return kvDbP;
+}
+async function idbKvGet(key){
+  const db = await kvDb();
+  return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(key); q.onsuccess = () => res(q.result === undefined ? null : q.result); q.onerror = () => rej(q.error); });
+}
+async function idbKvSet(key, val){
+  const db = await kvDb();
+  return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+}
+let kvFailShown = false;
+function kvSaveFailed(key){
+  if(kvFailShown){ showToast('Speichern fehlgeschlagen: ' + key); return; }
+  kvFailShown = true;
+  showModal(`
+    <div class="modal-head"><h3>Speichern fehlgeschlagen</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-body"><p class="hint" style="margin-top:0">Die letzte Änderung (${escapeHtml(key)}) konnte nicht dauerhaft gespeichert werden – der Gerätespeicher für die App ist voll oder gesperrt. Bitte jetzt eine Sicherung machen (Backup) und Fotos nach OneDrive übertragen.</p></div>
+    <div class="modal-foot"><button class="btn primary" onclick="closeModal()">Verstanden</button></div>`);
+}
 async function kvGet(key){
   if(hasClaudeStorage){
     try{ const r = await window.storage.get(key); return r ? r.value : null; }
     catch(e){ return null; }
   }
-  try{ return localStorage.getItem('am_' + key); }catch(e){ return null; }
+  let v = null, idbOk = true;
+  try{ v = await idbKvGet(key); }catch(e){ idbOk = false; }
+  if(v !== null) return v;
+  let ls = null;
+  try{ ls = localStorage.getItem('am_' + key); }catch(e){}
+  if(ls !== null && idbOk){
+    try{ await idbKvSet(key, ls); localStorage.removeItem('am_' + key); }catch(e){}
+  }
+  return ls;
 }
 async function kvSet(key, val){
   if(hasClaudeStorage){
     try{ await window.storage.set(key, val); return; }
     catch(e){ showToast('Speichern fehlgeschlagen: ' + key); return; }
   }
-  try{ localStorage.setItem('am_' + key, val); }catch(e){ showToast('Speichern fehlgeschlagen: ' + key); }
+  try{
+    await idbKvSet(key, val);
+    try{ localStorage.removeItem('am_' + key); }catch(e){}
+    return;
+  }catch(e){ console.warn('IndexedDB-Speichern fehlgeschlagen', key, e); }
+  try{ localStorage.setItem('am_' + key, val); }catch(e){ kvSaveFailed(key); }
 }
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 
 /* ---------------------------------------------------------------
    Foto-Anhang pro Auftrag (eigener Storage-Key pro Auftrag,
@@ -1157,17 +1283,17 @@ function photoAreaHtml(id, photos, type, elementId){
     <div style="flex:0 0 auto;width:110px">
       <div style="position:relative">
         <img src="${p.src}" style="width:110px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;display:block" onclick="openPhotoFull('${id}', ${idx}, '${type}')">
-        <button class="icon-btn" onclick="deletePhoto('${id}', ${p.filename ? `'${p.filename}'` : 'null'}, '${type}', '${elementId}')" title="Löschen" style="position:absolute;top:4px;right:4px;background:rgba(255,255,255,.9);padding:3px 6px">🗑</button>
+        <button class="icon-btn" onclick="deletePhoto('${id}', ${p.filename ? `'${p.filename}'` : 'null'}, '${type}', '${elementId}')" title="Löschen" style="position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.55)!important;color:#fff!important;border-radius:50%">${AMI.trash}</button>
       </div>
       ${p.koordinaten ? `<a href="#" onclick="navigateToCoords(${p.koordinaten.lat},${p.koordinaten.lon});return false" style="display:block;text-align:center;font-size:11px;color:var(--teal-deep);margin-top:4px;text-decoration:underline">${fmtCoords(p.koordinaten)}${p.genauigkeit ? ` (±${p.genauigkeit}m)` : ''}</a>` : ''}
     </div>`).join('');
   return `
     <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px">${thumbs}</div>
     <div class="settings-row">
-      <button class="btn small" onclick="triggerPhotoCapture('${id}', '${type}', '${elementId}')">📷 ${photos.length ? 'Foto hinzufügen' : 'Foto aufnehmen'}</button>
-      ${hasLocalPhoto ? `<button class="btn small primary" onclick="shareAllPendingPhotos()">📤 Alle Fotos jetzt sichern (OneDrive)</button>` : ''}
+      <button class="btn small" onclick="triggerPhotoCapture('${id}', '${type}', '${elementId}')">${photos.length ? 'Foto hinzufügen' : 'Foto aufnehmen'}</button>
+      ${hasLocalPhoto ? `<button class="btn small primary" onclick="shareAllPendingPhotos()">Alle Fotos sichern (OneDrive)</button>` : ''}
     </div>
-    ${photos.length ? `<p class="hint" style="margin:6px 0 0">📍 Standort wird bei jedem Foto frisch gemessen und mit gespeichert (EXIF + Link unterm Bild)</p>` : ''}`;
+    ${photos.length ? `<p class="hint" style="margin:6px 0 0">Standort wird bei jedem Foto frisch gemessen und mit gespeichert (EXIF + Link unterm Bild)</p>` : ''}`;
 }
 
 async function openPhotoFull(id, idx, type){
@@ -2446,6 +2572,75 @@ function escapeHtml(s){
   return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+
+/* ---------------------------------------------------------------
+   Kurzansicht (Karten), Detailansicht, Verlauf – Instagram-Stil
+--------------------------------------------------------------- */
+const STATUS_COLOR = { offen:'#8e8e93', ohne_termin:'#5ac8fa', in_bearbeitung:'#ff9f0a', termin_vereinbart:'#64a8ff', kunde_rueckmeldung:'#bf8cff', anlage_nicht_fertig:'#ff5c5c', warte_planung:'#ff9f0a', inbetriebnahme_erfolgt:'#30d158', erledigt:'#34d27b' };
+const STATUS_SHORT = { offen:'Offen', ohne_termin:'Ohne Termin', in_bearbeitung:'In Bearbeitung', termin_vereinbart:'Termin', kunde_rueckmeldung:'Kunde meldet sich', anlage_nicht_fertig:'Anlage nicht fertig', warte_planung:'Warte auf Planung', inbetriebnahme_erfolgt:'IBN erfolgt', erledigt:'Erledigt' };
+const amSvg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const AMI = {
+  pin: amSvg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  box: amSvg('<path d="M4 8.5L12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5l8 4.5 8-4.5M12 13v7"/>'),
+  phone: amSvg('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z"/>'),
+  nav: amSvg('<path d="M3 11l18-8-8 18-2-8z"/>'),
+  cal: amSvg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  cam: amSvg('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  hist: amSvg('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 7.5V12l3 2"/>'),
+  gps: amSvg('<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>'),
+  copy: amSvg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>'),
+  search: amSvg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>'),
+  swap: amSvg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+  mic: amSvg('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+  check: amSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  x: amSvg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  trash: amSvg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
+  link: amSvg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  note: amSvg('<path d="M5 4h10l4 4v12H5z"/><path d="M14.5 4v4.5H19M8.5 12.5h7M8.5 16h5"/>')
+};
+function amStatusPill(st){ return `<span class="amStat" style="--c:${STATUS_COLOR[st]||'#8e8e93'}">${escapeHtml(STATUS_SHORT[st]||(STATUS[st]?STATUS[st].label:st))}</span>`; }
+let selectMode = { offen:false, erledigt:false };
+function toggleSelectMode(tabKey){ selectMode[tabKey] = !selectMode[tabKey]; if(!selectMode[tabKey]) selection[tabKey].clear(); render(); }
+function cardTap(tabKey, id){ if(selectMode[tabKey]) toggleSelect(tabKey, id); else openAuftragEditModal(id); }
+function sortForTab(list, tabKey){
+  if(distanceSortActive[tabKey] && userLocationCache){
+    const withDist = list.filter(a => a.koordinaten), without = list.filter(a => !a.koordinaten);
+    withDist.sort((a,b) => haversineKm(userLocationCache.lat, userLocationCache.lon, a.koordinaten.lat, a.koordinaten.lon) - haversineKm(userLocationCache.lat, userLocationCache.lon, b.koordinaten.lat, b.koordinaten.lon));
+    return withDist.concat(without);
+  }
+  const tKey = a => a.termin && a.termin.dateIso ? a.termin.dateIso + ' ' + (a.termin.time||'') : '9999';
+  return list.slice().sort((a,b) => tKey(a).localeCompare(tKey(b)) || (a.adresse||'').localeCompare(b.adresse||'', 'de') || (a.kundenname||'').localeCompare(b.kundenname||'', 'de'));
+}
+function renderAuftragCards(list, tabKey){
+  if(list.length === 0) return renderAuftragTable(list, tabKey === 'erledigt');
+  const sel = selection[tabKey], sm = selectMode[tabKey];
+  const todayIso = new Date().toISOString().slice(0,10);
+  return `<div class="amList">${sortForTab(list, tabKey).map(a => {
+    const isSel = sel.has(a.id);
+    const chips = [];
+    if(a.termin && a.termin.date) chips.push(`<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date.slice(0,6))} ${escapeHtml(a.termin.time||'')}${a.termin.fenster ? ' · ' + escapeHtml(a.termin.fenster) : ''}</span>`);
+    if(a.wiedervorlage && a.wiedervorlage.datum && a.status !== 'erledigt') chips.push(`<span class="amChip ${a.wiedervorlage.datum <= todayIso ? 'warn' : ''}">${AMI.phone}Rückruf ${escapeHtml(fmtDateDe(a.wiedervorlage.datum).slice(0,6))}</span>`);
+    if(distanceSortActive[tabKey] && userLocationCache && a.koordinaten) chips.push(`<span class="amChip">${AMI.nav}${haversineKm(userLocationCache.lat, userLocationCache.lon, a.koordinaten.lat, a.koordinaten.lon).toFixed(1).replace('.',',')} km</span>`);
+    if(a.kommentar) chips.push(`<span class="amChip">${AMI.note}Notiz</span>`);
+    return `<article class="amCard ${sm?'selMode':''} ${isSel?'isSel':''}" onclick="cardTap('${tabKey}','${a.id}')">
+      ${sm ? `<span class="amSel ${isSel?'on':''}">${isSel?AMI.check:''}</span>` : ''}
+      <div class="amTop"><div class="amKunde">${escapeHtml(a.kundenname || 'Ohne Kundenname')}</div>${amStatusPill(a.status)}</div>
+      <div class="amVg"><i style="background:${colorForVorgang(a.vorgang)}"></i>${escapeHtml(a.vorgang || a.auftragsbeschreibung || 'Ohne Vorgang')}</div>
+      ${a.adresse ? `<div class="amLine">${AMI.pin}<span>${escapeHtml(a.adresse)}</span></div>` : ''}
+      ${a.standort ? `<div class="amLine">${AMI.box}<span>${escapeHtml(a.standort)}</span></div>` : ''}
+      ${chips.length ? `<div class="amMeta">${chips.join('')}</div>` : ''}
+    </article>`;
+  }).join('')}</div>`;
+}
+function amFieldLabel(f){
+  const extra = { angelegt:'Angelegt', kundencode:'Messlokation', zaehlerplatzId:'Zählerplatz-ID', auftragsnummer:'Auftragsnummer', koordinaten:'Position', termin:'Termin', wiedervorlage:'Rückruf', kommentar:'Notiz', status:'Status', inbetriebnahmeDatum:'Inbetriebnahme', zaehler:'Zähler', telefonnummer:'Telefon', email:'E-Mail', adresse:'Adresse', standort:'Standort', kundenname:'Kunde', vorgang:'Vorgang', bauform:'Bauform', auftragsbeschreibung:'Beschreibung', foto:'Foto', photo:'Foto' };
+  if(extra[f]) return extra[f];
+  if(typeof COLUMN_LABELS !== 'undefined' && COLUMN_LABELS[f]) return COLUMN_LABELS[f];
+  const cf = (settings.customFields||[]).find(c => 'cf_' + c.key === f || c.key === f);
+  return cf ? cf.label : f;
+}
+function amStatusKeyByLabel(label){ const k = Object.keys(STATUS).find(k => STATUS[k].label === (label||'').replace(/ \(rückgängig\)$/,'')); return k || null; }
+
 /* ---------------------------------------------------------------
    Tabs / Rendering
 --------------------------------------------------------------- */
@@ -2455,6 +2650,9 @@ function switchTab(tab){
   document.getElementById('view-offen').style.display = tab === 'offen' ? '' : 'none';
   document.getElementById('view-erledigt').style.display = tab === 'erledigt' ? '' : 'none';
   document.getElementById('view-termine').style.display = tab === 'termine' ? '' : 'none';
+  document.getElementById('view-tour').style.display = tab === 'tour' ? '' : 'none';
+  { const stR = document.querySelector('.am-stories'); if(stR) stR.style.display = tab === 'tour' ? 'none' : ''; }
+  if(tab === 'tour'){ TP.show(); }
   document.getElementById('view-adressbuch').style.display = tab === 'adressbuch' ? '' : 'none';
   document.getElementById('view-statistik').style.display = tab === 'statistik' ? '' : 'none';
   document.getElementById('view-einstellungen').style.display = tab === 'einstellungen' ? '' : 'none';
@@ -2599,7 +2797,7 @@ function agendaItemHtml(entry){
       <div class="agenda-item" onclick="openAuftragEditModal('${a.id}')" style="border-left:3px solid var(--purple)">
         <div class="agenda-time">📞 ${entry.time}</div>
         <div class="agenda-main">
-          <div class="agenda-title"><span class="code">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.kundenname||'')}</div>
+          <div class="agenda-title">${escapeHtml(a.kundenname||'Ohne Kundenname')}</div>
           <div class="agenda-sub">Rückruf${a.telefonnummer ? ' · ' + escapeHtml(a.telefonnummer) : ''}</div>
           <div class="pop-status" style="background:var(--purple-bg);color:var(--purple)">Rückruf</div>
         </div>
@@ -2610,7 +2808,7 @@ function agendaItemHtml(entry){
     <div class="agenda-item" onclick="openAuftragEditModal('${a.id}')">
       <div class="agenda-time">${entry.time}</div>
       <div class="agenda-main">
-        <div class="agenda-title"><span class="code">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.kundenname||'')}</div>
+        <div class="agenda-title">${escapeHtml(a.kundenname||'Ohne Kundenname')}</div>
         <div class="agenda-sub">${escapeHtml(a.vorgang)}${a.adresse ? ' · ' + escapeHtml(a.adresse) : ''}</div>
         <div class="pop-status" style="background:${color}22;color:${color}">${statusLabelWithTermin(a)}</div>
       </div>
@@ -2665,8 +2863,8 @@ function renderTermine(list, allAuftraege){
   const todayIso = new Date().toISOString().slice(0,10);
   const viewToggleHtml = `
     <div class="view-toggle">
-      <button class="btn small ${termineViewMode==='agenda'?'active':''}" onclick="toggleTermineViewMode('agenda')">📋 Agenda</button>
-      <button class="btn small ${termineViewMode==='woche'?'active':''}" onclick="toggleTermineViewMode('woche')">🗓️ Woche</button>
+      <button class="btn small ${termineViewMode==='agenda'?'active':''}" onclick="toggleTermineViewMode('agenda')">Agenda</button>
+      <button class="btn small ${termineViewMode==='woche'?'active':''}" onclick="toggleTermineViewMode('woche')">Woche</button>
     </div>`;
 
   if(termineViewMode === 'woche'){
@@ -2800,7 +2998,7 @@ function renderEinstellungen(){
     <div class="settings-section">
       <h4>Fotos sichern (Handy)</h4>
       <div class="settings-row">
-        <button class="btn primary" onclick="shareAllPendingPhotos()">📤 Alle Fotos jetzt sichern (OneDrive)</button>
+        <button class="btn primary" onclick="shareAllPendingPhotos()">Alle Fotos sichern (OneDrive)</button>
       </div>
       <p class="hint">Sammelt alle Fotos, die noch nicht im verknüpften Hauptordner liegen (typisch am Handy), und teilt sie auf einmal — z.B. einmal am Tag. Dateiname: Datum_Zählernummer(_Zählerplatz-ID).jpg.</p>
     </div>
@@ -3176,16 +3374,14 @@ function renderFilterBar(tabKey, fullList){
   const vorgangActive = f.vorgaenge.length > 0;
   const anyActive = !!(f.search || statusActive || vorgangActive);
   return `
-    <div class="filter-bar">
-      <input type="text" id="filtersearch-${tabKey}" class="filter-search" placeholder="Suchen (Name, Adresse, Messlokation, Kommentar…)"
-        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)">
-      <button class="btn small ${statusActive?'primary':''}" onclick="openMultiFilterModal('${tabKey}','status')">
-        Status${statusActive ? ' (' + f.statuses.length + ')' : ''} ▾
-      </button>
-      <button class="btn small ${vorgangActive?'primary':''}" onclick="openMultiFilterModal('${tabKey}','vorgang')">
-        Vorgangstyp${vorgangActive ? ' (' + f.vorgaenge.length + ')' : ''} ▾
-      </button>
-      ${anyActive ? `<button class="btn small ghost" onclick="resetFilter('${tabKey}')">✕ Filter zurücksetzen</button>` : ''}
+    <div class="filter-bar amFilter">
+      <div class="amSearch">${AMI.search}<input type="search" id="filtersearch-${tabKey}" class="filter-search" placeholder="Suchen: Kunde, Adresse, Zähler, Notiz …"
+        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)"></div>
+      <div class="row">
+        <button class="amChipBtn ${statusActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','status')">Status${statusActive ? ' · ' + f.statuses.length : ''}</button>
+        <button class="amChipBtn ${vorgangActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','vorgang')">Vorgang${vorgangActive ? ' · ' + f.vorgaenge.length : ''}</button>
+        ${anyActive ? `<button class="amChipBtn" onclick="resetFilter('${tabKey}')">${AMI.x}Zurücksetzen</button>` : ''}
+      </div>
     </div>`;
 }
 
@@ -3269,37 +3465,35 @@ function renderTabView(tabKey, fullList){
   const container = document.getElementById('view-' + tabKey);
   const list = applyFilters(fullList, tabKey);
   const selCount = selection[tabKey].size;
-  const selectionBarHtml = selCount > 0 ? `
+  const mode = viewMode[tabKey];
+  const selectionBarHtml = (selCount > 0 || selectMode[tabKey]) ? `
     <div class="selection-bar">
       <span>${selCount} ausgewählt</span>
-      <button class="btn small" onclick="openBulkStatusModal('${tabKey}')">Status ändern</button>
-      <button class="btn small" onclick="planRouteForSelection('${tabKey}')">🗺️ Route planen</button>
-      <button class="btn small" onclick="planBulkTermineForSelection('${tabKey}')">📅 Sammel-Termine</button>
-      <button class="btn small ghost" style="color:#fff" onclick="clearSelection('${tabKey}')">Auswahl aufheben</button>
+      <button class="btn small" onclick="openBulkStatusModal('${tabKey}')" ${selCount?'':'disabled'}>Status ändern</button>
+      ${mode !== 'tabelle' ? `<button class="btn small" onclick="toggleSelectAll('${tabKey}', ${!(list.length && list.every(a=>selection[tabKey].has(a.id)))})">${list.length && list.every(a=>selection[tabKey].has(a.id)) ? 'Keine' : 'Alle'}</button>` : ''}
+      <button class="btn small ghost" onclick="${selectMode[tabKey] ? `toggleSelectMode('${tabKey}')` : `clearSelection('${tabKey}')`}">Fertig</button>
     </div>` : '';
+  const seg = (m, label) => `<button class="${mode===m?'on':''}" onclick="setViewMode('${tabKey}','${m}')">${label}</button>`;
   const toggleHtml = `
-    <div class="view-toggle">
-      <button class="btn small ${viewMode[tabKey]==='liste'?'active':''}" onclick="setViewMode('${tabKey}','liste')">📋 Liste</button>
-      <button class="btn small ${viewMode[tabKey]==='karte'?'active':''}" onclick="setViewMode('${tabKey}','karte')">🗺️ Karte</button>
-      ${viewMode[tabKey]==='karte' ? `
-        <span style="width:1px;height:20px;background:var(--line);display:inline-block;margin:0 4px"></span>
-        <span class="muted" style="font-size:12px">Farbe:</span>
-        <button class="btn small ${mapColorMode[tabKey]==='status'?'active':''}" onclick="setMapColorMode('${tabKey}','status')">Status</button>
-        <button class="btn small ${mapColorMode[tabKey]==='vorgang'?'active':''}" onclick="setMapColorMode('${tabKey}','vorgang')">Vorgangstyp</button>
-        <button class="btn small ${showMyLocation[tabKey]?'active':''}" onclick="toggleDistanceSort('${tabKey}')">📍 Mein Standort</button>
+    <div class="amBar">
+      <div class="amSeg">${seg('liste','Kurz')}${seg('tabelle','Tabelle')}${seg('karte','Karte')}</div>
+      ${mode==='karte' ? `
+        <button class="amChipBtn ${mapColorMode[tabKey]==='vorgang'?'on':''}" onclick="setMapColorMode('${tabKey}', '${mapColorMode[tabKey]==='vorgang'?'status':'vorgang'}')">Farbe: ${mapColorMode[tabKey]==='vorgang'?'Vorgang':'Status'}</button>
+        <button class="amChipBtn ${showMyLocation[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.gps}Mein Standort</button>
       ` : `
-        <button class="btn small ${distanceSortActive[tabKey]?'active':''}" onclick="toggleDistanceSort('${tabKey}')">📍 Nächste zuerst</button>
+        <button class="amChipBtn ${distanceSortActive[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.nav}Nächste zuerst</button>
+        ${mode==='liste' ? `<button class="amChipBtn ${selectMode[tabKey]?'on':''}" onclick="toggleSelectMode('${tabKey}')">${AMI.check}Auswählen</button>` : ''}
       `}
-      ${list.length !== fullList.length ? `<span class="count-pill" style="margin-left:6px">${list.length} von ${fullList.length}</span>` : ''}
+      <span class="amCount">${list.length !== fullList.length ? `${list.length} von ${fullList.length}` : `${list.length} ${list.length===1?'Auftrag':'Aufträge'}`}</span>
     </div>`;
   const filterHtml = renderFilterBar(tabKey, fullList);
 
-  if(viewMode[tabKey] === 'karte'){
-    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderMapLegend(tabKey, list) + `<div id="map-${tabKey}" style="height:540px;border-radius:10px;overflow:hidden;border:1px solid var(--line)"></div>`;
+  if(mode === 'karte'){
+    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderMapLegend(tabKey, list) + `<div id="map-${tabKey}" style="height:540px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"></div>`;
     initMapForTab(tabKey, list);
   } else {
     if(mapInstances[tabKey]){ mapInstances[tabKey].remove(); delete mapInstances[tabKey]; }
-    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderAuftragTable(list, tabKey === 'erledigt');
+    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + (mode === 'tabelle' ? renderAuftragTable(list, tabKey === 'erledigt') : renderAuftragCards(list, tabKey));
   }
 }
 
@@ -3368,11 +3562,7 @@ function initMapForTab(tabKey, list){
     kunde_rueckmeldung:'#6a4c8c', anlage_nicht_fertig:'#a3392f',
     warte_planung:'#b5540a', inbetriebnahme_erfolgt:'#106b78', erledigt:'#2c7a4b'
   };
-  const statusIcon = {
-    offen:'', ohne_termin:'🏭', in_bearbeitung:'🔧', termin_vereinbart:'📅',
-    kunde_rueckmeldung:'📞', anlage_nicht_fertig:'🚧',
-    warte_planung:'⏳', inbetriebnahme_erfolgt:'⚡', erledigt:'✅'
-  };
+  const statusIcon = {};
   const byVorgang = mapColorMode[tabKey] === 'vorgang';
   const colorFor = (a) => byVorgang ? colorForVorgang(a.vorgang) : (statusColor[a.status] || '#55635f');
 
@@ -3396,22 +3586,16 @@ function initMapForTab(tabKey, list){
     }
     const icon = L.divIcon({ className:'', html: innerHtml, iconSize:[size,size], iconAnchor:[size/2,size/2] });
     const marker = L.marker([a.koordinaten.lat, a.koordinaten.lon], { icon });
-    marker.bindPopup(`
-      <div class="pop-code">${escapeHtml(a.kundencode)}</div>
-      ${a.kundenname ? `<div>${escapeHtml(a.kundenname)}</div>` : ''}
-      <div>${escapeHtml(a.vorgang)}</div>
+    marker.bindPopup(`<div class="amPop">
+      <b>${escapeHtml(a.kundenname || 'Ohne Kundenname')}</b>
+      <div style="margin:2px 0 6px">${escapeHtml(a.vorgang||'')}</div>
       <div class="pop-status" style="background:${color}22;color:${color}">${byVorgang ? escapeHtml(a.vorgang) : statusLabelWithTermin(a)}</div>
       ${a.adresse ? `<div style="margin-top:6px">${escapeHtml(a.adresse)}</div>` : ''}
-      ${a.standort ? `<div class="muted">${escapeHtml(a.standort)}</div>` : ''}
-      ${a.telefonnummer ? `<div class="muted">${escapeHtml(a.telefonnummer)}</div>` : ''}
-      ${a.koordinaten && a.koordinatenQuelle ? `<div class="muted" style="font-size:11px">${koordinatenQuelleDot(a.koordinatenQuelle, true)}</div>` : ''}
-      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px">
-        <input type="checkbox" ${isSelected?'checked':''} onchange="toggleSelect('${tabKey}','${a.id}')"> Für Route auswählen
-      </label>
-      <div style="margin-top:8px;display:flex;gap:6px">
-        <button class="btn small" onclick="navigateToAuftrag('${a.id}')" style="flex:1">🧭 Navigation</button>
-        <button class="btn small primary" onclick="openAuftragEditModal('${a.id}')" style="flex:1">✏️ Bearbeiten</button>
-      </div>
+      ${a.standort ? `<div class="s">${escapeHtml(a.standort)}</div>` : ''}
+      <div class="btns">
+        <button class="btn small" onclick="navigateToAuftrag('${a.id}')">Route</button>
+        <button class="btn small primary" onclick="openAuftragEditModal('${a.id}')">Öffnen</button>
+      </div></div>
     `);
     cluster.addLayer(marker);
     bounds.push([a.koordinaten.lat, a.koordinaten.lon]);
@@ -3679,213 +3863,6 @@ function haversineKm(lat1, lon1, lat2, lon2){
   return 2 * R * Math.asin(Math.sqrt(aa));
 }
 
-function planRouteForSelection(tabKey){
-  const ids = Array.from(selection[tabKey]);
-  const items = auftraege.filter(a => ids.includes(a.id) && a.koordinaten);
-  const skipped = ids.length - items.length;
-  if(items.length === 0){
-    showToast('Keine der ausgewählten Aufträge hat Koordinaten');
-    return;
-  }
-  if(skipped > 0) showToast(`${skipped} ohne Koordinaten werden übersprungen`);
-
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (pos) => buildAndOpenRoute(items, { lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => buildAndOpenRoute(items, null),
-      { timeout: 6000 }
-    );
-  } else {
-    buildAndOpenRoute(items, null);
-  }
-}
-
-function computeRouteOrder(items, start){
-  // Nearest-neighbor ordering. Returns [{ auftrag, travelKm }], travelKm = distance
-  // from the previous stop (0 for the very first stop).
-  const remaining = items.slice();
-  const order = [];
-  let current = start;
-  if(!current){
-    current = { lat: remaining[0].koordinaten.lat, lon: remaining[0].koordinaten.lon };
-    order.push({ auftrag: remaining.shift(), travelKm: 0 });
-  }
-  while(remaining.length){
-    let bestIdx = 0, bestDist = Infinity;
-    remaining.forEach((it, idx) => {
-      const dist = haversineKm(current.lat, current.lon, it.koordinaten.lat, it.koordinaten.lon);
-      if(dist < bestDist){ bestDist = dist; bestIdx = idx; }
-    });
-    const next = remaining.splice(bestIdx, 1)[0];
-    order.push({ auftrag: next, travelKm: bestDist });
-    current = { lat: next.koordinaten.lat, lon: next.koordinaten.lon };
-  }
-  return order;
-}
-
-function buildAndOpenRoute(items, start){
-  const order = computeRouteOrder(items, start);
-  const route = order.map(o => o.auftrag);
-
-  const originParam = start ? `${start.lat},${start.lon}` : `${route[0].koordinaten.lat},${route[0].koordinaten.lon}`;
-  const destination = route[route.length - 1];
-  const destParam = `${destination.koordinaten.lat},${destination.koordinaten.lon}`;
-  const waypointItems = start ? route.slice(0, -1) : route.slice(1, -1);
-  const waypointsParam = waypointItems.map(it => `${it.koordinaten.lat},${it.koordinaten.lon}`).join('|');
-
-  let url = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}&travelmode=driving`;
-  if(waypointsParam) url += `&waypoints=${encodeURIComponent(waypointsParam)}`;
-  window.open(url, '_blank');
-}
-
-/* ---------------------------------------------------------------
-   Sammel-Termine für eine geplante Route (mit geschätzter Fahrzeit)
---------------------------------------------------------------- */
-const ASSUMED_SPEED_KMH = 35; // grobe Annahme für Fahrzeit zwischen Stopps
-let tempBulkRoute = [];
-
-function planBulkTermineForSelection(tabKey){
-  const ids = Array.from(selection[tabKey]);
-  const items = auftraege.filter(a => ids.includes(a.id) && a.koordinaten);
-  if(items.length === 0){ showToast('Keine ausgewählten Aufträge mit Koordinaten'); return; }
-
-  const proceed = (start) => {
-    tempBulkRoute = computeRouteOrder(items, start);
-    tempBulkRoute._tabKey = tabKey;
-    openBulkTerminModal();
-  };
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (pos) => proceed({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => proceed(null),
-      { timeout: 6000 }
-    );
-  } else proceed(null);
-}
-
-function openBulkTerminModal(){
-  const today = new Date().toISOString().slice(0,10);
-  showModal(`
-    <div class="modal-head"><h3>Sammel-Termine für Route (${tempBulkRoute.length} Stopps)</h3><button class="close-x" onclick="closeModal()">✕</button></div>
-    <div class="modal-body">
-      <div class="field-row">
-        <div class="field"><label>Datum</label><input type="date" id="bulkTerminDate" value="${today}" oninput="updateBulkTerminPreview()"></div>
-        <div class="field"><label>Startzeit</label><input type="time" id="bulkTerminStart" value="08:00" oninput="updateBulkTerminPreview()"></div>
-        <div class="field" style="max-width:130px"><label>Dauer je Stopp (Min.)</label><input type="number" id="bulkTerminDuration" value="30" min="5" step="5" oninput="updateBulkTerminPreview()"></div>
-      </div>
-      <p class="hint">Reihenfolge wie bei der Routenplanung. Fahrzeit dazwischen grob geschätzt (Ø ${ASSUMED_SPEED_KMH} km/h), je nach Entfernung.</p>
-      <div id="bulkTerminPreview">${renderBulkTerminPreview()}</div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost" onclick="closeModal()">Abbrechen</button>
-      <button class="btn primary" onclick="confirmBulkTermine()">📅 Termine erstellen</button>
-    </div>
-  `);
-}
-
-function computeBulkTerminSchedule(){
-  const dateIso = document.getElementById('bulkTerminDate')?.value || new Date().toISOString().slice(0,10);
-  const startTime = document.getElementById('bulkTerminStart')?.value || '08:00';
-  const duration = parseInt(document.getElementById('bulkTerminDuration')?.value, 10) || 30;
-  const [y,mo,d] = dateIso.split('-').map(n=>parseInt(n,10));
-  const [hh,mm] = startTime.split(':').map(n=>parseInt(n,10));
-  let cursor = new Date(y, mo-1, d, hh, mm, 0);
-  return tempBulkRoute.map((stop, idx) => {
-    if(idx > 0){
-      const travelMin = Math.max(5, Math.round(stop.travelKm / ASSUMED_SPEED_KMH * 60));
-      cursor = new Date(cursor.getTime() + travelMin*60000);
-    }
-    const start = new Date(cursor.getTime());
-    const end = new Date(start.getTime() + duration*60000);
-    cursor = end;
-    return { auftrag: stop.auftrag, start, end, travelKm: stop.travelKm };
-  });
-}
-
-function renderBulkTerminPreview(){
-  const schedule = computeBulkTerminSchedule();
-  const rows = schedule.map((s, idx) => `
-    <div class="agenda-item" style="cursor:default">
-      <div class="agenda-time">${pad(s.start.getHours())}:${pad(s.start.getMinutes())}–${pad(s.end.getHours())}:${pad(s.end.getMinutes())}</div>
-      <div class="agenda-main">
-        <div class="agenda-title"><span class="code">${escapeHtml(s.auftrag.kundencode)}</span> ${escapeHtml(s.auftrag.kundenname||'')}</div>
-        <div class="agenda-sub">${escapeHtml(s.auftrag.adresse||'')}${idx>0 ? ' · ~' + Math.max(5, Math.round(s.travelKm/ASSUMED_SPEED_KMH*60)) + ' Min. Fahrzeit davor' : ''}</div>
-      </div>
-    </div>
-  `).join('');
-  return `<div class="grid-wrap" style="margin-top:10px">${rows}</div>`;
-}
-
-function updateBulkTerminPreview(){
-  const el = document.getElementById('bulkTerminPreview');
-  if(el) el.innerHTML = renderBulkTerminPreview();
-}
-
-function confirmBulkTermine(){
-  const schedule = computeBulkTerminSchedule();
-  const tabKey = tempBulkRoute._tabKey;
-  const icsBlocks = [];
-
-  schedule.forEach(s => {
-    const a = s.auftrag;
-    const dtStart = `${s.start.getFullYear()}${pad(s.start.getMonth()+1)}${pad(s.start.getDate())}T${pad(s.start.getHours())}${pad(s.start.getMinutes())}00`;
-    const dtEnd = `${s.end.getFullYear()}${pad(s.end.getMonth()+1)}${pad(s.end.getDate())}T${pad(s.end.getHours())}${pad(s.end.getMinutes())}00`;
-    const eventUid = uid() + '@auftragsmappe';
-    const descLines = [];
-    if(a.kundenname) descLines.push('Kunde: ' + a.kundenname);
-    if(a.telefonnummer) descLines.push('Telefon: ' + a.telefonnummer);
-    if(a.zaehler) descLines.push('Zähler: ' + a.zaehler);
-    if(a.kommentar) descLines.push('Notiz: ' + a.kommentar);
-    icsBlocks.push([
-      'BEGIN:VEVENT',
-      'UID:' + eventUid,
-      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z',
-      'DTSTART:' + dtStart,
-      'DTEND:' + dtEnd,
-      'SUMMARY:' + icsEscape(a.vorgang || 'Termin'),
-      'LOCATION:' + icsEscape(a.adresse || ''),
-      'DESCRIPTION:' + icsEscape(descLines.join(String.fromCharCode(10))),
-      'STATUS:CONFIRMED',
-      'SEQUENCE:0',
-      'END:VEVENT'
-    ].join('\r\n'));
-
-    const dateIsoStop = `${s.start.getFullYear()}-${pad(s.start.getMonth()+1)}-${pad(s.start.getDate())}`;
-    const timeStop = `${pad(s.start.getHours())}:${pad(s.start.getMinutes())}`;
-    const oldTermin = a.termin ? `${a.termin.date} ${a.termin.time}` : '';
-    a.termin = {
-      dateIso: dateIsoStop,
-      date: `${pad(s.start.getDate())}.${pad(s.start.getMonth()+1)}.${s.start.getFullYear()}`,
-      time: timeStop,
-      duration: Math.round((s.end - s.start)/60000),
-      uid: eventUid, sequence: 0
-    };
-    a.history.push({ ts: nowIso(), field:'termin', old: oldTermin, new: `${a.termin.date} ${a.termin.time}` });
-    if(a.status === 'offen' || a.status === 'ohne_termin'){
-      a.history.push({ ts: nowIso(), field:'status', old: STATUS[a.status].label, new: STATUS.termin_vereinbart.label });
-      a.status = 'termin_vereinbart';
-    }
-  });
-
-  const icsContent = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH']
-    .concat(icsBlocks).concat(['END:VCALENDAR']).join('\r\n');
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `Route_${schedule.length}_Termine_${new Date().toISOString().slice(0,10)}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-
-  saveAuftraege();
-  if(tabKey) selection[tabKey].clear();
-  closeModal();
-  render();
-  showToast(`${schedule.length} Termine erstellt und als Kalenderdatei heruntergeladen`);
-}
-
 /* ---------------------------------------------------------------
    Zähler wechseln (mit Scan), Historie läuft über die normale
    Feldänderungs-Historie von updateAuftragField
@@ -4046,12 +4023,12 @@ async function copyPhoneNumber(number){
 }
 function phoneButtonsHtml(number){
   const safeJs = (number||'').toString().replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  return `<a class="icon-btn" href="${telHref(number)}" title="Anrufen" style="text-decoration:none">📞</a>
-    <button class="icon-btn" onclick="copyPhoneNumber('${safeJs}')" title="Nummer kopieren">📋</button>`;
+  return `<a class="icon-btn amIb" href="${telHref(number)}" title="Anrufen" style="text-decoration:none">${AMI.phone}</a>
+    <button class="icon-btn amIb" onclick="copyPhoneNumber('${safeJs}')" title="Nummer kopieren">${AMI.copy}</button>`;
 }
 function telefonCellWithSearch(a){
   const btn = !a.telefonnummer
-    ? `<button class="icon-btn" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web nach Telefonnummer suchen">🔍</button>`
+    ? `<button class="icon-btn amIb" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web nach Telefonnummer suchen">${AMI.search}</button>`
     : phoneButtonsHtml(a.telefonnummer);
   return `<td data-label="${COLUMN_LABELS.telefonnummer}">
       <div style="display:flex;gap:6px;align-items:center">
@@ -4155,10 +4132,10 @@ function renderAuftragTable(list, isErledigtTab){
       ${cols.map(key => getCellRenderer(key)(a)).join('')}
       <td data-label="Aktionen">
         <div class="row-actions">
-          <button class="icon-btn" onclick="openAuftragEditModal('${a.id}')" title="Bearbeiten">✏️</button>
-          <button class="icon-btn" onclick="navigateToAuftrag('${a.id}')" title="Navigation">🧭</button>
-          <button class="icon-btn" onclick="openTerminModal('${a.id}')" title="Termin festlegen">📅</button>
-          <button class="icon-btn" onclick="openAuftragHistory('${a.id}')" title="Verlauf">🕒</button>
+          <button class="icon-btn amIb" onclick="openAuftragEditModal('${a.id}')" title="Öffnen">${AMI.note}</button>
+          <button class="icon-btn amIb" onclick="navigateToAuftrag('${a.id}')" title="Navigation">${AMI.nav}</button>
+          <button class="icon-btn amIb" onclick="openTerminModal('${a.id}')" title="Termin festlegen">${AMI.cal}</button>
+          <button class="icon-btn amIb" onclick="openAuftragHistory('${a.id}')" title="Verlauf">${AMI.hist}</button>
         </div>
       </td>
     </tr>
@@ -4352,9 +4329,8 @@ function initAdrMap(entries){
   withCoords.forEach(e => {
     const marker = L.marker([e.koordinaten.lat, e.koordinaten.lon]);
     marker.bindPopup(`
-      <div class="pop-code">${escapeHtml(e.kundenname || e.kundencode || 'Messpunkt')}</div>
+      <div class="pop-code">${escapeHtml(e.kundenname || e.adresse || 'Anlage')}</div>
       ${e.adresse ? `<div style="margin-top:4px">${escapeHtml(e.adresse)}</div>` : ''}
-      ${e.zaehlerplatzId ? `<div class="muted" style="font-family:var(--font-mono);font-size:11px">${escapeHtml(e.zaehlerplatzId)}</div>` : ''}
       ${e.telefonnummer ? `<div class="muted">${escapeHtml(e.telefonnummer)}</div>` : ''}
       <div style="margin-top:8px;display:flex;gap:6px">
         <button class="btn small" onclick="navigateToAdr('${e.id}')" style="flex:1">🧭 Navigation</button>
@@ -4703,113 +4679,78 @@ function applyStatus(id, newStatus, silent){
 function openAuftragEditModal(id){
   const a = auftraege.find(x => x.id === id);
   if(!a) return;
-
-  const infoRow = (icon, value) => value
-    ? `<div class="ro-info-item"><span class="ro-info-label">${icon}</span><span class="ro-info-val">${escapeHtml(value)}</span></div>`
-    : '';
-  const sectionHead = (icon, title) => `<div class="edit-section-head">${icon} ${title}</div>`;
-
+  const kv = (label, inner) => `<div class="amKV"><span>${label}</span>${inner}</div>`;
+  const val = v => `<span class="v">${v ? escapeHtml(v) : '<span class="muted">–</span>'}</span>`;
+  const tel = a.telefonnummer || '';
+  const safeTel = tel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   showModal(`
+    <div class="amDet">
     <div class="modal-head">
-      <h3><span class="code-sm">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.vorgang)}</h3>
+      <h3>${escapeHtml(a.kundenname || 'Ohne Kundenname')}<small>${escapeHtml(a.vorgang || a.auftragsbeschreibung || '')}</small></h3>
       <button class="close-x" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div id="photoArea" style="margin-bottom:14px">Lädt…</div>
+      <div class="amHero">${amStatusPill(a.status)}${a.termin ? `<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date)} · ${escapeHtml(a.termin.time)}${a.termin.fenster ? ' · Fenster ' + escapeHtml(a.termin.fenster) : ''}</span>` : ''}${a.wiedervorlage ? `<span class="amChip">${AMI.phone}Rückruf ${escapeHtml(fmtDateDe(a.wiedervorlage.datum))} ${escapeHtml(a.wiedervorlage.zeit||'')}</span>` : ''}</div>
 
-      ${sectionHead('📇','Stammdaten')}
-      <div class="ro-info-grid">
-        ${infoRow('👤', a.kundenname)}
-        ${infoRow('📍', a.adresse)}
-        ${infoRow('🔧', a.bauform)}
-        ${infoRow('✉️', a.email)}
-      </div>
-      <div class="field">
-        <label>🏷️ Standort</label>
-        <input class="cell-input" type="text" value="${escapeHtml(a.standort||'')}" list="standortSuggestions" onchange="updateAuftragField('${a.id}','standort', this.value)">
-      </div>
-      <div class="ro-info-item" style="margin-bottom:12px">
-        <span class="ro-info-label">🔢</span>
-        <span class="ro-info-val" style="display:flex;align-items:center;gap:8px">
-          ${escapeHtml(a.zaehler) || '<span class="muted">–</span>'}
-          <button class="icon-btn" onclick="openZaehlerWechselModal('${a.id}')" title="Zähler wechseln">🔄</button>
-        </span>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>📌 Koordinaten</label>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="text" id="edit_koordinaten_display" value="${escapeHtml(fmtCoords(a.koordinaten))}"
-              onchange="updateAuftragCoords('${a.id}', this.value)" placeholder="52.130, 11.630" style="flex:1;font-family:var(--font-mono);font-size:13px">
-            <button class="icon-btn" onclick="captureGpsForAuftrag('${a.id}')" title="Aktuellen Standort übernehmen">📍</button>
-          </div>
-          ${a.koordinatenAktualisiertAm ? `<p class="hint" style="margin:4px 0 0">Aktualisiert am ${escapeHtml(a.koordinatenAktualisiertAm)}${a.koordinatenGenauigkeit ? ` · Genauigkeit ±${a.koordinatenGenauigkeit}m` : ''}${a.koordinatenQuelle ? ` · ${koordinatenQuelleDot(a.koordinatenQuelle, true)}` : ''}</p>` : ''}
-        </div>
-        <div class="field">
-          <label>📞 Telefon</label>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="text" id="edit_telefonnummer_display" value="${escapeHtml(a.telefonnummer)}"
-              onchange="updateAuftragField('${a.id}','telefonnummer', this.value)" placeholder="–" style="flex:1">
-            ${a.telefonnummer ? phoneButtonsHtml(a.telefonnummer) : `<button class="btn small" onclick="searchPhoneForAuftrag('${a.id}')">🔍</button>`}
-          </div>
-          ${fieldUpdateHint(a, 'telefonnummer')}
-        </div>
-      </div>
-      ${a.auftragsbeschreibung ? `<div class="field"><label>Auftragsbeschreibung</label><p class="ro-value" style="white-space:pre-line">${escapeHtml(a.auftragsbeschreibung)}</p></div>` : ''}
-
-      ${sectionHead('🔘','Status & Ablauf')}
-      <div class="field-row">
-        <div class="field">
-          <label>Status</label>
-          <select id="edit_status" onchange="onEditStatusChange('${a.id}', this.value)">
-            ${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===a.status?'selected':''}>${v.label}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>Inbetriebnahme am</label>
-          <input type="date" id="edit_inbetriebnahmeDatum" value="${escapeHtml(a.inbetriebnahmeDatum||'')}">
-        </div>
+      <div class="amActs">
+        ${tel ? `<a class="amAct" href="${telHref(tel)}"><i>${AMI.phone}</i>Anrufen</a>` : `<button class="amAct" onclick="searchPhoneForAuftrag('${a.id}')"><i>${AMI.search}</i>Nr. suchen</button>`}
+        <button class="amAct ${a.koordinaten || a.adresse ? '' : 'off'}" onclick="navigateToAuftrag('${a.id}')"><i>${AMI.nav}</i>Route</button>
+        <button class="amAct" onclick="openTerminModal('${a.id}')"><i>${AMI.cal}</i>Termin</button>
+        <button class="amAct" onclick="triggerPhotoCapture('${a.id}','auftrag','photoArea')"><i>${AMI.cam}</i>Foto</button>
+        <button class="amAct" onclick="document.getElementById('amHistSec').scrollIntoView({behavior:'smooth'})"><i>${AMI.hist}</i>Verlauf</button>
       </div>
 
-      ${sectionHead('📅','Termin')}
-      <div class="settings-row" style="margin-bottom:6px">
-        ${a.termin ? `<span class="termin-chip">${a.termin.date} · ${a.termin.time}</span>` : `<span class="muted" style="font-size:12.5px">Noch kein Termin</span>`}
-        <button class="btn small" onclick="openTerminModal('${a.id}')">📅 ${a.termin ? 'Termin ändern' : 'Termin festlegen'}</button>
-        <button class="btn small" onclick="navigateToAuftrag('${a.id}')">🧭 Navigation</button>
-      </div>
+      <div class="amSecT">Übersicht</div>
+      ${kv('Kunde', val(a.kundenname))}
+      ${kv('Adresse', val(a.adresse))}
+      ${kv('Standort', `<input class="cell-input" type="text" value="${escapeHtml(a.standort||'')}" list="standortSuggestions" placeholder="z. B. Keller" onchange="updateAuftragField('${a.id}','standort', this.value)">`)}
+      ${kv('Vorgang', val(a.vorgang))}
+      ${a.auftragsbeschreibung && a.auftragsbeschreibung !== a.vorgang ? kv('Beschreibung', val(a.auftragsbeschreibung)) : ''}
+      ${kv('Status', `<select id="edit_status" onchange="onEditStatusChange('${a.id}', this.value)">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===a.status?'selected':''}>${v.label}</option>`).join('')}</select>`)}
 
-      ${sectionHead('📞','Wiedervorlage (Rückruf)')}
-      <div class="settings-row" style="margin-bottom:6px">
-        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 2)">+2 Tage</button>
+      <div class="amSecT">Notiz <button type="button" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')">Diktieren</button></div>
+      <div class="amNote"><textarea id="edit_kommentar" rows="3" placeholder="z. B. Schlüssel beim Nachbarn">${escapeHtml(a.kommentar||'')}</textarea>${fieldUpdateHint(a, 'kommentar')}</div>
+
+      <div class="amSecT">Fotos</div>
+      <div id="photoArea">Lädt…</div>
+
+      <div class="amSecT">Kontakt</div>
+      ${kv('Telefon', `<div class="in"><input type="tel" id="edit_telefonnummer_display" value="${escapeHtml(tel)}" placeholder="–" onchange="updateAuftragField('${a.id}','telefonnummer', this.value)">${tel ? `<button class="amIb" onclick="copyPhoneNumber('${safeTel}')" title="Kopieren">${AMI.copy}</button>` : `<button class="amIb" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web suchen">${AMI.search}</button>`}</div>`)}
+      ${fieldUpdateHint(a, 'telefonnummer')}
+      ${a.email ? kv('E-Mail', `<a class="v" href="mailto:${escapeHtml(a.email)}" style="color:var(--tb-blue)">${escapeHtml(a.email)}</a>`) : ''}
+
+      <div class="amSecT">Termin und Rückruf</div>
+      ${kv('Termin', `<div class="in"><span class="v" style="flex:1">${a.termin ? escapeHtml(a.termin.date + ' · ' + a.termin.time) + (a.termin.fenster ? '<br><span class="muted" style="font-size:13px">Fenster ' + escapeHtml(a.termin.fenster) + '</span>' : '') : '<span class="muted">noch keiner</span>'}</span><button class="btn small" onclick="openTerminModal('${a.id}')">${a.termin ? 'Ändern' : 'Festlegen'}</button></div>`)}
+      ${kv('Inbetrieb&shy;nahme', `<input type="date" id="edit_inbetriebnahmeDatum" value="${escapeHtml(a.inbetriebnahmeDatum||'')}">`)}
+      <div class="amQuick">
+        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 2)">Rückruf +2 Tage</button>
         <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 7)">+1 Woche</button>
         <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 14)">+2 Wochen</button>
       </div>
-      <div class="field-row" style="align-items:center">
-        <input type="date" id="edit_wiedervorlage_datum" value="${escapeHtml(a.wiedervorlage ? a.wiedervorlage.datum : '')}" style="flex:2">
-        <input type="time" id="edit_wiedervorlage_zeit" value="${escapeHtml(a.wiedervorlage ? (a.wiedervorlage.zeit||'09:00') : '09:00')}" style="flex:1">
-        <button class="icon-btn" onclick="saveWiedervorlageFromModal('${a.id}')" title="Speichern">✓</button>
-        ${a.wiedervorlage ? `<button class="icon-btn" onclick="clearWiedervorlage('${a.id}')" title="Entfernen">🗑</button>` : ''}
-      </div>
+      ${kv('Rückruf', `<div class="in"><input type="date" id="edit_wiedervorlage_datum" value="${escapeHtml(a.wiedervorlage ? a.wiedervorlage.datum : '')}"><input type="time" id="edit_wiedervorlage_zeit" value="${escapeHtml(a.wiedervorlage ? (a.wiedervorlage.zeit||'09:00') : '09:00')}" style="max-width:96px"><button class="amIb" onclick="saveWiedervorlageFromModal('${a.id}')" title="Speichern">${AMI.check}</button>${a.wiedervorlage ? `<button class="amIb" onclick="clearWiedervorlage('${a.id}')" title="Entfernen">${AMI.trash}</button>` : ''}</div>`)}
 
-      ${sectionHead('📝','Notiz')}
-      <div class="field">
-        <label style="display:flex;align-items:center;justify-content:space-between">
-          <span class="muted" style="font-size:12px">Notiz</span>
-          <button type="button" class="icon-btn" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')" title="Diktieren">🎙️</button>
-        </label>
-        <textarea id="edit_kommentar" rows="3">${escapeHtml(a.kommentar||'')}</textarea>
-        ${fieldUpdateHint(a, 'kommentar')}
-      </div>
+      <div class="amSecT">Zähler und Position</div>
+      ${kv('Zähler', `<div class="in"><span class="v amMono" style="flex:1">${a.zaehler ? escapeHtml(a.zaehler) : '<span class="muted">–</span>'}</span><button class="amIb" onclick="openZaehlerWechselModal('${a.id}')" title="Zähler wechseln">${AMI.swap}</button></div>`)}
+      ${a.bauform ? kv('Bauform', val(a.bauform)) : ''}
+      ${kv('Position', `<div class="in"><input type="text" id="edit_koordinaten_display" class="amMono" value="${escapeHtml(fmtCoords(a.koordinaten))}" onchange="updateAuftragCoords('${a.id}', this.value)" placeholder="52.130, 11.630"><button class="amIb" onclick="captureGpsForAuftrag('${a.id}')" title="Aktuellen Standort übernehmen">${AMI.gps}</button></div>`)}
+      ${a.koordinatenAktualisiertAm || a.koordinatenQuelle ? `<p class="hint" style="margin:4px 0 0">${[a.koordinatenQuelle ? koordinatenQuelleDot(a.koordinatenQuelle, true) : '', a.koordinatenAktualisiertAm ? 'aktualisiert am ' + escapeHtml(a.koordinatenAktualisiertAm) : '', a.koordinatenGenauigkeit ? '±' + a.koordinatenGenauigkeit + ' m' : ''].filter(Boolean).join(' · ')}</p>` : ''}
       ${renderCustomFieldInputs(a)}
 
-      <div class="settings-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)">
-        <button class="btn small" onclick="openAuftragHistory('${a.id}')">🕒 Verlauf</button>
-        <button class="btn small" onclick="jumpToAdressbuch('${a.adrEntryId}')">📇 Anlagen</button>
-      </div>
+      <div class="amSecT" id="amHistSec">Verlauf</div>
+      ${historyHtml(a.history, 6, `openAuftragHistory('${a.id}')`)}
+
+      <details class="amLink"><summary>${AMI.link}Verknüpfung (Messlokation, Zählerplatz)</summary>
+        ${kv('Messlokation', `<span class="v amMono">${escapeHtml(a.kundencode||'–')}</span>`)}
+        ${kv('Zählerplatz-ID', `<span class="v amMono">${escapeHtml(a.zaehlerplatzId||'–')}</span>`)}
+        ${a.auftragsnummer ? kv('Auftragsnr.', `<span class="v amMono">${escapeHtml(a.auftragsnummer)}</span>`) : ''}
+        ${a.importedAt ? kv('Importiert', val(fmtTs(a.importedAt))) : ''}
+        <div class="amQuick"><button class="btn small" onclick="jumpToAdressbuch('${a.adrEntryId}')">Anlage öffnen</button></div>
+      </details>
     </div>
     <div class="modal-foot">
       <button class="btn ghost" onclick="closeModal()">Schließen</button>
       <button class="btn primary" onclick="saveAuftragEditModal('${a.id}')">Speichern</button>
+    </div>
     </div>
   `);
   refreshPhotoArea(id);
@@ -4906,20 +4847,36 @@ function saveAuftragEditModal(id){
 /* ---------------------------------------------------------------
    History modals
 --------------------------------------------------------------- */
-function historyHtml(history){
-  if(!history || history.length === 0) return '<p class="hint">Kein Verlauf vorhanden.</p>';
-  const items = history.slice().reverse().map(h => `
-    <li><span class="ts">${fmtTs(h.ts)}</span> — <strong>${escapeHtml(h.field)}</strong>:
-      ${h.old ? `„${escapeHtml(h.old)}“ → ` : ''}„${escapeHtml(h.new)}“
-    </li>
-  `).join('');
-  return `<ul class="history-list">${items}</ul>`;
+function historyHtml(history, limit, moreJs){
+  if(!history || history.length === 0) return '<p class="hint">Noch kein Verlauf.</p>';
+  const all = history.slice().sort((x,y) => (y.ts||'').localeCompare(x.ts||''));
+  const shown = limit ? all.slice(0, limit) : all;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayLabel = d => { const x = new Date(d); x.setHours(0,0,0,0); const diff = Math.round((today - x)/864e5);
+    return diff === 0 ? 'Heute' : diff === 1 ? 'Gestern' : x.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit', year:'numeric' }); };
+  let out = '', last = '';
+  shown.forEach((e, i) => {
+    const d = new Date(e.ts), dl = dayLabel(d);
+    if(dl !== last){ out += `<li class="amHistDay">${dl}</li>`; last = dl; }
+    const next = shown[i+1], lastOfDay = !next || dayLabel(new Date(next.ts)) !== dl;
+    let col = 'var(--tb-dim)', what = '', ch = '';
+    if(e.field === 'angelegt'){ col = 'var(--tb-acc)'; what = 'Angelegt'; ch = escapeHtml(e.new||''); }
+    else if(e.field === 'status'){ const k = amStatusKeyByLabel(e.new); col = k ? STATUS_COLOR[k] : col; what = 'Status: ' + escapeHtml(k ? (STATUS_SHORT[k]||e.new) : (e.new||'')); ch = e.old ? 'vorher ' + escapeHtml(e.old) : ''; }
+    else {
+      what = escapeHtml(amFieldLabel(e.field)) + (e.old ? ' geändert' : ' eingetragen');
+      if(e.field === 'termin') col = STATUS_COLOR.termin_vereinbart;
+      ch = (e.old ? `<s>${escapeHtml(e.old)}</s> → ` : '') + escapeHtml(e.new === '' ? '(gelöscht)' : (e.new||''));
+    }
+    out += `<li class="amHistIt" style="${lastOfDay?'--line:none':''}"><time>${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</time><span class="d" style="--c:${col}"></span><div><b>${what}</b>${ch ? `<div class="ch">${ch}</div>` : ''}</div></li>`;
+  });
+  const more = limit && all.length > limit && moreJs ? `<button class="btn small amHistMore" onclick="${moreJs}">Alle ${all.length} Einträge anzeigen</button>` : '';
+  return `<ul class="amHist">${out}</ul>${more}`;
 }
 function openAuftragHistory(id){
   const a = auftraege.find(x => x.id === id);
   if(!a) return;
   showModal(`
-    <div class="modal-head"><h3>Verlauf · ${escapeHtml(a.kundencode)}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Verlauf · ${escapeHtml(a.kundenname || a.vorgang || 'Auftrag')}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="modal-body">${historyHtml(a.history)}</div>
     <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Schließen</button></div>
   `);
@@ -5013,7 +4970,7 @@ function openTerminModal(id){
   terminModalAuftragId = id;
   const today = new Date().toISOString().slice(0,10);
   showModal(`
-    <div class="modal-head"><h3>Termin festlegen · ${escapeHtml(a.kundencode)}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Termin festlegen · ${escapeHtml(a.kundenname || a.vorgang || 'Auftrag')}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="field-row">
         <div class="field"><label>Datum</label><input type="date" id="terminDate" value="${a.termin ? a.termin.dateIso : today}"></div>
@@ -5134,6 +5091,516 @@ function generateIcs(){
 function icsEscape(s){
   return (s||'').toString().replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 }
+
+/* ---------------------------------------------------------------
+   Tourenplan: verteilt offene Aufträge auf Arbeitstage – echte
+   Fahrzeit (OSRM), Puffer, Mittagspause, Vorrang, feste Termine,
+   Kalender-Export und Rückschreiben der Termine in die Mappe
+--------------------------------------------------------------- */
+const TP = (() => {
+  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[];
+  const T = { built:false, P:null, mkey:'', M:null, src:'', plan:null, sel:-1, geo:{}, hc:null, map:null, lay:null, tS:null, sugReq:0, lastNom:0, busy:false, confirmFn:null };
+  const $ = id => document.getElementById(id);
+  const qa = s => [...document.querySelectorAll('#view-tour ' + s)];
+  const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = m => { m = Math.round(m); return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); };
+  const hm = m => { m = Math.round(m); return Math.floor(m/60) + ':' + String(m%60).padStart(2,'0') + ' h'; };
+  const parseT = s => { const [h,m] = String(s||'0:0').split(':').map(Number); return h*60 + (m||0); };
+  const de = n => n.toLocaleString('de-DE', { maximumFractionDigits:1 });
+  const col = i => `hsl(${(i*137.508)%360} 70% 50%)`;
+  const WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const WDS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  const dshort = d => d.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' });
+  const dlong = d => d.toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long' });
+  const ddm = d => d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const typOf = a => ((a.vorgang || a.auftragsbeschreibung || '').toString().trim()) || '(ohne Vorgang)';
+  const nameOf = a => a.kundenname || a.auftragsnummer || 'Ohne Kundenname';
+  const PLANSTATUS = ['offen','ohne_termin','warte_planung','in_bearbeitung','kunde_rueckmeldung','anlage_nicht_fertig'];
+  const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    run: SV('<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>'),
+    filter: SV('<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>'),
+    types: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    home: SV('<path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/>'),
+    out: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
+    all: SV('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+    x: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
+    nav: SV('<path d="M3 11l18-8-8 18-2-8z"/>'),
+    cal: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    chev: SV('<path d="M9 6l6 6-6 6"/>')
+  };
+
+  /* ---------- Einstellungen ---------- */
+  const DEF = { plz:'', ort:'', str:'', hnr:'', start:'', buf:10, lf:'11:30', lt:'13:30', ld:30, homeIn:true, hol:true, det:20, maxd:80, tol:10, fen:120,
+    osrm:'https://router.project-osrm.org', keepTour:true, status:['offen','ohne_termin','warte_planung'],
+    days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
+  let C = JSON.parse(JSON.stringify(DEF));
+  async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){} }
+  function saveCfg(){ kvSet('tourenplan', JSON.stringify(C)); }
+
+  /* ---------- Feiertage / Tage ---------- */
+  function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+  function holidays(y){const e=easter(y),add=n=>{const d=new Date(e);d.setDate(d.getDate()+n);return d};return new Set([new Date(y,0,1),new Date(y,0,6),add(-2),add(1),new Date(y,4,1),add(39),add(50),new Date(y,9,3),new Date(y,9,31),new Date(y,11,25),new Date(y,11,26)].map(dkey))}
+  function genDays(c){const out=[],hs={},[y,m,dd]=c.start.split('-').map(Number);const d=new Date(y,m-1,dd);
+    for(let g=0;out.length<c.maxd&&g<1500;g++){const dc=C.days.find(x=>x.d===d.getDay()),yr=d.getFullYear();if(c.hol&&!hs[yr])hs[yr]=holidays(yr);
+      if(dc&&dc.on&&!(c.hol&&hs[yr].has(dkey(d)))&&parseT(dc.to)>parseT(dc.from))out.push({date:new Date(d),from:parseT(dc.from),to:parseT(dc.to)});d.setDate(d.getDate()+1)}
+    return out}
+
+  /* ---------- Planungskern ---------- */
+  function sim(r,day,c){let t=day.from,prev=0,lunch=null,drive=0,dist=0,bad=false;const need=c.ld>0,st=[];
+    const take=(at,x)=>{lunch={s:at,e:at+c.ld,at:x};t=at+c.ld};
+    for(let x=0;x<r.length;x++){const k=r[x],dr=D[prev][k]/60,du=DUR[k];
+      if(need&&!lunch){if(t>=c.lf)take(t,x);else if(t+dr+du>c.lt&&FIX[k]==null)take(c.lf,x)}
+      let arr=t+dr;const f=FIX[k];if(f!=null){if(arr<f)arr=f;else if(arr>f+c.tol)bad=true}
+      drive+=dr;const km=K[prev][k]/1000;dist+=km;st.push({k,dr,km,arr,end:arr+du,wait:arr-(t+dr)});t=arr+du+c.buf;prev=k}
+    let home=day.from,drh=0,kmh=0;
+    if(r.length){drh=D[prev][0]/60;kmh=K[prev][0]/1000;if(need&&!lunch&&t+drh>c.lt)take(Math.max(t,c.lf),r.length);home=t+drh;drive+=drh;dist+=kmh}
+    const lim=c.homeIn?home:(st.length?st[st.length-1].end:day.from);
+    return{ok:!bad&&lim<=day.to+1e-6,st,lunch,home,drive,dist,drh,kmh}}
+  function cost(r){let s=0,p=0;for(const k of r){s+=D[p][k];p=k}return s+D[p][0]}
+  function improve(r,day,c){let b=r,bc=cost(r),imp=true,g=0;
+    while(imp&&g++<60){imp=false;const n=b.length;
+      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const x=b.slice();const[k]=x.splice(i,1);x.splice(j,0,k);const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}}
+    return b}
+  function buildDay(day,rem,c,anchors){let r=anchors.slice();const ok=x=>sim(x,day,c).ok;
+    const fill=(flt,lim)=>{let ch=true;while(ch){ch=false;const o=[];
+      for(const k of rem){if(!flt(k))continue;for(let p=0;p<=r.length;p++){const a=p?r[p-1]:0,b=p<r.length?r[p]:0;const d=D[a][k]+D[k][b]-D[a][b];if(r.length&&lim&&d/60>lim)continue;o.push([d,k,p])}}
+      o.sort((x,y)=>x[0]-y[0]);
+      for(const[,k,p]of o){const n=r.slice();n.splice(p,0,k);if(ok(n)){r=n;rem.delete(k);ch=true;break}}}};
+    const seed=flt=>{let best=-1,bd=-1;for(const k of rem){if(!flt(k))continue;const d=D[0][k]+D[k][0];if(d>bd&&ok([k])){bd=d;best=k}}if(best>=0){r=[best];rem.delete(best)}};
+    const isP=k=>PRIO[k],all=()=>true;
+    for(let it=0;it<4;it++){const n0=r.length;
+      if(!r.length)seed(isP);fill(isP,0);
+      if(!r.length)seed(all);fill(all,c.det);
+      r=improve(r,day,c);if(it>0&&r.length===n0)break}
+    if(anchors.length){fill(all,0);r=improve(r,day,c)}
+    return r}
+
+  /* ---------- Geocoding & Routing ---------- */
+  async function nom(params,lim=1){const w=1100-(Date.now()-T.lastNom);if(w>0)await sleep(w);T.lastNom=Date.now();
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=de&limit='+lim+'&'+params);if(!r.ok)throw new Error('Adresssuche HTTP '+r.status);return r.json()}
+  async function geocodeFree(addr){const k='tpgeo:'+addr.toLowerCase();try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
+    const j=await nom('q='+encodeURIComponent(addr));if(!j.length)return null;const o={lat:+j[0].lat,lon:+j[0].lon};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}return o}
+  async function osrmMatrix(P,base,prog){const n=P.length,B=50,Dm=[],Km=[];for(let i=0;i<n;i++){Dm.push(new Float64Array(n));Km.push(new Float64Array(n))}
+    const bl=[];for(let s=0;s<n;s+=B)bl.push(Array.from({length:Math.min(B,n-s)},(_,i)=>i+s));let done=0;const tot=bl.length**2;
+    for(const A of bl)for(const Bb of bl){const same=A===Bb,idx=same?A:A.concat(Bb);
+      const coords=idx.map(i=>P[i].lon.toFixed(5)+','+P[i].lat.toFixed(5)).join(';'),src=A.map((_,i)=>i).join(';'),dst=Bb.map((_,i)=>same?i:i+A.length).join(';');
+      const url=`${base}/table/v1/driving/${coords}?sources=${src}&destinations=${dst}&annotations=duration,distance`;let j=null;
+      for(let tr=0;tr<3&&!j;tr++){try{const r=await fetch(url);if(r.status===429){await sleep(2500);continue}j=await r.json()}catch(e){if(tr===2)throw e;await sleep(1500)}}
+      if(!j||j.code!=='Ok')throw new Error((j&&(j.message||j.code))||'keine Antwort');
+      A.forEach((a,ii)=>Bb.forEach((b,jj)=>{const du=j.durations[ii][jj],di=j.distances&&j.distances[ii][jj];Dm[a][b]=du==null?1e6:du;Km[a][b]=di==null?0:di}));
+      prog(++done/tot);await sleep(200)}
+    return{D:Dm,K:Km}}
+  function estMatrix(P){const n=P.length,Dm=[],Km=[],R=Math.PI/180;for(let i=0;i<n;i++){Dm.push(new Float64Array(n));Km.push(new Float64Array(n));for(let j=0;j<n;j++){if(i===j)continue;
+    const a=P[i],b=P[j],h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2,km=12742*Math.asin(Math.sqrt(h))*1.35;Km[i][j]=km*1000;Dm[i][j]=km/50*3600+120}}return{D:Dm,K:Km}}
+
+  /* ---------- Gestaltung (Instagram-Stil, nutzt die gemeinsamen Toolbox-Klassen) ---------- */
+  const CSS = `
+  #view-tour{max-width:760px;margin:0 auto}
+  #view-tour .tpSum .igRow{cursor:pointer;align-items:center}
+  #view-tour .tpSum .igRow b{display:flex;align-items:center;gap:4px;min-width:0;text-align:right}
+  #view-tour .tpSum .igRow b span{color:var(--tb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #view-tour .tpSum .igRow svg{width:16px;height:16px;color:var(--tb-dim);flex:none}
+  #view-tour .tpSum .igRow b.bad span{color:var(--tb-red)}
+  #view-tour .igPri.wide{width:100%}
+  #view-tour .tpBar{height:3px;background:var(--tb-edge);border-radius:2px;margin:14px 0 8px;overflow:hidden}
+  #view-tour .tpBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1c9a5a,var(--tb-acc));transition:width .3s}
+  #view-tour .tpLog{margin:0;padding:0;list-style:none;font-size:13px;color:var(--tb-dim)}
+  #view-tour .tpLog li{padding:2px 0}#view-tour .tpLog li.bad{color:var(--tb-red)}
+  #view-tour .tpStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:4px 0 12px}
+  #view-tour .tpStats b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  #view-tour .tpStats span{font-size:12px;color:var(--tb-dim)}
+  #view-tour .tpSrcNote{font-size:12px;color:var(--tb-dim);display:flex;justify-content:center;margin:0 0 4px}
+  #view-tour .tpSrcNote.bad{color:var(--tb-red);font-weight:600}
+  #view-tour .tpDays .st{flex:0 0 70px}
+  #view-tour .tpDay .ring::before{opacity:1;animation:none;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--tb-edge) 0)}
+  #view-tour .tpDay.sel .ring::before{background:conic-gradient(var(--c) calc(var(--p)*1%),var(--tb-edge) 0)}
+  #view-tour .tpDay.sel .ico{background:var(--tb-text);color:var(--tb-bg)}
+  #view-tour .tpDay .ico{flex-direction:column;font-size:15px;line-height:1.05;font-weight:700}
+  #view-tour .tpDay .ico small{font-size:10px;font-weight:500;opacity:.75}
+  #view-tour .tpDay.warn .lb{color:var(--tb-red)}
+  #view-tour .tpDayHd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  #view-tour .tpDayHd h2{margin:0;font-size:17px}
+  #view-tour .tpDayHd p{margin:2px 0 0;font-size:13px;color:var(--tb-dim)}
+  #view-tour .tpActs{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  #view-tour .tpActs>*{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  #view-tour .tpActs svg{width:18px;height:18px}
+  #view-tour .tpPack{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+  #view-tour .tpTl{list-style:none;margin:10px 0 0;padding:0}
+  #view-tour .tpTl li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpTl time{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #view-tour .tpTl .nm{font-weight:600;font-size:15px}
+  #view-tour .tpTl .ad{font-size:14px;color:var(--tb-text);margin-top:1px}
+  #view-tour .tpTl small{display:block;color:var(--tb-dim);font-size:12.5px;margin-top:3px}
+  #view-tour .tpTl li.drv{display:block;border:0;padding:2px 0 2px 64px;font-size:12px;color:var(--tb-dim)}
+  #view-tour .tpTl li.lun{background:var(--tb-panel2);border-radius:12px;padding:10px;border:0;margin:4px 0}
+  #view-tour .tpTl li.home b{font-weight:600}
+  #view-tour .tpTl .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  #view-tour .pill.prio{color:var(--tb-orange);border-color:var(--tb-orange)}#view-tour .pill.prio::before{background:var(--tb-orange);opacity:1}
+  #view-tour .pill.term{color:var(--tb-blue);border-color:color-mix(in srgb,var(--tb-blue) 50%,transparent)}#view-tour .pill.term::before{background:var(--tb-blue);opacity:1}
+  #view-tour .pill.fix{color:var(--tb-purple);border-color:color-mix(in srgb,var(--tb-purple) 50%,transparent)}#view-tour .pill.fix::before{background:var(--tb-purple);opacity:1}
+  #view-tour .pill.dot::before{background:var(--c)!important;opacity:1}
+  #view-tour .tpMap{height:360px;border-radius:12px;overflow:hidden;margin:4px 0 12px;border:1px solid var(--tb-edge);background:var(--tb-panel2)}
+  #view-tour .tpOv{width:100%;border-collapse:collapse}
+  #view-tour .tpOv td{padding:11px 4px;border-bottom:1px solid var(--tb-edge);font-size:14px;cursor:pointer;display:table-cell}
+  #view-tour .tpOv tr{display:table-row;border:0;padding:0}
+  #view-tour .tpOv td::before{content:none!important}
+  #view-tour .tpOv .r{text-align:right;font-variant-numeric:tabular-nums;color:var(--tb-dim);white-space:nowrap}
+  #view-tour .tpOv .ut{height:4px;background:var(--tb-edge);border-radius:2px;margin-top:6px}#view-tour .tpOv .ut i{display:block;height:100%;border-radius:2px}
+  #view-tour .tpBad{color:var(--tb-red);font-size:13px;font-weight:600;margin:8px 0 0}
+  #view-tour .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--tb-edge);font-size:15px;color:var(--tb-text);cursor:pointer}
+  #view-tour .tgl small{color:var(--tb-dim);font-size:13px;margin-left:4px}
+  #view-tour .tgl input{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;border-radius:99px;background:var(--tb-toggle);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;border:0!important;padding:0}
+  #view-tour .tgl input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  #view-tour .tgl input:checked{background:var(--tb-acc)}#view-tour .tgl input:checked::after{transform:translateX(18px)}
+  #view-tour .igSheet .igH2{margin:18px 0 6px}
+  #view-tour .igSheet .igMut{margin:0 0 6px}
+  #view-tour .igSheet .igGrid{margin:8px 0}
+  #view-tour .tpTyp{padding:12px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpTyp .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-weight:600;font-size:15px}
+  #view-tour .tpTyp .hd span{color:var(--tb-dim);font-weight:500;font-size:13px;white-space:nowrap}
+  #view-tour .tpTyp .row{display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+  #view-tour .tpChipT{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:8px;border:1px solid var(--tb-edge);font-size:14px;cursor:pointer;color:var(--tb-text);text-align:center;padding:0 6px}
+  #view-tour .tpChipT input{position:absolute;opacity:0;pointer-events:none}
+  #view-tour .tpChipT:has(input:checked){background:var(--tb-orange);border-color:var(--tb-orange);color:#000;font-weight:600}
+  #view-tour .tpWd input[type=time]::-webkit-calendar-picker-indicator{display:none}
+  #view-tour .tpWd{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 46px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpWd.off .igIn{opacity:.4}
+  #view-tour .tpWd .tgl{border:0;padding:0}
+  #view-tour .tpWd .igIn{padding:7px 4px;min-height:38px;font-size:15px;text-align:center}
+  #view-tour .tpAddr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
+  #view-tour .tpAddr .full{grid-column:1/-1}
+  #view-tour .tpSw{position:relative}
+  #view-tour .tpSug{position:absolute;top:100%;left:0;right:0;z-index:5;background:var(--tb-sheet);border:1px solid var(--tb-edge);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-height:260px;overflow:auto;margin-top:4px}
+  #view-tour .tpSug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);min-height:44px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
+  #view-tour .tpSug button:last-child{border-bottom:0}
+  #view-tour .tpSug button:focus,#view-tour .tpSug button:hover{background:var(--tb-panel2)}
+  #view-tour .tpSug small{display:block;color:var(--tb-dim);font-size:12px}
+  #view-tour .tpHres{font-size:13px;min-height:0}#view-tour .tpHres.ok{color:var(--tb-green);font-weight:600}#view-tour .tpHres.bad{color:var(--tb-red);font-weight:600}#view-tour .tpHres.info{color:var(--tb-dim)}
+  #view-tour .tpOrtSel{display:flex;flex-wrap:wrap;gap:6px}#view-tour .tpOrtSel:empty{display:none}
+  #view-tour .tpWk{padding:10px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpWk .tgl{border:0;padding:0 0 8px}
+  #view-tour .tpDch{display:flex;flex-wrap:wrap;gap:6px}
+  #view-tour .tpDch label{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--tb-edge);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--tb-text)}
+  #view-tour .tpDch label small{color:var(--tb-dim)}
+  #view-tour .tpDch input{position:absolute;opacity:0;pointer-events:none}
+  #view-tour .tpDch label:has(input:checked){background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+  #view-tour .tpDch label:has(input:checked) small{color:inherit;opacity:.7}
+  #view-tour .tpBtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  #view-tour .tpBtns .igPri,#view-tour .tpBtns .igSecBtn{width:100%}
+  #view-tour .tpFails .igFld{margin:8px 0}
+  .tp-num span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .tp-num.fx span{border-radius:6px}
+  .tp-hm{display:grid!important;place-items:center;background:#262626;color:#fff;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .tp-hm svg{width:15px;height:15px}
+  @media(min-width:980px){#view-tour{max-width:1180px}#view-tour .tpSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}#view-tour .tpSplit .tpMap{position:sticky;top:70px;height:calc(100vh - 170px);margin:16px 0}}
+  @media(max-width:420px){#view-tour .tpWd{grid-template-columns:minmax(0,1fr) 80px 80px 46px;gap:6px}#view-tour .tpTyp .row{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}}`;
+
+  const sheet = (id, title, body) => `<div class="igSheet" id="${id}"><div class="box"><div class="sheetHd"><i class="grab"></i><b>${title}</b><button type="button" class="igBtn" data-close="${id}" title="Schließen">${IC.x}</button></div>${body}</div></div>`;
+  const st = (id, ico, lb) => `<button type="button" class="st" id="${id}"><span class="ring"><span class="ico">${ico}</span></span><span class="lb">${lb}</span></button>`;
+  const tgl = (id, txt) => `<label class="tgl"><span>${txt}</span><input type="checkbox" id="${id}"></label>`;
+
+  function skeleton(){
+    $('view-tour').innerHTML = `
+    <div class="stories" style="--st-n:5">${st('tpStRun',IC.run,'Planen')}${st('tpStSrc',IC.filter,'Auswahl')}${st('tpStTyp',IC.types,'Typen')}${st('tpStSet',IC.home,'Zeiten')}${st('tpStOut',IC.out,'Übernehmen')}</div>
+    <section class="igSec tpSum" id="tpSum"></section>
+    <section class="igSec" id="tpRunSec">
+      <button type="button" class="igPri wide" id="tpRun">Tourenplan berechnen</button>
+      <div class="tpBar"><i id="tpProg"></i></div><ul class="tpLog" id="tpLog"></ul><div class="tpFails" id="tpFails"></div>
+    </section>
+    <div id="tpRes" hidden>
+      <section class="igSec" style="padding-bottom:6px">
+        <div class="tpStats" id="tpStats"></div>
+        <div class="tpSrcNote" id="tpSrcInfo"></div>
+        <div class="stories scroll tpDays" id="tpDays"></div>
+      </section>
+      <div class="tpSplit"><section class="igSec" id="tpDetail"></section><div class="tpMap" id="tpMap"></div></div>
+      <section class="igSec" id="tpUnpl" hidden></section>
+    </div>
+    ${sheet('tpShSrc','Auswahl',`<p class="igMut">Diese Status werden verteilt. Aufträge mit Termin bleiben fest an ihrer Uhrzeit, alles andere wird drumherum geplant. Erledigte fallen automatisch raus – einfach neu berechnen.</p><div id="tpStatus"></div><div class="igH2">Bereits geplante</div>${tgl('tpKeep','Vom Tourenplan vergebene Termine beibehalten')}<p class="igMut" style="margin-top:6px">Aus = diese Termine werden neu verteilt. Von Hand vergebene Termine bleiben immer fest.</p>`)}
+    ${sheet('tpShTyp','Vorgangstypen',`<p class="igMut">Dauer vor Ort je Typ. „Vorrang“ plant kurzfristig in die ersten Tage. „Ohne Termin“ z. B. für Stationen, Zähleranschlusssäulen, Umspannwerke – Status „Ohne Termin“ und Standort Station/ZAS gelten automatisch so.</p><div id="tpTypes"></div><p class="igMut" id="tpTypeSum" style="margin-top:10px"></p>`)}
+    ${sheet('tpShSet','Wohnort und Arbeitszeiten',`
+      <div class="igH2">Wohnort</div>
+      <div class="tpAddr">
+        <label class="igFld">PLZ<input id="tpPlz" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="39104"></label>
+        <label class="igFld">Ort<input id="tpOrt" autocomplete="off" placeholder="aus PLZ"></label>
+        <div class="tpOrtSel full" id="tpOrtSel"></div>
+        <label class="igFld full tpSw">Straße<input id="tpStr" autocomplete="off" placeholder="Straßennamen tippen …"><div class="tpSug" id="tpSug" hidden></div></label>
+        <label class="igFld">Hausnr.<input id="tpHnr" autocomplete="off"></label>
+        <div class="tpHres full" id="tpHres"></div>
+      </div>
+      <div class="igH2">Arbeitstage</div><div id="tpDaysCfg"></div>
+      ${tgl('tpHomeIn','Heimfahrt innerhalb der Arbeitszeit')}${tgl('tpHol','Feiertage Sachsen-Anhalt auslassen')}
+      <div class="igH2">Planung</div>
+      <div class="igGrid">
+        <label class="igFld full">Erster Planungstag<input type="date" id="tpStart"></label>
+        <label class="igFld">Puffer je Auftrag (min)<input type="number" id="tpBuf" min="0" max="60"></label>
+        <label class="igFld">Zeitfenster Kunde (min)<input type="number" id="tpFen" min="0" step="15"></label>
+        <label class="igFld">Mittagspause ab<input type="time" id="tpLf"></label>
+        <label class="igFld">spätestens bis<input type="time" id="tpLt"></label>
+        <label class="igFld">Pausendauer (min)<input type="number" id="tpLd" min="0" max="120"></label>
+        <label class="igFld">Max. Umweg Lückenfüller (min)<input type="number" id="tpDet" min="0"></label>
+        <label class="igFld">Toleranz feste Termine (min)<input type="number" id="tpTol" min="0"></label>
+        <label class="igFld">Max. Arbeitstage<input type="number" id="tpMaxd" min="1"></label>
+        <label class="igFld full">Routing-Server (OSRM)<input id="tpOsrm"></label>
+      </div>`)}
+    ${sheet('tpShOut','Tage übernehmen',`<p class="igMut">Tage wochenweise oder einzeln wählen. Als Kalenderdatei herunterladen und/oder als Termine in die Mappe eintragen – Aufträge mit Kundentermin bekommen „Termin vereinbart“ und das Zeitfenster.</p>
+      <div class="igH2">Kalender</div>${tgl('tpIcsFree','Ohne Kundentermin als „frei“ eintragen')}${tgl('tpIcsDrive','Fahrten als eigene Einträge')}${tgl('tpIcsLunch','Mittagspause eintragen')}
+      <div class="igH2" style="display:flex;justify-content:space-between;align-items:center">Tage <span style="display:flex;gap:6px"><button type="button" class="igSecBtn" id="tpAll" style="min-height:32px;padding:5px 12px;font-size:13px">Alle</button><button type="button" class="igSecBtn" id="tpNone" style="min-height:32px;padding:5px 12px;font-size:13px">Keine</button></span></div>
+      <div id="tpWeeks"></div>
+      <div class="tpBtns"><button type="button" class="igPri" id="tpIcs">Kalender herunterladen</button><button type="button" class="igSecBtn" id="tpWrite">In Auftragsmappe eintragen</button><button type="button" class="igSecBtn" id="tpXls">Plan als Excel</button></div>`)}
+    ${sheet('tpShConf','Termine eintragen',`<p id="tpConfTxt" style="font-size:15px;line-height:1.45;margin:4px 0 14px"></p><div class="tpBtns"><button type="button" class="igPri" id="tpConfOk">Eintragen</button><button type="button" class="igSecBtn" data-close="tpShConf">Abbrechen</button></div>`)}`;
+    bind();
+  }
+
+  const FIELDS = [['tpPlz','plz'],['tpOrt','ort'],['tpStr','str'],['tpHnr','hnr'],['tpStart','start'],['tpBuf','buf'],['tpLf','lf'],['tpLt','lt'],['tpLd','ld'],['tpFen','fen'],
+    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
+  function fillForm(){
+    const t=new Date();t.setHours(0,0,0,0);const nm=new Date(t);nm.setDate(t.getDate()+((8-t.getDay())%7||7));
+    if(!C.start||new Date(C.start+'T00:00')<t)C.start=dkey(nm);
+    FIELDS.forEach(([id,k])=>{const e=$(id);if(e.type==='checkbox')e.checked=!!C[k];else e.value=C[k]??''});
+    renderDaysCfg(); if(C.home&&C.home.key===homeKey()) hres(C.home.label||'Wohnort gespeichert','ok');
+  }
+  function readForm(){FIELDS.forEach(([id,k])=>{const e=$(id);C[k]=e.type==='checkbox'?e.checked:(e.type==='number'?(+e.value||0):e.value.trim())});C.osrm=(C.osrm||DEF.osrm).replace(/\/+$/,'');saveCfg()}
+  function renderDaysCfg(){$('tpDaysCfg').innerHTML=C.days.map((x,i)=>`<div class="tpWd ${x.on?'':'off'}"><span>${WDL[x.d]}</span><input class="igIn" type="time" data-di="${i}" data-k="from" value="${x.from}" aria-label="${WDL[x.d]} von"><input class="igIn" type="time" data-di="${i}" data-k="to" value="${x.to}" aria-label="${WDL[x.d]} bis"><label class="tgl"><input type="checkbox" data-di="${i}" data-k="on" ${x.on?'checked':''} aria-label="${WDL[x.d]} arbeiten"></label></div>`).join('')}
+
+  /* ---------- Datenquelle ---------- */
+  function collect(){const s=new Set(C.status),tasks=[],fixed=[];
+    for(const a of auftraege){if(a.status==='erledigt'||a.status==='inbetriebnahme_erfolgt')continue;
+      const tm=a.termin&&a.termin.dateIso&&a.termin.time,isTour=tm&&a.termin.quelle==='tourenplan';
+      if(tm){if(isTour&&!C.keepTour)tasks.push(a);else if(a.termin.dateIso>=C.start)fixed.push(a);continue}
+      if(s.has(a.status))tasks.push(a)}
+    return{tasks,fixed}}
+  function workTxt(){const on=C.days.filter(d=>d.on);if(!on.length)return'keine';const same=on.every(d=>d.from===on[0].from&&d.to===on[0].to);
+    const names=on.map(d=>WDS[d.d]);const rng=names.length>2&&on.every((d,i)=>!i||d.d===on[i-1].d+1)?names[0]+'–'+names[names.length-1]:names.join(', ');
+    return same?`${rng} ${on[0].from}–${on[0].to}`:rng}
+  function renderSummary(){const {tasks,fixed}=collect(),noPos=tasks.concat(fixed).filter(a=>!a.koordinaten).length;
+    const home=C.home&&C.home.key===homeKey()?`${C.str} ${C.hnr}, ${C.ort}`.trim():(C.str?`${C.str} ${C.hnr}, ${C.ort}`:'');
+    const row=(lb,val,sh,bad)=>`<div class="igRow" data-open="${sh}"><span>${lb}</span><b class="${bad?'bad':''}"><span>${esc(val)}</span>${IC.chev}</b></div>`;
+    $('tpSum').innerHTML=row('Aufträge verteilen',`${tasks.length}${noPos?` · ${noPos} ohne Position`:''}`,'tpShSrc',!tasks.length)+row('Feste Termine',String(fixed.length),'tpShSrc')
+      +row('Vorgangstypen',`${new Set(tasks.concat(fixed).map(typOf)).size} Typen`,'tpShTyp')+row('Wohnort',home||'noch nicht eingetragen','tpShSet',!home)
+      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')}
+  function renderSource(){const cnt={};auftraege.forEach(a=>cnt[a.status]=(cnt[a.status]||0)+1);
+    $('tpStatus').innerHTML=PLANSTATUS.map(s=>`<label class="tgl"><span>${esc(STATUS[s]?STATUS[s].label:s)}<small>${cnt[s]||0}</small></span><input type="checkbox" data-st="${s}" ${C.status.includes(s)?'checked':''}></label>`).join('');
+    const {tasks,fixed}=collect();renderTypes(tasks.concat(fixed));renderSummary()}
+  function typeCfg(n){if(!C.types[n])C.types[n]={dur:45,prio:false,term:true};return C.types[n]}
+  function renderTypes(list){const cnt={};list.forEach(a=>{const t=typOf(a);cnt[t]=(cnt[t]||0)+1});const names=Object.keys(cnt).sort((a,b)=>(typeCfg(b).prio-typeCfg(a).prio)||a.localeCompare(b));
+    $('tpTypes').innerHTML=names.length?names.map(n=>{const t=typeCfg(n),e=esc(n);return`<div class="tpTyp"><div class="hd">${e}<span>${cnt[n]} Aufträge</span></div><div class="row">
+      <label class="igFld"><input type="number" min="5" max="480" step="5" value="${t.dur}" data-t="${e}" data-k="dur" aria-label="Dauer ${e} in Minuten"></label>
+      <label class="tpChipT"><input type="checkbox" data-t="${e}" data-k="prio" ${t.prio?'checked':''}>Vorrang</label>
+      <label class="igFld"><select data-t="${e}" data-k="term" aria-label="Kundentermin ${e}"><option value="1" ${t.term?'selected':''}>mit Termin</option><option value="0" ${t.term?'':'selected'}>ohne Termin</option></select></label></div></div>`}).join(''):'<p class="igMut">Keine passenden Aufträge – Auswahl prüfen oder Aufträge importieren.</p>';
+    let h=0;list.forEach(a=>h+=typeCfg(typOf(a)).dur);$('tpTypeSum').textContent=list.length?`Dauer in Minuten · ${list.length} Aufträge · ca. ${de(h/60)} h Arbeit vor Ort`:''}
+
+  /* ---------- Wohnort ---------- */
+  const homeKey=()=>[C.plz,C.ort,C.str,C.hnr].join('|').toLowerCase();
+  const hres=(t,cl)=>{const e=$('tpHres');e.textContent=t||'';e.className='tpHres full '+(cl||'')};
+  async function lookupPlz(p){hres('Ort zur PLZ wird gesucht …','info');const names=new Set();T.hc=null;
+    try{const j=await nom(`postalcode=${p}&addressdetails=1`,10);for(const x of j){const a=x.address||{};const n=a.city||a.town||a.village||a.municipality;if(n)names.add(n);if(!T.hc)T.hc={lat:+x.lat,lon:+x.lon}}}catch(e){}
+    try{const r=await fetch(`https://photon.komoot.io/api/?q=${p}&lang=de&limit=20`);const j=await r.json();for(const f of j.features||[]){const pp=f.properties;if(pp.postcode!==p||(pp.countrycode&&pp.countrycode!=='DE'))continue;const n=pp.city||pp.town||pp.village||(pp.type==='city'||pp.type==='village'?pp.name:'');if(n)names.add(n);if(!T.hc)T.hc={lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}}catch(e){}
+    if($('tpPlz').value!==p)return;const L2=[...names],os=$('tpOrtSel');
+    if(!L2.length){hres('Zu dieser PLZ wurde kein Ort gefunden – bitte von Hand eintragen.','bad');return}
+    if(L2.length===1){$('tpOrt').value=L2[0];os.innerHTML='';hres('');readForm();$('tpStr').focus()}
+    else{hres('Mehrere Orte mit dieser PLZ – bitte wählen:','info');os.innerHTML=L2.map(n=>`<button type="button" class="igSecBtn" data-o="${esc(n)}">${esc(n)}</button>`).join('')}}
+  async function suggestStreet(qs){const id=++T.sugReq,ort=$('tpOrt').value.trim(),plz=$('tpPlz').value,el=$('tpSug');
+    const bias=T.hc?`&lat=${T.hc.lat}&lon=${T.hc.lon}`:'';const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(qs+(ort?' '+ort:''))}&lang=de&limit=20${bias}`;let j=null;
+    try{let r=await fetch(base+'&layer=street');if(!r.ok)r=await fetch(base+'&osm_tag=highway');j=await r.json()}catch(e){if(id===T.sugReq){el.innerHTML='<p class="igMut" style="padding:10px 12px;margin:0">Straßensuche nicht erreichbar – Straße ausschreiben.</p>';el.hidden=false}return}
+    if(id!==T.sugReq)return;const out=[],seen=new Set();
+    for(const f of j.features||[]){const p=f.properties;if(!p.name||(p.countrycode&&p.countrycode!=='DE'))continue;const city=p.city||p.town||p.village||'';
+      if(plz.length===5&&p.postcode&&p.postcode!==plz&&!(ort&&city===ort))continue;const k=p.name+'|'+city;if(seen.has(k))continue;seen.add(k);out.push({name:p.name,plz:p.postcode||'',city,dist:p.district||p.locality||''})}
+    el.innerHTML=out.length?out.slice(0,8).map(s=>`<button type="button" data-n="${esc(s.name)}" data-c="${esc(s.city)}">${esc(s.name)}<small>${esc([s.plz,s.city,s.dist].filter(Boolean).join(' · '))}</small></button>`).join(''):'<p class="igMut" style="padding:10px 12px;margin:0">Keine passende Straße gefunden.</p>';el.hidden=false}
+  async function resolveHome(){readForm();if(C.home&&C.home.key===homeKey())return C.home;
+    if(String(C.plz).length!==5||!C.str)throw new Error('Wohnort fehlt: unter „Zeiten“ PLZ und Straße eintragen.');
+    const e=encodeURIComponent,full=`${C.str} ${C.hnr}`.trim();hres('Adresse wird gesucht …','info');
+    let j=await nom(`street=${e(full)}&postalcode=${C.plz}`+(C.ort?`&city=${e(C.ort)}`:''));let exact=!!C.hnr;
+    if(!j.length)j=await nom(`street=${e(full)}&postalcode=${C.plz}`);
+    if(!j.length&&C.hnr){j=await nom(`street=${e(C.str)}&postalcode=${C.plz}`);exact=false}
+    if(!j.length){hres('Adresse nicht gefunden – Straße/PLZ prüfen.','bad');return null}
+    const label=exact?`Gefunden: ${full}, ${C.plz} ${C.ort}`:`Gefunden: ${C.str}, ${C.plz} ${C.ort} – Hausnummer nicht im Kartenbestand, Straßenmitte wird verwendet`;
+    C.home={lat:+j[0].lat,lon:+j[0].lon,key:homeKey(),label};saveCfg();hres(label,exact?'ok':'info');renderSummary();return C.home}
+
+  /* ---------- Ereignisse ---------- */
+  const openSh=id=>$(id).classList.add('open');
+  const closeSh=id=>{$(id).classList.remove('open');if(id==='tpShSet'||id==='tpShSrc'||id==='tpShTyp'){readForm();renderSource()}};
+  function bind(){
+    const V=$('view-tour');
+    V.addEventListener('change',e=>{const t=e.target;
+      if(t.dataset.st){C.status=qa('#tpStatus input:checked').map(x=>x.dataset.st);saveCfg();renderSource();return}
+      if(t.dataset.di!=null){const d=C.days[t.dataset.di];d[t.dataset.k]=t.dataset.k==='on'?t.checked:t.value;if(t.dataset.k==='on')t.closest('.tpWd').classList.toggle('off',!t.checked);saveCfg();renderSummary();return}
+      if(t.dataset.t!=null){const o=typeCfg(t.dataset.t),k=t.dataset.k;if(k==='dur')o.dur=Math.max(1,+t.value||45);else if(k==='prio')o.prio=t.checked;else o.term=t.value==='1';saveCfg();return}
+      if(t.dataset.ti){const a=auftraege.find(x=>x.id===t.dataset.ti);if(a){a.history.push({ts:nowIso(),field:'adresse',old:a.adresse||'',new:t.value.trim()});a.adresse=t.value.trim();a.tpFail=false;saveAuftraege()}return}
+      if(t.dataset.w){qa(`#tpWeeks input[data-wk="${t.dataset.w}"]`).forEach(x=>x.checked=t.checked);calCount();return}
+      if(t.dataset.wk){calSync(t.dataset.wk);calCount();return}
+      if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
+    V.addEventListener('click',e=>{const t=e.target;
+      const cl=t.closest('[data-close]');if(cl){closeSh(cl.dataset.close);return}
+      const shBg=t.classList&&t.classList.contains('igSheet')?t:null;if(shBg){closeSh(shBg.id);return}
+      const op=t.closest('[data-open]');if(op){openSh(op.dataset.open);return}
+      const ob=t.closest('#tpOrtSel button');if(ob){$('tpOrt').value=ob.dataset.o;$('tpOrtSel').innerHTML='';hres('');readForm();$('tpStr').focus();return}
+      const sb=t.closest('#tpSug button');if(sb){$('tpStr').value=sb.dataset.n;if(sb.dataset.c&&!$('tpOrt').value)$('tpOrt').value=sb.dataset.c;$('tpSug').hidden=true;readForm();$('tpHnr').focus();return}
+      if(!t.closest('.tpSw'))$('tpSug').hidden=true;
+      const dy=t.closest('.tpDay');if(dy){T.sel=+dy.dataset.d;renderDays();renderDetail();drawMap();return}
+      const tr=t.closest('#tpDetail tr[data-d]');if(tr){T.sel=+tr.dataset.d;renderDays();renderDetail();drawMap();$('tpDays').querySelector('.sel')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return}
+      const id=(t.closest('button')||{}).id;
+      if(id==='tpRun'||id==='tpStRun')run();else if(id==='tpStSrc')openSh('tpShSrc');else if(id==='tpStTyp')openSh('tpShTyp');else if(id==='tpStSet')openSh('tpShSet');
+      else if(id==='tpStOut'){if(T.plan)openSh('tpShOut');else showToast('Erst den Tourenplan berechnen')}
+      else if(id==='tpIcs')dlIcs(calSel());else if(id==='tpDayIcs')dlIcs([T.sel]);else if(id==='tpWrite')askWrite(calSel());else if(id==='tpXls')exportXls();
+      else if(id==='tpConfOk'){closeSh('tpShConf');if(T.confirmFn)T.confirmFn();T.confirmFn=null}
+      else if(id==='tpAll'||id==='tpNone'){qa('#tpWeeks input').forEach(x=>{x.checked=id==='tpAll'});calCount()}});
+    const plz=$('tpPlz');
+    plz.addEventListener('input',()=>{plz.value=plz.value.replace(/\D/g,'').slice(0,5);hres('');$('tpOrtSel').innerHTML='';if(plz.value.length===5)lookupPlz(plz.value)});
+    ['tpOrt','tpHnr'].forEach(id=>$(id).addEventListener('input',()=>hres('')));
+    $('tpHnr').addEventListener('change',()=>{if($('tpStr').value.trim())resolveHome().catch(()=>{})});
+    const str=$('tpStr');
+    str.addEventListener('input',()=>{hres('');clearTimeout(T.tS);const v=str.value.trim();if(v.length<3){$('tpSug').hidden=true;return}T.tS=setTimeout(()=>suggestStreet(v),350)});
+    str.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const b=$('tpSug').querySelector('button');if(b&&!$('tpSug').hidden){e.preventDefault();b.focus()}}else if(e.key==='Escape')$('tpSug').hidden=true});
+    $('tpSug').addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||b).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||str).focus()}});
+  }
+
+  /* ---------- Ablauf ---------- */
+  const log=(t,bad)=>{const li=document.createElement('li');li.textContent=t;if(bad)li.className='bad';$('tpLog').appendChild(li)};
+  const prog=f=>{$('tpProg').style.width=Math.round(f*100)+'%'};
+  const busy=b=>{T.busy=b;$('tpRun').disabled=b;$('tpRun').textContent=b?'Wird berechnet …':(T.plan?'Neu berechnen':'Tourenplan berechnen');$('tpStRun').classList.toggle('act',b)};
+  async function run(){if(T.busy)return;$('tpLog').innerHTML='';prog(0);readForm();
+    if(!C.days.some(d=>d.on)){log('Bitte unter „Zeiten“ mindestens einen Arbeitstag einschalten.',1);return}
+    const {tasks,fixed}=collect();if(!tasks.length&&!fixed.length){log('Keine Aufträge zum Einplanen – „Auswahl“ prüfen.',1);return}
+    busy(true);
+    try{
+      log('Wohnort suchen …');const home=await resolveHome();if(!home)throw new Error('Wohnort nicht gefunden – unter „Zeiten“ PLZ, Straße und Hausnummer prüfen.');
+      const all=tasks.concat(fixed),need=all.filter(a=>!a.koordinaten&&a.adresse&&!a.tpFail);let geo=0;
+      if(need.length)log(`${need.length} Adressen suchen (ca. ${Math.ceil(need.length*1.1/60)} min, Position wird im Auftrag gespeichert) …`);
+      for(let i=0;i<need.length;i++){const a=need[i];try{const g=await geocodeFree(a.adresse);if(g){a.koordinaten=g;a.koordinatenQuelle='geocoding';a.history.push({ts:nowIso(),field:'koordinaten',old:'',new:fmtCoords(g)+' (Adresssuche)'});geo++}else a.tpFail=true}catch(e){a.tpFail=true}prog((i+1)/need.length*.3)}
+      if(geo)saveAuftraege();
+      const fl=all.filter(a=>!a.koordinaten);
+      $('tpFails').innerHTML=fl.length?`<div class="igNote" style="margin-top:12px"><b>${fl.length} Aufträge ohne Position</b> – Adresse korrigieren (wird im Auftrag gespeichert) und neu berechnen.</div>${fl.map(a=>`<label class="igFld">${esc(nameOf(a))}<input data-ti="${esc(a.id)}" value="${esc(a.adresse||'')}"></label>`).join('')}`:'';
+      const okT=tasks.filter(a=>a.koordinaten),okF=fixed.filter(a=>a.koordinaten);
+      const P=[{lat:home.lat,lon:home.lon,home:true},...okT.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:false})),...okF.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:true}))];
+      const mk=C.osrm+'|'+P.map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join(';');
+      if(mk!==T.mkey){log(`Fahrzeiten über das Straßennetz berechnen (${P.length}×${P.length}) …`);
+        try{T.M=await osrmMatrix(P,C.osrm,f=>prog(.3+f*.5));T.src='osrm';T.mkey=mk}
+        catch(e){T.M=estMatrix(P);T.src='est';T.mkey='';log('Routing-Server nicht erreichbar ('+e.message+') – Notlösung mit geschätzten Fahrzeiten. Bitte mit Internet neu berechnen.',1)}}
+      T.P=P;D=T.M.D;K=T.M.K;T.geo={};
+      const c={start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
+      DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
+      PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
+      TERM=P.map(p=>!p.home&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
+      FIX=P.map(p=>p.fixed?parseT(p.a.termin.time):null);FIXD=P.map(p=>p.fixed?p.a.termin.dateIso:null);
+      log('Touren optimieren …');const days=genDays(c),rem=new Set(),fx=new Set();P.forEach((p,k)=>{if(k)(p.fixed?fx:rem).add(k)});const out=[];
+      for(let i=0;i<days.length&&(rem.size||fx.size);i++){const dk=dkey(days[i].date),anc=[...fx].filter(k=>FIXD[k]===dk).sort((a,b)=>FIX[a]-FIX[b]);anc.forEach(k=>fx.delete(k));
+        const r=buildDay(days[i],rem,c,anc);if(r.length)out.push({day:days[i],route:r,s:sim(r,days[i],c)});prog(.8+.2*(1-rem.size/Math.max(1,okT.length)));if(i%2===0)await sleep(0)}
+      T.plan={days:out,unpl:[...rem],fxOut:[...fx],c};T.sel=out.length?0:-1;prog(1);
+      log(`Fertig: ${okT.length-rem.size} Aufträge${okF.length?` + ${okF.length-fx.size} feste Termine`:''} auf ${out.length} Arbeitstage verteilt.`);
+      renderResult();$('tpRes').scrollIntoView({behavior:'smooth'})
+    }catch(e){log(e.message,1)}finally{busy(false)}}
+
+  /* ---------- Ergebnis ---------- */
+  const fenster=(x,from)=>{const w=T.plan.c.fen;if(!w)return'';const s=Math.max(from||0,Math.floor((x.arr-w/2)/15)*15);return fmt(s)+'–'+fmt(s+w)};
+  const util=d=>{let w=0;d.route.forEach(k=>w+=DUR[k]);return Math.min(100,Math.round(w/(d.day.to-d.day.from)*100))};
+  function renderResult(){const pl=T.plan;$('tpRes').hidden=false;
+    let dr=0,km=0,n=0;pl.days.forEach(d=>{dr+=d.s.drive;km+=d.s.dist;n+=d.route.length});
+    $('tpStats').innerHTML=[[pl.days.length,'Tage'],[n,'Stopps'],[hm(dr).replace(' h',''),'Std. Fahrt'],[de(Math.round(km)),'km']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    const last=pl.days.length?pl.days[pl.days.length-1].day.date:null;
+    $('tpSrcInfo').className='tpSrcNote'+(T.src==='osrm'?'':' bad');
+    $('tpSrcInfo').textContent=T.src==='osrm'?`Straßen-Routing (OSRM)${last?' · bis '+dshort(last):''}`:'Routing nicht erreichbar – Fahrzeiten nur geschätzt';
+    const lines=[...pl.unpl.map(k=>T.P[k].a),...pl.fxOut.map(k=>T.P[k].a)],u=$('tpUnpl');u.hidden=!lines.length;
+    u.innerHTML=lines.length?`<h2 class="igH2">${lines.length} nicht im Plan</h2><p class="igMut">Passen in keinen Arbeitstag, Zeitraum zu kurz oder fester Termin liegt nicht auf einem Arbeitstag.</p>${lines.map(a=>`<div class="igRow"><span>${esc(nameOf(a))} · ${esc(typOf(a))}</span><b style="font-weight:500;color:var(--tb-dim)">${esc(a.termin&&a.termin.dateIso?'Termin '+a.termin.date:(a.adresse||''))}</b></div>`).join('')}`:'';
+    renderDays();renderDetail();drawMap();renderCal();busy(false)}
+  function renderDays(){const pl=T.plan;
+    $('tpDays').innerHTML=`<button type="button" class="st tpDay ${T.sel<0?'sel':''}" data-d="-1" style="--c:var(--tb-acc);--p:100"><span class="ring"><span class="ico">${IC.all}</span></span><span class="lb">Alle</span></button>`+
+      pl.days.map((d,i)=>`<button type="button" class="st tpDay ${T.sel===i?'sel':''} ${d.s.ok?'':'warn'}" data-d="${i}" style="--c:${col(i)};--p:${util(d)}"><span class="ring"><span class="ico">${WDS[d.day.date.getDay()]}<small>${ddm(d.day.date)}</small></span></span><span class="lb">${d.s.ok?'':'! '}${d.route.length} Stopps</span></button>`).join('')}
+  function gmaps(d){const P=T.P;return'https://www.google.com/maps/dir/'+[0,...d.route,0].map(k=>P[k].lat.toFixed(5)+','+P[k].lon.toFixed(5)).join('/')}
+  function renderDetail(){const pl=T.plan,P=T.P,c=pl.c,el=$('tpDetail');
+    if(T.sel<0){el.innerHTML=`<h2 class="igH2">Alle Arbeitstage</h2><table class="tpOv"><tbody>${pl.days.map((d,i)=>{const pr=d.route.filter(k=>PRIO[k]).length,fx=d.route.filter(k=>FIX[k]!=null).length;
+      return`<tr data-d="${i}"><td><b>${dshort(d.day.date)}</b>${d.s.ok?'':' <span style="color:var(--tb-red)">!</span>'}<div class="igMut" style="font-size:12px">${d.route.length} Stopps${pr?` · ${pr} Vorrang`:''}${fx?` · ${fx} fest`:''}</div><div class="ut"><i style="width:${util(d)}%;background:${col(i)}"></i></div></td><td class="r">${fmt(d.day.from)}–${fmt(d.s.home)}<div style="font-size:12px">${hm(d.s.drive)} · ${Math.round(d.s.dist)} km</div></td></tr>`}).join('')}</tbody></table>`;return}
+    const d=pl.days[T.sel],s=d.s,pk={};d.route.forEach(k=>{const t=typOf(P[k].a);pk[t]=(pk[t]||0)+1});
+    let h=`<div class="tpDayHd"><div><h2>${dlong(d.day.date)}</h2><p>${s.st.length} Stopps · ${hm(s.drive)} Fahrt · ${de(Math.round(s.dist))} km · zurück ${fmt(s.home)}</p></div></div>
+      <div class="tpPack">${Object.entries(pk).map(([t,n])=>`<span class="pill dot" style="--c:${col(T.sel)}">${n}× ${esc(t)}</span>`).join('')}</div>
+      ${s.ok?'':'<p class="tpBad">Feste Termine passen an diesem Tag nicht in Arbeitszeit oder Reihenfolge – bitte prüfen.</p>'}
+      <div class="tpActs"><a class="igSecBtn" href="${gmaps(d)}" target="_blank" rel="noopener">${IC.nav}Route</a><button type="button" class="igSecBtn" id="tpDayIcs">${IC.cal}In Kalender</button></div><ol class="tpTl">`;
+    const lun=()=>`<li class="lun"><time>${fmt(s.lunch.s)}</time><div><span class="nm">Mittagspause</span><small>bis ${fmt(s.lunch.e)}</small></div></li>`;
+    h+=`<li class="home"><time>${fmt(d.day.from)}</time><div><b>Abfahrt Wohnort</b></div></li>`;
+    s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)h+=lun();
+      const tags=[PRIO[x.k]?'<span class="pill prio">Vorrang</span>':'',FIX[x.k]!=null?`<span class="pill fix">fest ${esc(a.termin.time)}</span>`:'',TERM[x.k]?'<span class="pill term">Termin</span>':'<span class="pill">ohne Termin</span>'].join('');
+      const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:''].filter(Boolean).join(' · ');
+      h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
+    if(s.lunch&&s.lunch.at===s.st.length)h+=lun();
+    h+=`<li class="drv">${Math.round(s.drh)} min · ${de(s.kmh)} km</li><li class="home"><time>${fmt(s.home)}</time><div><b>Ankunft Wohnort</b><small>${s.home<=d.day.to?`${Math.round(d.day.to-s.home)} min Reserve bis ${fmt(d.day.to)}`:''}</small></div></li></ol>`;
+    el.innerHTML=h}
+  function drawMap(){const el=$('tpMap');if(typeof L==='undefined'){el.innerHTML='<p class="igMut" style="padding:14px">Karte nicht verfügbar (offline).</p>';return}
+    if(!T.map){T.map=L.map(el,{zoomControl:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(T.map);T.lay=L.layerGroup().addTo(T.map)}
+    T.map.invalidateSize();T.lay.clearLayers();const P=T.P,pl=T.plan,pts=[[P[0].lat,P[0].lon]];
+    const tip=(k,i,x)=>`${i>=0?esc(dshort(pl.days[i].day.date))+' · Nr. '+(x+1)+'<br>':''}<b>${esc(typOf(P[k].a))}</b><br>${esc(nameOf(P[k].a))}<br>${esc(P[k].a.adresse||'')}`;
+    pl.days.forEach((d,i)=>{if(T.sel>=0&&T.sel!==i)return;d.route.forEach((k,x)=>{const ll=[P[k].lat,P[k].lon];pts.push(ll);
+      if(T.sel>=0)L.marker(ll,{icon:L.divIcon({className:'tp-num'+(FIX[k]!=null?' fx':''),html:`<span style="background:${col(i)}">${x+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(tip(k,i,x)).addTo(T.lay);
+      else L.circleMarker(ll,{radius:PRIO[k]?8:6,color:PRIO[k]?'#ff9f0a':(FIX[k]!=null?'#bf8cff':'#fff'),weight:2,fillColor:col(i),fillOpacity:.95}).bindTooltip(tip(k,i,x)).addTo(T.lay)})});
+    if(T.sel<0)pl.unpl.concat(pl.fxOut).forEach(k=>L.circleMarker([P[k].lat,P[k].lon],{radius:6,color:'#000',weight:1,fillColor:'#999',fillOpacity:.9}).bindTooltip('Nicht im Plan<br>'+tip(k,-1)).addTo(T.lay));
+    L.marker(pts[0],{icon:L.divIcon({className:'tp-hm',html:IC.home,iconSize:[28,28],iconAnchor:[14,14]})}).bindTooltip('Wohnort').addTo(T.lay);
+    T.map.fitBounds(pts,{padding:[30,30],maxZoom:14});if(T.sel>=0)drawRoute(T.sel)}
+  async function drawRoute(i){const d=T.plan.days[i],P=T.P,ids=[0,...d.route,0];let ll=T.geo[i];
+    if(!ll&&T.src==='osrm'){try{const r=await fetch(`${T.plan.c.osrm}/route/v1/driving/${ids.map(k=>P[k].lon.toFixed(5)+','+P[k].lat.toFixed(5)).join(';')}?overview=full&geometries=geojson`);const j=await r.json();if(j.code==='Ok'){ll=j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);T.geo[i]=ll}}catch(e){}}
+    if(T.sel!==i)return;L.polyline(ll||ids.map(k=>[P[k].lat,P[k].lon]),{color:col(i),weight:5,opacity:.9,dashArray:ll?null:'6 8'}).addTo(T.lay)}
+
+  /* ---------- Tagesauswahl / Kalender ---------- */
+  function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[t.getUTCFullYear(),Math.ceil(((t-y)/864e5+1)/7)]}
+  function renderCal(){const pl=T.plan,W=new Map();pl.days.forEach((d,i)=>{const[y,w]=isoWeek(d.day.date),k=y+'-'+w;if(!W.has(k))W.set(k,{w,i:[]});W.get(k).i.push(i)});
+    $('tpWeeks').innerHTML=[...W.entries()].map(([k,o],wi)=>{const a=pl.days[o.i[0]].day.date,b=pl.days[o.i[o.i.length-1]].day.date;
+      return`<div class="tpWk"><label class="tgl"><span><b>KW ${o.w}</b><small>${ddm(a)}–${ddm(b)} · ${o.i.reduce((s,i)=>s+pl.days[i].route.length,0)} Stopps</small></span><input type="checkbox" data-w="${k}" ${wi===0?'checked':''}></label><div class="tpDch">${o.i.map(i=>`<label><input type="checkbox" data-ci="${i}" data-wk="${k}" ${wi===0?'checked':''}>${WDS[pl.days[i].day.date.getDay()]} ${ddm(pl.days[i].day.date)} <small>${pl.days[i].route.length}</small></label>`).join('')}</div></div>`}).join('');
+    calCount()}
+  function calSync(k){const ds=qa(`#tpWeeks input[data-wk="${k}"]`),w=document.querySelector(`#tpWeeks input[data-w="${k}"]`);w.checked=ds.every(x=>x.checked)}
+  const calSel=()=>qa('#tpWeeks input[data-ci]:checked').map(x=>+x.dataset.ci);
+  function calCount(){const n=calSel().length,t=n?` (${n} ${n===1?'Tag':'Tage'})`:'';['tpIcs','tpWrite'].forEach(id=>{$(id).disabled=!n});
+    $('tpIcs').textContent='Kalender herunterladen'+t;$('tpWrite').textContent='In Auftragsmappe eintragen'+t;$('tpStOut').disabled=!T.plan}
+  const VTZ=['BEGIN:VTIMEZONE','TZID:Europe/Berlin','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+  const fold=l=>{if(l.length<=70)return l;const o=[];for(let i=0;i<l.length;i+=60)o.push((i?' ':'')+l.slice(i,i+60));return o.join('\r\n')};
+  const uidOf=a=>(a.termin&&a.termin.uid)||`tp-${a.id}@auftragsmappe`;
+  function buildIcs(sel){const pl=T.plan,P=T.P;readForm();
+    const Lx=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe Tourenplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Tourenplan',...VTZ];
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const dt=(d,m)=>dkey(d).replace(/-/g,'')+'T'+fmt(m).replace(':','')+'00';
+    const ev=(d,s,e,uid,sum,loc,desc,tr)=>{Lx.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Berlin:'+dt(d,s),'DTEND;TZID=Europe/Berlin:'+dt(d,Math.max(e,s+1)),'SUMMARY:'+icsEscape(sum));if(loc)Lx.push('LOCATION:'+icsEscape(loc));if(desc)Lx.push('DESCRIPTION:'+icsEscape(desc));Lx.push('TRANSP:'+(tr?'TRANSPARENT':'OPAQUE'),'END:VEVENT')};
+    for(const i of sel){const d=pl.days[i],s=d.s,D0=d.day.date,dk=dkey(D0).replace(/-/g,'');
+      const lunch=()=>{if(C.icsLunch&&s.lunch)ev(D0,s.lunch.s,s.lunch.e,`tp-${dk}-pause@auftragsmappe`,'Mittagspause','','',false)};
+      s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)lunch();
+        if(C.icsDrive)ev(D0,x.arr-x.wait-x.dr,x.arr-x.wait,`tp-${dk}-f${j}@auftragsmappe`,`Fahrt (${Math.round(x.dr)} min)`,'','',true);
+        const desc=[a.kundenname&&'Kunde: '+a.kundenname,a.telefonnummer&&'Telefon: '+a.telefonnummer,'Vorgang: '+typOf(a),a.zaehlerplatzId&&'Zählerplatz: '+a.zaehlerplatzId,a.zaehler&&'Zähler: '+a.zaehler,a.auftragsnummer&&'Auftrag: '+a.auftragsnummer,'Kundentermin: '+(TERM[x.k]?'ja':'nein'),TERM[x.k]&&FIX[x.k]==null&&pl.c.fen?'Zeitfenster Kunde: '+fenster(x,d.day.from):'',a.kommentar&&'Notiz: '+a.kommentar,`Navigation: https://www.google.com/maps/dir/?api=1&destination=${P[x.k].lat.toFixed(5)},${P[x.k].lon.toFixed(5)}`].filter(Boolean).join('\n');
+        ev(D0,x.arr,x.end,uidOf(a),`${j+1}. ${typOf(a)} – ${nameOf(a)}${TERM[x.k]?'':' (ohne Termin)'}`,a.adresse||'',desc,C.icsFree&&!TERM[x.k])});
+      if(s.lunch&&s.lunch.at===s.st.length)lunch();
+      if(C.icsDrive)ev(D0,s.home-s.drh,s.home,`tp-${dk}-heim@auftragsmappe`,`Heimfahrt (${Math.round(s.drh)} min)`,'','',true)}
+    Lx.push('END:VCALENDAR');return Lx.map(fold).join('\r\n')+'\r\n'}
+  function dlIcs(sel){if(!sel.length||sel[0]<0)return;const pl=T.plan,a=dkey(pl.days[sel[0]].day.date),b=dkey(pl.days[sel[sel.length-1]].day.date);
+    const blob=new Blob([buildIcs(sel)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
+    l.href=u;l.download=`Tourenplan_${a}${a!==b?'_bis_'+b:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    showToast('Kalenderdatei heruntergeladen – öffnen, um sie in den Kalender zu übernehmen')}
+
+  /* ---------- In die Mappe schreiben ---------- */
+  function todoFor(sel){const pl=T.plan,P=T.P,todo=[];sel.forEach(i=>{const d=pl.days[i];d.s.st.forEach(x=>{if(FIX[x.k]==null)todo.push({a:P[x.k].a,d,x})})});return todo}
+  function askWrite(sel){const todo=todoFor(sel);if(!todo.length){showToast('Keine neuen Termine in der Auswahl');return}
+    const nT=todo.filter(o=>TERM[o.x.k]).length;
+    $('tpConfTxt').innerHTML=`<b>${todo.length} Aufträge</b> bekommen ihren geplanten Termin.<br>${nT} mit Kundentermin → Status „Termin vereinbart“ (mit Zeitfenster).<br>${todo.length-nT} ohne Termin behalten ihren Status.<br><span class="igMut">Danach kurz „Rückgängig“ möglich.</span>`;
+    T.confirmFn=()=>writeBack(todo);closeSh('tpShOut');openSh('tpShConf')}
+  function writeBack(todo){const pl=T.plan;
+    const snap=todo.map(o=>({id:o.a.id,termin:o.a.termin?JSON.parse(JSON.stringify(o.a.termin)):null,status:o.a.status,hl:o.a.history.length}));
+    todo.forEach(({a,d,x})=>{const dateIso=dkey(d.day.date),time=fmt(x.arr),old=a.termin?`${a.termin.date} ${a.termin.time}`:'';
+      a.termin={dateIso,date:fmtDateDe(dateIso),time,duration:DUR[x.k],uid:uidOf(a),sequence:a.termin&&typeof a.termin.sequence==='number'?a.termin.sequence+1:0,quelle:'tourenplan',fenster:TERM[x.k]&&pl.c.fen?fenster(x,d.day.from):'',kundentermin:!!TERM[x.k]};
+      a.history.push({ts:nowIso(),field:'termin',old,new:`${a.termin.date} ${a.termin.time} (Tourenplan${a.termin.fenster?', Fenster '+a.termin.fenster:''})`});
+      if(TERM[x.k]&&(a.status==='offen'||a.status==='warte_planung')){a.history.push({ts:nowIso(),field:'status',old:STATUS[a.status].label,new:STATUS.termin_vereinbart.label});a.status='termin_vereinbart'}});
+    saveAuftraege();render();renderSummary();
+    showToast(`${todo.length} Termine in die Auftragsmappe eingetragen`,()=>{snap.forEach(s=>{const a=auftraege.find(x=>x.id===s.id);if(!a)return;a.termin=s.termin;a.status=s.status;a.history.length=s.hl});saveAuftraege();render();renderSummary();showToast('Rückgängig gemacht')})}
+
+  function exportXls(){if(typeof XLSX==='undefined'||!T.plan)return;const pl=T.plan,P=T.P,rows=[];
+    pl.days.forEach((d,i)=>d.s.st.forEach((x,j)=>{const a=P[x.k].a;rows.push({Datum:fmtDateDe(dkey(d.day.date)),Wochentag:WDL[d.day.date.getDay()],'Tag-Nr':i+1,Reihenfolge:j+1,Ankunft:fmt(x.arr),Ende:fmt(x.end),'Zeitfenster Kunde':TERM[x.k]&&FIX[x.k]==null?fenster(x,d.day.from):'','Fahrzeit (min)':Math.round(x.dr),'Strecke (km)':+x.km.toFixed(1),Vorgang:typOf(a),Kunde:nameOf(a),Telefon:a.telefonnummer||'','E-Mail':a.email||'',Adresse:a.adresse||'','Zählerplatz-ID':a.zaehlerplatzId||'',Auftragsnummer:a.auftragsnummer||'',Kundentermin:TERM[x.k]?'ja':'nein',Vorrang:PRIO[x.k]?'ja':'','Fester Termin':FIX[x.k]!=null?'ja':'','Dauer (min)':DUR[x.k]})}));
+    const days=pl.days.map((d,i)=>({'Tag-Nr':i+1,Datum:fmtDateDe(dkey(d.day.date)),Wochentag:WDL[d.day.date.getDay()],Abfahrt:fmt(d.day.from),Mittagspause:d.s.lunch?fmt(d.s.lunch.s)+'–'+fmt(d.s.lunch.e):'',Rückkehr:fmt(d.s.home),Stopps:d.route.length,'Fahrzeit (min)':Math.round(d.s.drive),'Strecke (km)':Math.round(d.s.dist),'Google Maps':gmaps(d)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Tourenplan');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(days),'Tage');XLSX.writeFile(wb,`Tourenplan_${new Date().toISOString().slice(0,10)}.xlsx`)}
+
+  /* ---------- öffentlich ---------- */
+  async function show(){
+    if(!T.built){T.built=true;const s=document.createElement('style');s.id='tp-style';s.textContent=CSS;document.head.appendChild(s);await loadCfg();skeleton();fillForm()}
+    renderSource();if(!T.plan&&!(C.home&&C.home.key===homeKey()))setTimeout(()=>{if(currentTab==='tour'&&!C.str)openSh('tpShSet')},250);
+    if(T.plan&&T.map)setTimeout(()=>T.map.invalidateSize(),60);
+  }
+  return { show };
+})();
 
 /* ---------------------------------------------------------------
    Init
