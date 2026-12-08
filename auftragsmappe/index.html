@@ -696,6 +696,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <div id="view-offen"></div>
   <div id="view-erledigt" style="display:none"></div>
   <div id="view-termine" style="display:none"></div>
+  <div id="view-tour" style="display:none"></div>
   <div id="view-adressbuch" style="display:none"></div>
   <div id="view-statistik" style="display:none"></div>
   <div id="view-einstellungen" style="display:none"></div>
@@ -706,7 +707,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
 <datalist id="standortSuggestions"></datalist>
 
-<nav class="tabbar am-tabs"><button type="button" class="tab active" data-tab="offen" onclick="switchTab('offen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Offen</span><span class="n" id="tabCountOffen">0</span></button><button type="button" class="tab" data-tab="erledigt" onclick="switchTab('erledigt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><span>Erledigt</span><span class="n" id="tabCountErledigt">0</span></button><button type="button" class="tab" data-tab="termine" onclick="switchTab('termine')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Termine</span><span class="n" id="tabCountTermine">0</span><span class="n warnN" id="tabCountCallback" style="display:none"></span></button><button type="button" class="tab" data-tab="adressbuch" onclick="switchTab('adressbuch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Anlagen</span><span class="n" id="tabCountAdr">0</span></button><button type="button" class="tab" data-tab="statistik" onclick="switchTab('statistik')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Statistik</span></button><button type="button" class="tab" data-tab="einstellungen" onclick="switchTab('einstellungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span><span class="n warnN" id="tabWarnBackup" style="display:none">!</span></button></nav>
+<nav class="tabbar am-tabs"><button type="button" class="tab active" data-tab="offen" onclick="switchTab('offen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Offen</span><span class="n" id="tabCountOffen">0</span></button><button type="button" class="tab" data-tab="erledigt" onclick="switchTab('erledigt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg><span>Erledigt</span><span class="n" id="tabCountErledigt">0</span></button><button type="button" class="tab" data-tab="termine" onclick="switchTab('termine')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Termine</span><span class="n" id="tabCountTermine">0</span><span class="n warnN" id="tabCountCallback" style="display:none"></span></button><button type="button" class="tab" data-tab="tour" onclick="switchTab('tour')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg><span>Tour</span></button><button type="button" class="tab" data-tab="adressbuch" onclick="switchTab('adressbuch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Anlagen</span><span class="n" id="tabCountAdr">0</span></button><button type="button" class="tab" data-tab="statistik" onclick="switchTab('statistik')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Statistik</span></button><button type="button" class="tab" data-tab="einstellungen" onclick="switchTab('einstellungen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span><span class="n warnN" id="tabWarnBackup" style="display:none">!</span></button></nav>
 <button class="fab-scan" onclick="openScanner()" title="Zähler scannen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 
 <div class="toast" id="toast"></div>
@@ -2455,6 +2456,9 @@ function switchTab(tab){
   document.getElementById('view-offen').style.display = tab === 'offen' ? '' : 'none';
   document.getElementById('view-erledigt').style.display = tab === 'erledigt' ? '' : 'none';
   document.getElementById('view-termine').style.display = tab === 'termine' ? '' : 'none';
+  document.getElementById('view-tour').style.display = tab === 'tour' ? '' : 'none';
+  { const stR = document.querySelector('.am-stories'); if(stR) stR.style.display = tab === 'tour' ? 'none' : ''; }
+  if(tab === 'tour'){ TP.show(); }
   document.getElementById('view-adressbuch').style.display = tab === 'adressbuch' ? '' : 'none';
   document.getElementById('view-statistik').style.display = tab === 'statistik' ? '' : 'none';
   document.getElementById('view-einstellungen').style.display = tab === 'einstellungen' ? '' : 'none';
@@ -5134,6 +5138,516 @@ function generateIcs(){
 function icsEscape(s){
   return (s||'').toString().replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 }
+
+/* ---------------------------------------------------------------
+   Tourenplan: verteilt offene Aufträge auf Arbeitstage – echte
+   Fahrzeit (OSRM), Puffer, Mittagspause, Vorrang, feste Termine,
+   Kalender-Export und Rückschreiben der Termine in die Mappe
+--------------------------------------------------------------- */
+const TP = (() => {
+  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[];
+  const T = { built:false, P:null, mkey:'', M:null, src:'', plan:null, sel:-1, geo:{}, hc:null, map:null, lay:null, tS:null, sugReq:0, lastNom:0, busy:false, confirmFn:null };
+  const $ = id => document.getElementById(id);
+  const qa = s => [...document.querySelectorAll('#view-tour ' + s)];
+  const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = m => { m = Math.round(m); return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); };
+  const hm = m => { m = Math.round(m); return Math.floor(m/60) + ':' + String(m%60).padStart(2,'0') + ' h'; };
+  const parseT = s => { const [h,m] = String(s||'0:0').split(':').map(Number); return h*60 + (m||0); };
+  const de = n => n.toLocaleString('de-DE', { maximumFractionDigits:1 });
+  const col = i => `hsl(${(i*137.508)%360} 70% 50%)`;
+  const WDL = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const WDS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  const dshort = d => d.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' });
+  const dlong = d => d.toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long' });
+  const ddm = d => d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const typOf = a => ((a.vorgang || a.auftragsbeschreibung || '').toString().trim()) || '(ohne Vorgang)';
+  const nameOf = a => a.kundenname || a.kundencode || a.auftragsnummer || a.zaehlerplatzId || 'Auftrag';
+  const PLANSTATUS = ['offen','ohne_termin','warte_planung','in_bearbeitung','kunde_rueckmeldung','anlage_nicht_fertig'];
+  const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC = {
+    run: SV('<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>'),
+    filter: SV('<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>'),
+    types: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    home: SV('<path d="M3.5 10.5L12 3.5l8.5 7V20H3.5z"/><path d="M9.5 20v-5.5h5V20"/>'),
+    out: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
+    all: SV('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+    x: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
+    nav: SV('<path d="M3 11l18-8-8 18-2-8z"/>'),
+    cal: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    chev: SV('<path d="M9 6l6 6-6 6"/>')
+  };
+
+  /* ---------- Einstellungen ---------- */
+  const DEF = { plz:'', ort:'', str:'', hnr:'', start:'', buf:10, lf:'11:30', lt:'13:30', ld:30, homeIn:true, hol:true, det:20, maxd:80, tol:10, fen:120,
+    osrm:'https://router.project-osrm.org', keepTour:true, status:['offen','ohne_termin','warte_planung'],
+    days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
+  let C = JSON.parse(JSON.stringify(DEF));
+  async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){} }
+  function saveCfg(){ kvSet('tourenplan', JSON.stringify(C)); }
+
+  /* ---------- Feiertage / Tage ---------- */
+  function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+  function holidays(y){const e=easter(y),add=n=>{const d=new Date(e);d.setDate(d.getDate()+n);return d};return new Set([new Date(y,0,1),new Date(y,0,6),add(-2),add(1),new Date(y,4,1),add(39),add(50),new Date(y,9,3),new Date(y,9,31),new Date(y,11,25),new Date(y,11,26)].map(dkey))}
+  function genDays(c){const out=[],hs={},[y,m,dd]=c.start.split('-').map(Number);const d=new Date(y,m-1,dd);
+    for(let g=0;out.length<c.maxd&&g<1500;g++){const dc=C.days.find(x=>x.d===d.getDay()),yr=d.getFullYear();if(c.hol&&!hs[yr])hs[yr]=holidays(yr);
+      if(dc&&dc.on&&!(c.hol&&hs[yr].has(dkey(d)))&&parseT(dc.to)>parseT(dc.from))out.push({date:new Date(d),from:parseT(dc.from),to:parseT(dc.to)});d.setDate(d.getDate()+1)}
+    return out}
+
+  /* ---------- Planungskern ---------- */
+  function sim(r,day,c){let t=day.from,prev=0,lunch=null,drive=0,dist=0,bad=false;const need=c.ld>0,st=[];
+    const take=(at,x)=>{lunch={s:at,e:at+c.ld,at:x};t=at+c.ld};
+    for(let x=0;x<r.length;x++){const k=r[x],dr=D[prev][k]/60,du=DUR[k];
+      if(need&&!lunch){if(t>=c.lf)take(t,x);else if(t+dr+du>c.lt&&FIX[k]==null)take(c.lf,x)}
+      let arr=t+dr;const f=FIX[k];if(f!=null){if(arr<f)arr=f;else if(arr>f+c.tol)bad=true}
+      drive+=dr;const km=K[prev][k]/1000;dist+=km;st.push({k,dr,km,arr,end:arr+du,wait:arr-(t+dr)});t=arr+du+c.buf;prev=k}
+    let home=day.from,drh=0,kmh=0;
+    if(r.length){drh=D[prev][0]/60;kmh=K[prev][0]/1000;if(need&&!lunch&&t+drh>c.lt)take(Math.max(t,c.lf),r.length);home=t+drh;drive+=drh;dist+=kmh}
+    const lim=c.homeIn?home:(st.length?st[st.length-1].end:day.from);
+    return{ok:!bad&&lim<=day.to+1e-6,st,lunch,home,drive,dist,drh,kmh}}
+  function cost(r){let s=0,p=0;for(const k of r){s+=D[p][k];p=k}return s+D[p][0]}
+  function improve(r,day,c){let b=r,bc=cost(r),imp=true,g=0;
+    while(imp&&g++<60){imp=false;const n=b.length;
+      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const x=b.slice();const[k]=x.splice(i,1);x.splice(j,0,k);const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}}
+    return b}
+  function buildDay(day,rem,c,anchors){let r=anchors.slice();const ok=x=>sim(x,day,c).ok;
+    const fill=(flt,lim)=>{let ch=true;while(ch){ch=false;const o=[];
+      for(const k of rem){if(!flt(k))continue;for(let p=0;p<=r.length;p++){const a=p?r[p-1]:0,b=p<r.length?r[p]:0;const d=D[a][k]+D[k][b]-D[a][b];if(r.length&&lim&&d/60>lim)continue;o.push([d,k,p])}}
+      o.sort((x,y)=>x[0]-y[0]);
+      for(const[,k,p]of o){const n=r.slice();n.splice(p,0,k);if(ok(n)){r=n;rem.delete(k);ch=true;break}}}};
+    const seed=flt=>{let best=-1,bd=-1;for(const k of rem){if(!flt(k))continue;const d=D[0][k]+D[k][0];if(d>bd&&ok([k])){bd=d;best=k}}if(best>=0){r=[best];rem.delete(best)}};
+    const isP=k=>PRIO[k],all=()=>true;
+    for(let it=0;it<4;it++){const n0=r.length;
+      if(!r.length)seed(isP);fill(isP,0);
+      if(!r.length)seed(all);fill(all,c.det);
+      r=improve(r,day,c);if(it>0&&r.length===n0)break}
+    if(anchors.length){fill(all,0);r=improve(r,day,c)}
+    return r}
+
+  /* ---------- Geocoding & Routing ---------- */
+  async function nom(params,lim=1){const w=1100-(Date.now()-T.lastNom);if(w>0)await sleep(w);T.lastNom=Date.now();
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=de&limit='+lim+'&'+params);if(!r.ok)throw new Error('Adresssuche HTTP '+r.status);return r.json()}
+  async function geocodeFree(addr){const k='tpgeo:'+addr.toLowerCase();try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
+    const j=await nom('q='+encodeURIComponent(addr));if(!j.length)return null;const o={lat:+j[0].lat,lon:+j[0].lon};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}return o}
+  async function osrmMatrix(P,base,prog){const n=P.length,B=50,Dm=[],Km=[];for(let i=0;i<n;i++){Dm.push(new Float64Array(n));Km.push(new Float64Array(n))}
+    const bl=[];for(let s=0;s<n;s+=B)bl.push(Array.from({length:Math.min(B,n-s)},(_,i)=>i+s));let done=0;const tot=bl.length**2;
+    for(const A of bl)for(const Bb of bl){const same=A===Bb,idx=same?A:A.concat(Bb);
+      const coords=idx.map(i=>P[i].lon.toFixed(5)+','+P[i].lat.toFixed(5)).join(';'),src=A.map((_,i)=>i).join(';'),dst=Bb.map((_,i)=>same?i:i+A.length).join(';');
+      const url=`${base}/table/v1/driving/${coords}?sources=${src}&destinations=${dst}&annotations=duration,distance`;let j=null;
+      for(let tr=0;tr<3&&!j;tr++){try{const r=await fetch(url);if(r.status===429){await sleep(2500);continue}j=await r.json()}catch(e){if(tr===2)throw e;await sleep(1500)}}
+      if(!j||j.code!=='Ok')throw new Error((j&&(j.message||j.code))||'keine Antwort');
+      A.forEach((a,ii)=>Bb.forEach((b,jj)=>{const du=j.durations[ii][jj],di=j.distances&&j.distances[ii][jj];Dm[a][b]=du==null?1e6:du;Km[a][b]=di==null?0:di}));
+      prog(++done/tot);await sleep(200)}
+    return{D:Dm,K:Km}}
+  function estMatrix(P){const n=P.length,Dm=[],Km=[],R=Math.PI/180;for(let i=0;i<n;i++){Dm.push(new Float64Array(n));Km.push(new Float64Array(n));for(let j=0;j<n;j++){if(i===j)continue;
+    const a=P[i],b=P[j],h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2,km=12742*Math.asin(Math.sqrt(h))*1.35;Km[i][j]=km*1000;Dm[i][j]=km/50*3600+120}}return{D:Dm,K:Km}}
+
+  /* ---------- Gestaltung (Instagram-Stil, nutzt die gemeinsamen Toolbox-Klassen) ---------- */
+  const CSS = `
+  #view-tour{max-width:760px;margin:0 auto}
+  #view-tour .tpSum .igRow{cursor:pointer;align-items:center}
+  #view-tour .tpSum .igRow b{display:flex;align-items:center;gap:4px;min-width:0;text-align:right}
+  #view-tour .tpSum .igRow b span{color:var(--tb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #view-tour .tpSum .igRow svg{width:16px;height:16px;color:var(--tb-dim);flex:none}
+  #view-tour .tpSum .igRow b.bad span{color:var(--tb-red)}
+  #view-tour .igPri.wide{width:100%}
+  #view-tour .tpBar{height:3px;background:var(--tb-edge);border-radius:2px;margin:14px 0 8px;overflow:hidden}
+  #view-tour .tpBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1c9a5a,var(--tb-acc));transition:width .3s}
+  #view-tour .tpLog{margin:0;padding:0;list-style:none;font-size:13px;color:var(--tb-dim)}
+  #view-tour .tpLog li{padding:2px 0}#view-tour .tpLog li.bad{color:var(--tb-red)}
+  #view-tour .tpStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:4px 0 12px}
+  #view-tour .tpStats b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  #view-tour .tpStats span{font-size:12px;color:var(--tb-dim)}
+  #view-tour .tpSrcNote{font-size:12px;color:var(--tb-dim);display:flex;justify-content:center;margin:0 0 4px}
+  #view-tour .tpSrcNote.bad{color:var(--tb-red);font-weight:600}
+  #view-tour .tpDays .st{flex:0 0 70px}
+  #view-tour .tpDay .ring::before{opacity:1;animation:none;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--tb-edge) 0)}
+  #view-tour .tpDay.sel .ring::before{background:conic-gradient(var(--c) calc(var(--p)*1%),var(--tb-edge) 0)}
+  #view-tour .tpDay.sel .ico{background:var(--tb-text);color:var(--tb-bg)}
+  #view-tour .tpDay .ico{flex-direction:column;font-size:15px;line-height:1.05;font-weight:700}
+  #view-tour .tpDay .ico small{font-size:10px;font-weight:500;opacity:.75}
+  #view-tour .tpDay.warn .lb{color:var(--tb-red)}
+  #view-tour .tpDayHd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  #view-tour .tpDayHd h2{margin:0;font-size:17px}
+  #view-tour .tpDayHd p{margin:2px 0 0;font-size:13px;color:var(--tb-dim)}
+  #view-tour .tpActs{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  #view-tour .tpActs>*{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  #view-tour .tpActs svg{width:18px;height:18px}
+  #view-tour .tpPack{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+  #view-tour .tpTl{list-style:none;margin:10px 0 0;padding:0}
+  #view-tour .tpTl li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpTl time{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #view-tour .tpTl .nm{font-weight:600;font-size:15px}
+  #view-tour .tpTl .ad{font-size:14px;color:var(--tb-text);margin-top:1px}
+  #view-tour .tpTl small{display:block;color:var(--tb-dim);font-size:12.5px;margin-top:3px}
+  #view-tour .tpTl li.drv{display:block;border:0;padding:2px 0 2px 64px;font-size:12px;color:var(--tb-dim)}
+  #view-tour .tpTl li.lun{background:var(--tb-panel2);border-radius:12px;padding:10px;border:0;margin:4px 0}
+  #view-tour .tpTl li.home b{font-weight:600}
+  #view-tour .tpTl .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  #view-tour .pill.prio{color:var(--tb-orange);border-color:var(--tb-orange)}#view-tour .pill.prio::before{background:var(--tb-orange);opacity:1}
+  #view-tour .pill.term{color:var(--tb-blue);border-color:color-mix(in srgb,var(--tb-blue) 50%,transparent)}#view-tour .pill.term::before{background:var(--tb-blue);opacity:1}
+  #view-tour .pill.fix{color:var(--tb-purple);border-color:color-mix(in srgb,var(--tb-purple) 50%,transparent)}#view-tour .pill.fix::before{background:var(--tb-purple);opacity:1}
+  #view-tour .pill.dot::before{background:var(--c)!important;opacity:1}
+  #view-tour .tpMap{height:360px;border-radius:12px;overflow:hidden;margin:4px 0 12px;border:1px solid var(--tb-edge);background:var(--tb-panel2)}
+  #view-tour .tpOv{width:100%;border-collapse:collapse}
+  #view-tour .tpOv td{padding:11px 4px;border-bottom:1px solid var(--tb-edge);font-size:14px;cursor:pointer;display:table-cell}
+  #view-tour .tpOv tr{display:table-row;border:0;padding:0}
+  #view-tour .tpOv td::before{content:none!important}
+  #view-tour .tpOv .r{text-align:right;font-variant-numeric:tabular-nums;color:var(--tb-dim);white-space:nowrap}
+  #view-tour .tpOv .ut{height:4px;background:var(--tb-edge);border-radius:2px;margin-top:6px}#view-tour .tpOv .ut i{display:block;height:100%;border-radius:2px}
+  #view-tour .tpBad{color:var(--tb-red);font-size:13px;font-weight:600;margin:8px 0 0}
+  #view-tour .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--tb-edge);font-size:15px;color:var(--tb-text);cursor:pointer}
+  #view-tour .tgl small{color:var(--tb-dim);font-size:13px;margin-left:4px}
+  #view-tour .tgl input{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;border-radius:99px;background:var(--tb-toggle);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0;border:0!important;padding:0}
+  #view-tour .tgl input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  #view-tour .tgl input:checked{background:var(--tb-acc)}#view-tour .tgl input:checked::after{transform:translateX(18px)}
+  #view-tour .igSheet .igH2{margin:18px 0 6px}
+  #view-tour .igSheet .igMut{margin:0 0 6px}
+  #view-tour .igSheet .igGrid{margin:8px 0}
+  #view-tour .tpTyp{padding:12px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpTyp .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-weight:600;font-size:15px}
+  #view-tour .tpTyp .hd span{color:var(--tb-dim);font-weight:500;font-size:13px;white-space:nowrap}
+  #view-tour .tpTyp .row{display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+  #view-tour .tpChipT{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:8px;border:1px solid var(--tb-edge);font-size:14px;cursor:pointer;color:var(--tb-text);text-align:center;padding:0 6px}
+  #view-tour .tpChipT input{position:absolute;opacity:0;pointer-events:none}
+  #view-tour .tpChipT:has(input:checked){background:var(--tb-orange);border-color:var(--tb-orange);color:#000;font-weight:600}
+  #view-tour .tpWd input[type=time]::-webkit-calendar-picker-indicator{display:none}
+  #view-tour .tpWd{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 46px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpWd.off .igIn{opacity:.4}
+  #view-tour .tpWd .tgl{border:0;padding:0}
+  #view-tour .tpWd .igIn{padding:7px 4px;min-height:38px;font-size:15px;text-align:center}
+  #view-tour .tpAddr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
+  #view-tour .tpAddr .full{grid-column:1/-1}
+  #view-tour .tpSw{position:relative}
+  #view-tour .tpSug{position:absolute;top:100%;left:0;right:0;z-index:5;background:var(--tb-sheet);border:1px solid var(--tb-edge);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-height:260px;overflow:auto;margin-top:4px}
+  #view-tour .tpSug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);min-height:44px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
+  #view-tour .tpSug button:last-child{border-bottom:0}
+  #view-tour .tpSug button:focus,#view-tour .tpSug button:hover{background:var(--tb-panel2)}
+  #view-tour .tpSug small{display:block;color:var(--tb-dim);font-size:12px}
+  #view-tour .tpHres{font-size:13px;min-height:0}#view-tour .tpHres.ok{color:var(--tb-green);font-weight:600}#view-tour .tpHres.bad{color:var(--tb-red);font-weight:600}#view-tour .tpHres.info{color:var(--tb-dim)}
+  #view-tour .tpOrtSel{display:flex;flex-wrap:wrap;gap:6px}#view-tour .tpOrtSel:empty{display:none}
+  #view-tour .tpWk{padding:10px 0;border-bottom:1px solid var(--tb-edge)}
+  #view-tour .tpWk .tgl{border:0;padding:0 0 8px}
+  #view-tour .tpDch{display:flex;flex-wrap:wrap;gap:6px}
+  #view-tour .tpDch label{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--tb-edge);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--tb-text)}
+  #view-tour .tpDch label small{color:var(--tb-dim)}
+  #view-tour .tpDch input{position:absolute;opacity:0;pointer-events:none}
+  #view-tour .tpDch label:has(input:checked){background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+  #view-tour .tpDch label:has(input:checked) small{color:inherit;opacity:.7}
+  #view-tour .tpBtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  #view-tour .tpBtns .igPri,#view-tour .tpBtns .igSecBtn{width:100%}
+  #view-tour .tpFails .igFld{margin:8px 0}
+  .tp-num span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .tp-num.fx span{border-radius:6px}
+  .tp-hm{display:grid!important;place-items:center;background:#262626;color:#fff;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .tp-hm svg{width:15px;height:15px}
+  @media(min-width:980px){#view-tour{max-width:1180px}#view-tour .tpSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}#view-tour .tpSplit .tpMap{position:sticky;top:70px;height:calc(100vh - 170px);margin:16px 0}}
+  @media(max-width:420px){#view-tour .tpWd{grid-template-columns:minmax(0,1fr) 80px 80px 46px;gap:6px}#view-tour .tpTyp .row{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}}`;
+
+  const sheet = (id, title, body) => `<div class="igSheet" id="${id}"><div class="box"><div class="sheetHd"><i class="grab"></i><b>${title}</b><button type="button" class="igBtn" data-close="${id}" title="Schließen">${IC.x}</button></div>${body}</div></div>`;
+  const st = (id, ico, lb) => `<button type="button" class="st" id="${id}"><span class="ring"><span class="ico">${ico}</span></span><span class="lb">${lb}</span></button>`;
+  const tgl = (id, txt) => `<label class="tgl"><span>${txt}</span><input type="checkbox" id="${id}"></label>`;
+
+  function skeleton(){
+    $('view-tour').innerHTML = `
+    <div class="stories" style="--st-n:5">${st('tpStRun',IC.run,'Planen')}${st('tpStSrc',IC.filter,'Auswahl')}${st('tpStTyp',IC.types,'Typen')}${st('tpStSet',IC.home,'Zeiten')}${st('tpStOut',IC.out,'Übernehmen')}</div>
+    <section class="igSec tpSum" id="tpSum"></section>
+    <section class="igSec" id="tpRunSec">
+      <button type="button" class="igPri wide" id="tpRun">Tourenplan berechnen</button>
+      <div class="tpBar"><i id="tpProg"></i></div><ul class="tpLog" id="tpLog"></ul><div class="tpFails" id="tpFails"></div>
+    </section>
+    <div id="tpRes" hidden>
+      <section class="igSec" style="padding-bottom:6px">
+        <div class="tpStats" id="tpStats"></div>
+        <div class="tpSrcNote" id="tpSrcInfo"></div>
+        <div class="stories scroll tpDays" id="tpDays"></div>
+      </section>
+      <div class="tpSplit"><section class="igSec" id="tpDetail"></section><div class="tpMap" id="tpMap"></div></div>
+      <section class="igSec" id="tpUnpl" hidden></section>
+    </div>
+    ${sheet('tpShSrc','Auswahl',`<p class="igMut">Diese Status werden verteilt. Aufträge mit Termin bleiben fest an ihrer Uhrzeit, alles andere wird drumherum geplant. Erledigte fallen automatisch raus – einfach neu berechnen.</p><div id="tpStatus"></div><div class="igH2">Bereits geplante</div>${tgl('tpKeep','Vom Tourenplan vergebene Termine beibehalten')}<p class="igMut" style="margin-top:6px">Aus = diese Termine werden neu verteilt. Von Hand vergebene Termine bleiben immer fest.</p>`)}
+    ${sheet('tpShTyp','Vorgangstypen',`<p class="igMut">Dauer vor Ort je Typ. „Vorrang“ plant kurzfristig in die ersten Tage. „Ohne Termin“ z. B. für Stationen, Zähleranschlusssäulen, Umspannwerke – Status „Ohne Termin“ und Standort Station/ZAS gelten automatisch so.</p><div id="tpTypes"></div><p class="igMut" id="tpTypeSum" style="margin-top:10px"></p>`)}
+    ${sheet('tpShSet','Wohnort und Arbeitszeiten',`
+      <div class="igH2">Wohnort</div>
+      <div class="tpAddr">
+        <label class="igFld">PLZ<input id="tpPlz" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="39104"></label>
+        <label class="igFld">Ort<input id="tpOrt" autocomplete="off" placeholder="aus PLZ"></label>
+        <div class="tpOrtSel full" id="tpOrtSel"></div>
+        <label class="igFld full tpSw">Straße<input id="tpStr" autocomplete="off" placeholder="Straßennamen tippen …"><div class="tpSug" id="tpSug" hidden></div></label>
+        <label class="igFld">Hausnr.<input id="tpHnr" autocomplete="off"></label>
+        <div class="tpHres full" id="tpHres"></div>
+      </div>
+      <div class="igH2">Arbeitstage</div><div id="tpDaysCfg"></div>
+      ${tgl('tpHomeIn','Heimfahrt innerhalb der Arbeitszeit')}${tgl('tpHol','Feiertage Sachsen-Anhalt auslassen')}
+      <div class="igH2">Planung</div>
+      <div class="igGrid">
+        <label class="igFld full">Erster Planungstag<input type="date" id="tpStart"></label>
+        <label class="igFld">Puffer je Auftrag (min)<input type="number" id="tpBuf" min="0" max="60"></label>
+        <label class="igFld">Zeitfenster Kunde (min)<input type="number" id="tpFen" min="0" step="15"></label>
+        <label class="igFld">Mittagspause ab<input type="time" id="tpLf"></label>
+        <label class="igFld">spätestens bis<input type="time" id="tpLt"></label>
+        <label class="igFld">Pausendauer (min)<input type="number" id="tpLd" min="0" max="120"></label>
+        <label class="igFld">Max. Umweg Lückenfüller (min)<input type="number" id="tpDet" min="0"></label>
+        <label class="igFld">Toleranz feste Termine (min)<input type="number" id="tpTol" min="0"></label>
+        <label class="igFld">Max. Arbeitstage<input type="number" id="tpMaxd" min="1"></label>
+        <label class="igFld full">Routing-Server (OSRM)<input id="tpOsrm"></label>
+      </div>`)}
+    ${sheet('tpShOut','Tage übernehmen',`<p class="igMut">Tage wochenweise oder einzeln wählen. Als Kalenderdatei herunterladen und/oder als Termine in die Mappe eintragen – Aufträge mit Kundentermin bekommen „Termin vereinbart“ und das Zeitfenster.</p>
+      <div class="igH2">Kalender</div>${tgl('tpIcsFree','Ohne Kundentermin als „frei“ eintragen')}${tgl('tpIcsDrive','Fahrten als eigene Einträge')}${tgl('tpIcsLunch','Mittagspause eintragen')}
+      <div class="igH2" style="display:flex;justify-content:space-between;align-items:center">Tage <span style="display:flex;gap:6px"><button type="button" class="igSecBtn" id="tpAll" style="min-height:32px;padding:5px 12px;font-size:13px">Alle</button><button type="button" class="igSecBtn" id="tpNone" style="min-height:32px;padding:5px 12px;font-size:13px">Keine</button></span></div>
+      <div id="tpWeeks"></div>
+      <div class="tpBtns"><button type="button" class="igPri" id="tpIcs">Kalender herunterladen</button><button type="button" class="igSecBtn" id="tpWrite">In Auftragsmappe eintragen</button><button type="button" class="igSecBtn" id="tpXls">Plan als Excel</button></div>`)}
+    ${sheet('tpShConf','Termine eintragen',`<p id="tpConfTxt" style="font-size:15px;line-height:1.45;margin:4px 0 14px"></p><div class="tpBtns"><button type="button" class="igPri" id="tpConfOk">Eintragen</button><button type="button" class="igSecBtn" data-close="tpShConf">Abbrechen</button></div>`)}`;
+    bind();
+  }
+
+  const FIELDS = [['tpPlz','plz'],['tpOrt','ort'],['tpStr','str'],['tpHnr','hnr'],['tpStart','start'],['tpBuf','buf'],['tpLf','lf'],['tpLt','lt'],['tpLd','ld'],['tpFen','fen'],
+    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
+  function fillForm(){
+    const t=new Date();t.setHours(0,0,0,0);const nm=new Date(t);nm.setDate(t.getDate()+((8-t.getDay())%7||7));
+    if(!C.start||new Date(C.start+'T00:00')<t)C.start=dkey(nm);
+    FIELDS.forEach(([id,k])=>{const e=$(id);if(e.type==='checkbox')e.checked=!!C[k];else e.value=C[k]??''});
+    renderDaysCfg(); if(C.home&&C.home.key===homeKey()) hres(C.home.label||'Wohnort gespeichert','ok');
+  }
+  function readForm(){FIELDS.forEach(([id,k])=>{const e=$(id);C[k]=e.type==='checkbox'?e.checked:(e.type==='number'?(+e.value||0):e.value.trim())});C.osrm=(C.osrm||DEF.osrm).replace(/\/+$/,'');saveCfg()}
+  function renderDaysCfg(){$('tpDaysCfg').innerHTML=C.days.map((x,i)=>`<div class="tpWd ${x.on?'':'off'}"><span>${WDL[x.d]}</span><input class="igIn" type="time" data-di="${i}" data-k="from" value="${x.from}" aria-label="${WDL[x.d]} von"><input class="igIn" type="time" data-di="${i}" data-k="to" value="${x.to}" aria-label="${WDL[x.d]} bis"><label class="tgl"><input type="checkbox" data-di="${i}" data-k="on" ${x.on?'checked':''} aria-label="${WDL[x.d]} arbeiten"></label></div>`).join('')}
+
+  /* ---------- Datenquelle ---------- */
+  function collect(){const s=new Set(C.status),tasks=[],fixed=[];
+    for(const a of auftraege){if(a.status==='erledigt'||a.status==='inbetriebnahme_erfolgt')continue;
+      const tm=a.termin&&a.termin.dateIso&&a.termin.time,isTour=tm&&a.termin.quelle==='tourenplan';
+      if(tm){if(isTour&&!C.keepTour)tasks.push(a);else if(a.termin.dateIso>=C.start)fixed.push(a);continue}
+      if(s.has(a.status))tasks.push(a)}
+    return{tasks,fixed}}
+  function workTxt(){const on=C.days.filter(d=>d.on);if(!on.length)return'keine';const same=on.every(d=>d.from===on[0].from&&d.to===on[0].to);
+    const names=on.map(d=>WDS[d.d]);const rng=names.length>2&&on.every((d,i)=>!i||d.d===on[i-1].d+1)?names[0]+'–'+names[names.length-1]:names.join(', ');
+    return same?`${rng} ${on[0].from}–${on[0].to}`:rng}
+  function renderSummary(){const {tasks,fixed}=collect(),noPos=tasks.concat(fixed).filter(a=>!a.koordinaten).length;
+    const home=C.home&&C.home.key===homeKey()?`${C.str} ${C.hnr}, ${C.ort}`.trim():(C.str?`${C.str} ${C.hnr}, ${C.ort}`:'');
+    const row=(lb,val,sh,bad)=>`<div class="igRow" data-open="${sh}"><span>${lb}</span><b class="${bad?'bad':''}"><span>${esc(val)}</span>${IC.chev}</b></div>`;
+    $('tpSum').innerHTML=row('Aufträge verteilen',`${tasks.length}${noPos?` · ${noPos} ohne Position`:''}`,'tpShSrc',!tasks.length)+row('Feste Termine',String(fixed.length),'tpShSrc')
+      +row('Vorgangstypen',`${new Set(tasks.concat(fixed).map(typOf)).size} Typen`,'tpShTyp')+row('Wohnort',home||'noch nicht eingetragen','tpShSet',!home)
+      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')}
+  function renderSource(){const cnt={};auftraege.forEach(a=>cnt[a.status]=(cnt[a.status]||0)+1);
+    $('tpStatus').innerHTML=PLANSTATUS.map(s=>`<label class="tgl"><span>${esc(STATUS[s]?STATUS[s].label:s)}<small>${cnt[s]||0}</small></span><input type="checkbox" data-st="${s}" ${C.status.includes(s)?'checked':''}></label>`).join('');
+    const {tasks,fixed}=collect();renderTypes(tasks.concat(fixed));renderSummary()}
+  function typeCfg(n){if(!C.types[n])C.types[n]={dur:45,prio:false,term:true};return C.types[n]}
+  function renderTypes(list){const cnt={};list.forEach(a=>{const t=typOf(a);cnt[t]=(cnt[t]||0)+1});const names=Object.keys(cnt).sort((a,b)=>(typeCfg(b).prio-typeCfg(a).prio)||a.localeCompare(b));
+    $('tpTypes').innerHTML=names.length?names.map(n=>{const t=typeCfg(n),e=esc(n);return`<div class="tpTyp"><div class="hd">${e}<span>${cnt[n]} Aufträge</span></div><div class="row">
+      <label class="igFld"><input type="number" min="5" max="480" step="5" value="${t.dur}" data-t="${e}" data-k="dur" aria-label="Dauer ${e} in Minuten"></label>
+      <label class="tpChipT"><input type="checkbox" data-t="${e}" data-k="prio" ${t.prio?'checked':''}>Vorrang</label>
+      <label class="igFld"><select data-t="${e}" data-k="term" aria-label="Kundentermin ${e}"><option value="1" ${t.term?'selected':''}>mit Termin</option><option value="0" ${t.term?'':'selected'}>ohne Termin</option></select></label></div></div>`}).join(''):'<p class="igMut">Keine passenden Aufträge – Auswahl prüfen oder Aufträge importieren.</p>';
+    let h=0;list.forEach(a=>h+=typeCfg(typOf(a)).dur);$('tpTypeSum').textContent=list.length?`Dauer in Minuten · ${list.length} Aufträge · ca. ${de(h/60)} h Arbeit vor Ort`:''}
+
+  /* ---------- Wohnort ---------- */
+  const homeKey=()=>[C.plz,C.ort,C.str,C.hnr].join('|').toLowerCase();
+  const hres=(t,cl)=>{const e=$('tpHres');e.textContent=t||'';e.className='tpHres full '+(cl||'')};
+  async function lookupPlz(p){hres('Ort zur PLZ wird gesucht …','info');const names=new Set();T.hc=null;
+    try{const j=await nom(`postalcode=${p}&addressdetails=1`,10);for(const x of j){const a=x.address||{};const n=a.city||a.town||a.village||a.municipality;if(n)names.add(n);if(!T.hc)T.hc={lat:+x.lat,lon:+x.lon}}}catch(e){}
+    try{const r=await fetch(`https://photon.komoot.io/api/?q=${p}&lang=de&limit=20`);const j=await r.json();for(const f of j.features||[]){const pp=f.properties;if(pp.postcode!==p||(pp.countrycode&&pp.countrycode!=='DE'))continue;const n=pp.city||pp.town||pp.village||(pp.type==='city'||pp.type==='village'?pp.name:'');if(n)names.add(n);if(!T.hc)T.hc={lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}}catch(e){}
+    if($('tpPlz').value!==p)return;const L2=[...names],os=$('tpOrtSel');
+    if(!L2.length){hres('Zu dieser PLZ wurde kein Ort gefunden – bitte von Hand eintragen.','bad');return}
+    if(L2.length===1){$('tpOrt').value=L2[0];os.innerHTML='';hres('');readForm();$('tpStr').focus()}
+    else{hres('Mehrere Orte mit dieser PLZ – bitte wählen:','info');os.innerHTML=L2.map(n=>`<button type="button" class="igSecBtn" data-o="${esc(n)}">${esc(n)}</button>`).join('')}}
+  async function suggestStreet(qs){const id=++T.sugReq,ort=$('tpOrt').value.trim(),plz=$('tpPlz').value,el=$('tpSug');
+    const bias=T.hc?`&lat=${T.hc.lat}&lon=${T.hc.lon}`:'';const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(qs+(ort?' '+ort:''))}&lang=de&limit=20${bias}`;let j=null;
+    try{let r=await fetch(base+'&layer=street');if(!r.ok)r=await fetch(base+'&osm_tag=highway');j=await r.json()}catch(e){if(id===T.sugReq){el.innerHTML='<p class="igMut" style="padding:10px 12px;margin:0">Straßensuche nicht erreichbar – Straße ausschreiben.</p>';el.hidden=false}return}
+    if(id!==T.sugReq)return;const out=[],seen=new Set();
+    for(const f of j.features||[]){const p=f.properties;if(!p.name||(p.countrycode&&p.countrycode!=='DE'))continue;const city=p.city||p.town||p.village||'';
+      if(plz.length===5&&p.postcode&&p.postcode!==plz&&!(ort&&city===ort))continue;const k=p.name+'|'+city;if(seen.has(k))continue;seen.add(k);out.push({name:p.name,plz:p.postcode||'',city,dist:p.district||p.locality||''})}
+    el.innerHTML=out.length?out.slice(0,8).map(s=>`<button type="button" data-n="${esc(s.name)}" data-c="${esc(s.city)}">${esc(s.name)}<small>${esc([s.plz,s.city,s.dist].filter(Boolean).join(' · '))}</small></button>`).join(''):'<p class="igMut" style="padding:10px 12px;margin:0">Keine passende Straße gefunden.</p>';el.hidden=false}
+  async function resolveHome(){readForm();if(C.home&&C.home.key===homeKey())return C.home;
+    if(String(C.plz).length!==5||!C.str)throw new Error('Wohnort fehlt: unter „Zeiten“ PLZ und Straße eintragen.');
+    const e=encodeURIComponent,full=`${C.str} ${C.hnr}`.trim();hres('Adresse wird gesucht …','info');
+    let j=await nom(`street=${e(full)}&postalcode=${C.plz}`+(C.ort?`&city=${e(C.ort)}`:''));let exact=!!C.hnr;
+    if(!j.length)j=await nom(`street=${e(full)}&postalcode=${C.plz}`);
+    if(!j.length&&C.hnr){j=await nom(`street=${e(C.str)}&postalcode=${C.plz}`);exact=false}
+    if(!j.length){hres('Adresse nicht gefunden – Straße/PLZ prüfen.','bad');return null}
+    const label=exact?`Gefunden: ${full}, ${C.plz} ${C.ort}`:`Gefunden: ${C.str}, ${C.plz} ${C.ort} – Hausnummer nicht im Kartenbestand, Straßenmitte wird verwendet`;
+    C.home={lat:+j[0].lat,lon:+j[0].lon,key:homeKey(),label};saveCfg();hres(label,exact?'ok':'info');renderSummary();return C.home}
+
+  /* ---------- Ereignisse ---------- */
+  const openSh=id=>$(id).classList.add('open');
+  const closeSh=id=>{$(id).classList.remove('open');if(id==='tpShSet'||id==='tpShSrc'||id==='tpShTyp'){readForm();renderSource()}};
+  function bind(){
+    const V=$('view-tour');
+    V.addEventListener('change',e=>{const t=e.target;
+      if(t.dataset.st){C.status=qa('#tpStatus input:checked').map(x=>x.dataset.st);saveCfg();renderSource();return}
+      if(t.dataset.di!=null){const d=C.days[t.dataset.di];d[t.dataset.k]=t.dataset.k==='on'?t.checked:t.value;if(t.dataset.k==='on')t.closest('.tpWd').classList.toggle('off',!t.checked);saveCfg();renderSummary();return}
+      if(t.dataset.t!=null){const o=typeCfg(t.dataset.t),k=t.dataset.k;if(k==='dur')o.dur=Math.max(1,+t.value||45);else if(k==='prio')o.prio=t.checked;else o.term=t.value==='1';saveCfg();return}
+      if(t.dataset.ti){const a=auftraege.find(x=>x.id===t.dataset.ti);if(a){a.history.push({ts:nowIso(),field:'adresse',old:a.adresse||'',new:t.value.trim()});a.adresse=t.value.trim();a.tpFail=false;saveAuftraege()}return}
+      if(t.dataset.w){qa(`#tpWeeks input[data-wk="${t.dataset.w}"]`).forEach(x=>x.checked=t.checked);calCount();return}
+      if(t.dataset.wk){calSync(t.dataset.wk);calCount();return}
+      if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
+    V.addEventListener('click',e=>{const t=e.target;
+      const cl=t.closest('[data-close]');if(cl){closeSh(cl.dataset.close);return}
+      const shBg=t.classList&&t.classList.contains('igSheet')?t:null;if(shBg){closeSh(shBg.id);return}
+      const op=t.closest('[data-open]');if(op){openSh(op.dataset.open);return}
+      const ob=t.closest('#tpOrtSel button');if(ob){$('tpOrt').value=ob.dataset.o;$('tpOrtSel').innerHTML='';hres('');readForm();$('tpStr').focus();return}
+      const sb=t.closest('#tpSug button');if(sb){$('tpStr').value=sb.dataset.n;if(sb.dataset.c&&!$('tpOrt').value)$('tpOrt').value=sb.dataset.c;$('tpSug').hidden=true;readForm();$('tpHnr').focus();return}
+      if(!t.closest('.tpSw'))$('tpSug').hidden=true;
+      const dy=t.closest('.tpDay');if(dy){T.sel=+dy.dataset.d;renderDays();renderDetail();drawMap();return}
+      const tr=t.closest('#tpDetail tr[data-d]');if(tr){T.sel=+tr.dataset.d;renderDays();renderDetail();drawMap();$('tpDays').querySelector('.sel')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return}
+      const id=(t.closest('button')||{}).id;
+      if(id==='tpRun'||id==='tpStRun')run();else if(id==='tpStSrc')openSh('tpShSrc');else if(id==='tpStTyp')openSh('tpShTyp');else if(id==='tpStSet')openSh('tpShSet');
+      else if(id==='tpStOut'){if(T.plan)openSh('tpShOut');else showToast('Erst den Tourenplan berechnen')}
+      else if(id==='tpIcs')dlIcs(calSel());else if(id==='tpDayIcs')dlIcs([T.sel]);else if(id==='tpWrite')askWrite(calSel());else if(id==='tpXls')exportXls();
+      else if(id==='tpConfOk'){closeSh('tpShConf');if(T.confirmFn)T.confirmFn();T.confirmFn=null}
+      else if(id==='tpAll'||id==='tpNone'){qa('#tpWeeks input').forEach(x=>{x.checked=id==='tpAll'});calCount()}});
+    const plz=$('tpPlz');
+    plz.addEventListener('input',()=>{plz.value=plz.value.replace(/\D/g,'').slice(0,5);hres('');$('tpOrtSel').innerHTML='';if(plz.value.length===5)lookupPlz(plz.value)});
+    ['tpOrt','tpHnr'].forEach(id=>$(id).addEventListener('input',()=>hres('')));
+    $('tpHnr').addEventListener('change',()=>{if($('tpStr').value.trim())resolveHome().catch(()=>{})});
+    const str=$('tpStr');
+    str.addEventListener('input',()=>{hres('');clearTimeout(T.tS);const v=str.value.trim();if(v.length<3){$('tpSug').hidden=true;return}T.tS=setTimeout(()=>suggestStreet(v),350)});
+    str.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const b=$('tpSug').querySelector('button');if(b&&!$('tpSug').hidden){e.preventDefault();b.focus()}}else if(e.key==='Escape')$('tpSug').hidden=true});
+    $('tpSug').addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||b).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||str).focus()}});
+  }
+
+  /* ---------- Ablauf ---------- */
+  const log=(t,bad)=>{const li=document.createElement('li');li.textContent=t;if(bad)li.className='bad';$('tpLog').appendChild(li)};
+  const prog=f=>{$('tpProg').style.width=Math.round(f*100)+'%'};
+  const busy=b=>{T.busy=b;$('tpRun').disabled=b;$('tpRun').textContent=b?'Wird berechnet …':(T.plan?'Neu berechnen':'Tourenplan berechnen');$('tpStRun').classList.toggle('act',b)};
+  async function run(){if(T.busy)return;$('tpLog').innerHTML='';prog(0);readForm();
+    if(!C.days.some(d=>d.on)){log('Bitte unter „Zeiten“ mindestens einen Arbeitstag einschalten.',1);return}
+    const {tasks,fixed}=collect();if(!tasks.length&&!fixed.length){log('Keine Aufträge zum Einplanen – „Auswahl“ prüfen.',1);return}
+    busy(true);
+    try{
+      log('Wohnort suchen …');const home=await resolveHome();if(!home)throw new Error('Wohnort nicht gefunden – unter „Zeiten“ PLZ, Straße und Hausnummer prüfen.');
+      const all=tasks.concat(fixed),need=all.filter(a=>!a.koordinaten&&a.adresse&&!a.tpFail);let geo=0;
+      if(need.length)log(`${need.length} Adressen suchen (ca. ${Math.ceil(need.length*1.1/60)} min, Position wird im Auftrag gespeichert) …`);
+      for(let i=0;i<need.length;i++){const a=need[i];try{const g=await geocodeFree(a.adresse);if(g){a.koordinaten=g;a.koordinatenQuelle='geocoding';a.history.push({ts:nowIso(),field:'koordinaten',old:'',new:fmtCoords(g)+' (Adresssuche)'});geo++}else a.tpFail=true}catch(e){a.tpFail=true}prog((i+1)/need.length*.3)}
+      if(geo)saveAuftraege();
+      const fl=all.filter(a=>!a.koordinaten);
+      $('tpFails').innerHTML=fl.length?`<div class="igNote" style="margin-top:12px"><b>${fl.length} Aufträge ohne Position</b> – Adresse korrigieren (wird im Auftrag gespeichert) und neu berechnen.</div>${fl.map(a=>`<label class="igFld">${esc(nameOf(a))}<input data-ti="${esc(a.id)}" value="${esc(a.adresse||'')}"></label>`).join('')}`:'';
+      const okT=tasks.filter(a=>a.koordinaten),okF=fixed.filter(a=>a.koordinaten);
+      const P=[{lat:home.lat,lon:home.lon,home:true},...okT.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:false})),...okF.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:true}))];
+      const mk=C.osrm+'|'+P.map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join(';');
+      if(mk!==T.mkey){log(`Fahrzeiten über das Straßennetz berechnen (${P.length}×${P.length}) …`);
+        try{T.M=await osrmMatrix(P,C.osrm,f=>prog(.3+f*.5));T.src='osrm';T.mkey=mk}
+        catch(e){T.M=estMatrix(P);T.src='est';T.mkey='';log('Routing-Server nicht erreichbar ('+e.message+') – Notlösung mit geschätzten Fahrzeiten. Bitte mit Internet neu berechnen.',1)}}
+      T.P=P;D=T.M.D;K=T.M.K;T.geo={};
+      const c={start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
+      DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
+      PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
+      TERM=P.map(p=>!p.home&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
+      FIX=P.map(p=>p.fixed?parseT(p.a.termin.time):null);FIXD=P.map(p=>p.fixed?p.a.termin.dateIso:null);
+      log('Touren optimieren …');const days=genDays(c),rem=new Set(),fx=new Set();P.forEach((p,k)=>{if(k)(p.fixed?fx:rem).add(k)});const out=[];
+      for(let i=0;i<days.length&&(rem.size||fx.size);i++){const dk=dkey(days[i].date),anc=[...fx].filter(k=>FIXD[k]===dk).sort((a,b)=>FIX[a]-FIX[b]);anc.forEach(k=>fx.delete(k));
+        const r=buildDay(days[i],rem,c,anc);if(r.length)out.push({day:days[i],route:r,s:sim(r,days[i],c)});prog(.8+.2*(1-rem.size/Math.max(1,okT.length)));if(i%2===0)await sleep(0)}
+      T.plan={days:out,unpl:[...rem],fxOut:[...fx],c};T.sel=out.length?0:-1;prog(1);
+      log(`Fertig: ${okT.length-rem.size} Aufträge${okF.length?` + ${okF.length-fx.size} feste Termine`:''} auf ${out.length} Arbeitstage verteilt.`);
+      renderResult();$('tpRes').scrollIntoView({behavior:'smooth'})
+    }catch(e){log(e.message,1)}finally{busy(false)}}
+
+  /* ---------- Ergebnis ---------- */
+  const fenster=(x,from)=>{const w=T.plan.c.fen;if(!w)return'';const s=Math.max(from||0,Math.floor((x.arr-w/2)/15)*15);return fmt(s)+'–'+fmt(s+w)};
+  const util=d=>{let w=0;d.route.forEach(k=>w+=DUR[k]);return Math.min(100,Math.round(w/(d.day.to-d.day.from)*100))};
+  function renderResult(){const pl=T.plan;$('tpRes').hidden=false;
+    let dr=0,km=0,n=0;pl.days.forEach(d=>{dr+=d.s.drive;km+=d.s.dist;n+=d.route.length});
+    $('tpStats').innerHTML=[[pl.days.length,'Tage'],[n,'Stopps'],[hm(dr).replace(' h',''),'Std. Fahrt'],[de(Math.round(km)),'km']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    const last=pl.days.length?pl.days[pl.days.length-1].day.date:null;
+    $('tpSrcInfo').className='tpSrcNote'+(T.src==='osrm'?'':' bad');
+    $('tpSrcInfo').textContent=T.src==='osrm'?`Straßen-Routing (OSRM)${last?' · bis '+dshort(last):''}`:'Routing nicht erreichbar – Fahrzeiten nur geschätzt';
+    const lines=[...pl.unpl.map(k=>T.P[k].a),...pl.fxOut.map(k=>T.P[k].a)],u=$('tpUnpl');u.hidden=!lines.length;
+    u.innerHTML=lines.length?`<h2 class="igH2">${lines.length} nicht im Plan</h2><p class="igMut">Passen in keinen Arbeitstag, Zeitraum zu kurz oder fester Termin liegt nicht auf einem Arbeitstag.</p>${lines.map(a=>`<div class="igRow"><span>${esc(nameOf(a))} · ${esc(typOf(a))}</span><b style="font-weight:500;color:var(--tb-dim)">${esc(a.termin&&a.termin.dateIso?'Termin '+a.termin.date:(a.adresse||''))}</b></div>`).join('')}`:'';
+    renderDays();renderDetail();drawMap();renderCal();busy(false)}
+  function renderDays(){const pl=T.plan;
+    $('tpDays').innerHTML=`<button type="button" class="st tpDay ${T.sel<0?'sel':''}" data-d="-1" style="--c:var(--tb-acc);--p:100"><span class="ring"><span class="ico">${IC.all}</span></span><span class="lb">Alle</span></button>`+
+      pl.days.map((d,i)=>`<button type="button" class="st tpDay ${T.sel===i?'sel':''} ${d.s.ok?'':'warn'}" data-d="${i}" style="--c:${col(i)};--p:${util(d)}"><span class="ring"><span class="ico">${WDS[d.day.date.getDay()]}<small>${ddm(d.day.date)}</small></span></span><span class="lb">${d.s.ok?'':'! '}${d.route.length} Stopps</span></button>`).join('')}
+  function gmaps(d){const P=T.P;return'https://www.google.com/maps/dir/'+[0,...d.route,0].map(k=>P[k].lat.toFixed(5)+','+P[k].lon.toFixed(5)).join('/')}
+  function renderDetail(){const pl=T.plan,P=T.P,c=pl.c,el=$('tpDetail');
+    if(T.sel<0){el.innerHTML=`<h2 class="igH2">Alle Arbeitstage</h2><table class="tpOv"><tbody>${pl.days.map((d,i)=>{const pr=d.route.filter(k=>PRIO[k]).length,fx=d.route.filter(k=>FIX[k]!=null).length;
+      return`<tr data-d="${i}"><td><b>${dshort(d.day.date)}</b>${d.s.ok?'':' <span style="color:var(--tb-red)">!</span>'}<div class="igMut" style="font-size:12px">${d.route.length} Stopps${pr?` · ${pr} Vorrang`:''}${fx?` · ${fx} fest`:''}</div><div class="ut"><i style="width:${util(d)}%;background:${col(i)}"></i></div></td><td class="r">${fmt(d.day.from)}–${fmt(d.s.home)}<div style="font-size:12px">${hm(d.s.drive)} · ${Math.round(d.s.dist)} km</div></td></tr>`}).join('')}</tbody></table>`;return}
+    const d=pl.days[T.sel],s=d.s,pk={};d.route.forEach(k=>{const t=typOf(P[k].a);pk[t]=(pk[t]||0)+1});
+    let h=`<div class="tpDayHd"><div><h2>${dlong(d.day.date)}</h2><p>${s.st.length} Stopps · ${hm(s.drive)} Fahrt · ${de(Math.round(s.dist))} km · zurück ${fmt(s.home)}</p></div></div>
+      <div class="tpPack">${Object.entries(pk).map(([t,n])=>`<span class="pill dot" style="--c:${col(T.sel)}">${n}× ${esc(t)}</span>`).join('')}</div>
+      ${s.ok?'':'<p class="tpBad">Feste Termine passen an diesem Tag nicht in Arbeitszeit oder Reihenfolge – bitte prüfen.</p>'}
+      <div class="tpActs"><a class="igSecBtn" href="${gmaps(d)}" target="_blank" rel="noopener">${IC.nav}Route</a><button type="button" class="igSecBtn" id="tpDayIcs">${IC.cal}In Kalender</button></div><ol class="tpTl">`;
+    const lun=()=>`<li class="lun"><time>${fmt(s.lunch.s)}</time><div><span class="nm">Mittagspause</span><small>bis ${fmt(s.lunch.e)}</small></div></li>`;
+    h+=`<li class="home"><time>${fmt(d.day.from)}</time><div><b>Abfahrt Wohnort</b></div></li>`;
+    s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)h+=lun();
+      const tags=[PRIO[x.k]?'<span class="pill prio">Vorrang</span>':'',FIX[x.k]!=null?`<span class="pill fix">fest ${esc(a.termin.time)}</span>`:'',TERM[x.k]?'<span class="pill term">Termin</span>':'<span class="pill">ohne Termin</span>'].join('');
+      const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:'',a.zaehlerplatzId?esc(a.zaehlerplatzId):''].filter(Boolean).join(' · ');
+      h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
+    if(s.lunch&&s.lunch.at===s.st.length)h+=lun();
+    h+=`<li class="drv">${Math.round(s.drh)} min · ${de(s.kmh)} km</li><li class="home"><time>${fmt(s.home)}</time><div><b>Ankunft Wohnort</b><small>${s.home<=d.day.to?`${Math.round(d.day.to-s.home)} min Reserve bis ${fmt(d.day.to)}`:''}</small></div></li></ol>`;
+    el.innerHTML=h}
+  function drawMap(){const el=$('tpMap');if(typeof L==='undefined'){el.innerHTML='<p class="igMut" style="padding:14px">Karte nicht verfügbar (offline).</p>';return}
+    if(!T.map){T.map=L.map(el,{zoomControl:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(T.map);T.lay=L.layerGroup().addTo(T.map)}
+    T.map.invalidateSize();T.lay.clearLayers();const P=T.P,pl=T.plan,pts=[[P[0].lat,P[0].lon]];
+    const tip=(k,i,x)=>`${i>=0?esc(dshort(pl.days[i].day.date))+' · Nr. '+(x+1)+'<br>':''}<b>${esc(typOf(P[k].a))}</b><br>${esc(nameOf(P[k].a))}<br>${esc(P[k].a.adresse||'')}`;
+    pl.days.forEach((d,i)=>{if(T.sel>=0&&T.sel!==i)return;d.route.forEach((k,x)=>{const ll=[P[k].lat,P[k].lon];pts.push(ll);
+      if(T.sel>=0)L.marker(ll,{icon:L.divIcon({className:'tp-num'+(FIX[k]!=null?' fx':''),html:`<span style="background:${col(i)}">${x+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(tip(k,i,x)).addTo(T.lay);
+      else L.circleMarker(ll,{radius:PRIO[k]?8:6,color:PRIO[k]?'#ff9f0a':(FIX[k]!=null?'#bf8cff':'#fff'),weight:2,fillColor:col(i),fillOpacity:.95}).bindTooltip(tip(k,i,x)).addTo(T.lay)})});
+    if(T.sel<0)pl.unpl.concat(pl.fxOut).forEach(k=>L.circleMarker([P[k].lat,P[k].lon],{radius:6,color:'#000',weight:1,fillColor:'#999',fillOpacity:.9}).bindTooltip('Nicht im Plan<br>'+tip(k,-1)).addTo(T.lay));
+    L.marker(pts[0],{icon:L.divIcon({className:'tp-hm',html:IC.home,iconSize:[28,28],iconAnchor:[14,14]})}).bindTooltip('Wohnort').addTo(T.lay);
+    T.map.fitBounds(pts,{padding:[30,30],maxZoom:14});if(T.sel>=0)drawRoute(T.sel)}
+  async function drawRoute(i){const d=T.plan.days[i],P=T.P,ids=[0,...d.route,0];let ll=T.geo[i];
+    if(!ll&&T.src==='osrm'){try{const r=await fetch(`${T.plan.c.osrm}/route/v1/driving/${ids.map(k=>P[k].lon.toFixed(5)+','+P[k].lat.toFixed(5)).join(';')}?overview=full&geometries=geojson`);const j=await r.json();if(j.code==='Ok'){ll=j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);T.geo[i]=ll}}catch(e){}}
+    if(T.sel!==i)return;L.polyline(ll||ids.map(k=>[P[k].lat,P[k].lon]),{color:col(i),weight:5,opacity:.9,dashArray:ll?null:'6 8'}).addTo(T.lay)}
+
+  /* ---------- Tagesauswahl / Kalender ---------- */
+  function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const w=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-w);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[t.getUTCFullYear(),Math.ceil(((t-y)/864e5+1)/7)]}
+  function renderCal(){const pl=T.plan,W=new Map();pl.days.forEach((d,i)=>{const[y,w]=isoWeek(d.day.date),k=y+'-'+w;if(!W.has(k))W.set(k,{w,i:[]});W.get(k).i.push(i)});
+    $('tpWeeks').innerHTML=[...W.entries()].map(([k,o],wi)=>{const a=pl.days[o.i[0]].day.date,b=pl.days[o.i[o.i.length-1]].day.date;
+      return`<div class="tpWk"><label class="tgl"><span><b>KW ${o.w}</b><small>${ddm(a)}–${ddm(b)} · ${o.i.reduce((s,i)=>s+pl.days[i].route.length,0)} Stopps</small></span><input type="checkbox" data-w="${k}" ${wi===0?'checked':''}></label><div class="tpDch">${o.i.map(i=>`<label><input type="checkbox" data-ci="${i}" data-wk="${k}" ${wi===0?'checked':''}>${WDS[pl.days[i].day.date.getDay()]} ${ddm(pl.days[i].day.date)} <small>${pl.days[i].route.length}</small></label>`).join('')}</div></div>`}).join('');
+    calCount()}
+  function calSync(k){const ds=qa(`#tpWeeks input[data-wk="${k}"]`),w=document.querySelector(`#tpWeeks input[data-w="${k}"]`);w.checked=ds.every(x=>x.checked)}
+  const calSel=()=>qa('#tpWeeks input[data-ci]:checked').map(x=>+x.dataset.ci);
+  function calCount(){const n=calSel().length,t=n?` (${n} ${n===1?'Tag':'Tage'})`:'';['tpIcs','tpWrite'].forEach(id=>{$(id).disabled=!n});
+    $('tpIcs').textContent='Kalender herunterladen'+t;$('tpWrite').textContent='In Auftragsmappe eintragen'+t;$('tpStOut').disabled=!T.plan}
+  const VTZ=['BEGIN:VTIMEZONE','TZID:Europe/Berlin','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+  const fold=l=>{if(l.length<=70)return l;const o=[];for(let i=0;i<l.length;i+=60)o.push((i?' ':'')+l.slice(i,i+60));return o.join('\r\n')};
+  const uidOf=a=>(a.termin&&a.termin.uid)||`tp-${a.id}@auftragsmappe`;
+  function buildIcs(sel){const pl=T.plan,P=T.P;readForm();
+    const Lx=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe Tourenplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Tourenplan',...VTZ];
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const dt=(d,m)=>dkey(d).replace(/-/g,'')+'T'+fmt(m).replace(':','')+'00';
+    const ev=(d,s,e,uid,sum,loc,desc,tr)=>{Lx.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Berlin:'+dt(d,s),'DTEND;TZID=Europe/Berlin:'+dt(d,Math.max(e,s+1)),'SUMMARY:'+icsEscape(sum));if(loc)Lx.push('LOCATION:'+icsEscape(loc));if(desc)Lx.push('DESCRIPTION:'+icsEscape(desc));Lx.push('TRANSP:'+(tr?'TRANSPARENT':'OPAQUE'),'END:VEVENT')};
+    for(const i of sel){const d=pl.days[i],s=d.s,D0=d.day.date,dk=dkey(D0).replace(/-/g,'');
+      const lunch=()=>{if(C.icsLunch&&s.lunch)ev(D0,s.lunch.s,s.lunch.e,`tp-${dk}-pause@auftragsmappe`,'Mittagspause','','',false)};
+      s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)lunch();
+        if(C.icsDrive)ev(D0,x.arr-x.wait-x.dr,x.arr-x.wait,`tp-${dk}-f${j}@auftragsmappe`,`Fahrt (${Math.round(x.dr)} min)`,'','',true);
+        const desc=[a.kundenname&&'Kunde: '+a.kundenname,a.telefonnummer&&'Telefon: '+a.telefonnummer,'Vorgang: '+typOf(a),a.zaehlerplatzId&&'Zählerplatz: '+a.zaehlerplatzId,a.zaehler&&'Zähler: '+a.zaehler,a.auftragsnummer&&'Auftrag: '+a.auftragsnummer,'Kundentermin: '+(TERM[x.k]?'ja':'nein'),TERM[x.k]&&FIX[x.k]==null&&pl.c.fen?'Zeitfenster Kunde: '+fenster(x,d.day.from):'',a.kommentar&&'Notiz: '+a.kommentar,`Navigation: https://www.google.com/maps/dir/?api=1&destination=${P[x.k].lat.toFixed(5)},${P[x.k].lon.toFixed(5)}`].filter(Boolean).join('\n');
+        ev(D0,x.arr,x.end,uidOf(a),`${j+1}. ${typOf(a)} – ${nameOf(a)}${TERM[x.k]?'':' (ohne Termin)'}`,a.adresse||'',desc,C.icsFree&&!TERM[x.k])});
+      if(s.lunch&&s.lunch.at===s.st.length)lunch();
+      if(C.icsDrive)ev(D0,s.home-s.drh,s.home,`tp-${dk}-heim@auftragsmappe`,`Heimfahrt (${Math.round(s.drh)} min)`,'','',true)}
+    Lx.push('END:VCALENDAR');return Lx.map(fold).join('\r\n')+'\r\n'}
+  function dlIcs(sel){if(!sel.length||sel[0]<0)return;const pl=T.plan,a=dkey(pl.days[sel[0]].day.date),b=dkey(pl.days[sel[sel.length-1]].day.date);
+    const blob=new Blob([buildIcs(sel)],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');
+    l.href=u;l.download=`Tourenplan_${a}${a!==b?'_bis_'+b:''}.ics`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    showToast('Kalenderdatei heruntergeladen – öffnen, um sie in den Kalender zu übernehmen')}
+
+  /* ---------- In die Mappe schreiben ---------- */
+  function todoFor(sel){const pl=T.plan,P=T.P,todo=[];sel.forEach(i=>{const d=pl.days[i];d.s.st.forEach(x=>{if(FIX[x.k]==null)todo.push({a:P[x.k].a,d,x})})});return todo}
+  function askWrite(sel){const todo=todoFor(sel);if(!todo.length){showToast('Keine neuen Termine in der Auswahl');return}
+    const nT=todo.filter(o=>TERM[o.x.k]).length;
+    $('tpConfTxt').innerHTML=`<b>${todo.length} Aufträge</b> bekommen ihren geplanten Termin.<br>${nT} mit Kundentermin → Status „Termin vereinbart“ (mit Zeitfenster).<br>${todo.length-nT} ohne Termin behalten ihren Status.<br><span class="igMut">Danach kurz „Rückgängig“ möglich.</span>`;
+    T.confirmFn=()=>writeBack(todo);closeSh('tpShOut');openSh('tpShConf')}
+  function writeBack(todo){const pl=T.plan;
+    const snap=todo.map(o=>({id:o.a.id,termin:o.a.termin?JSON.parse(JSON.stringify(o.a.termin)):null,status:o.a.status,hl:o.a.history.length}));
+    todo.forEach(({a,d,x})=>{const dateIso=dkey(d.day.date),time=fmt(x.arr),old=a.termin?`${a.termin.date} ${a.termin.time}`:'';
+      a.termin={dateIso,date:fmtDateDe(dateIso),time,duration:DUR[x.k],uid:uidOf(a),sequence:a.termin&&typeof a.termin.sequence==='number'?a.termin.sequence+1:0,quelle:'tourenplan',fenster:TERM[x.k]&&pl.c.fen?fenster(x,d.day.from):'',kundentermin:!!TERM[x.k]};
+      a.history.push({ts:nowIso(),field:'termin',old,new:`${a.termin.date} ${a.termin.time} (Tourenplan${a.termin.fenster?', Fenster '+a.termin.fenster:''})`});
+      if(TERM[x.k]&&(a.status==='offen'||a.status==='warte_planung')){a.history.push({ts:nowIso(),field:'status',old:STATUS[a.status].label,new:STATUS.termin_vereinbart.label});a.status='termin_vereinbart'}});
+    saveAuftraege();render();renderSummary();
+    showToast(`${todo.length} Termine in die Auftragsmappe eingetragen`,()=>{snap.forEach(s=>{const a=auftraege.find(x=>x.id===s.id);if(!a)return;a.termin=s.termin;a.status=s.status;a.history.length=s.hl});saveAuftraege();render();renderSummary();showToast('Rückgängig gemacht')})}
+
+  function exportXls(){if(typeof XLSX==='undefined'||!T.plan)return;const pl=T.plan,P=T.P,rows=[];
+    pl.days.forEach((d,i)=>d.s.st.forEach((x,j)=>{const a=P[x.k].a;rows.push({Datum:fmtDateDe(dkey(d.day.date)),Wochentag:WDL[d.day.date.getDay()],'Tag-Nr':i+1,Reihenfolge:j+1,Ankunft:fmt(x.arr),Ende:fmt(x.end),'Zeitfenster Kunde':TERM[x.k]&&FIX[x.k]==null?fenster(x,d.day.from):'','Fahrzeit (min)':Math.round(x.dr),'Strecke (km)':+x.km.toFixed(1),Vorgang:typOf(a),Kunde:nameOf(a),Telefon:a.telefonnummer||'','E-Mail':a.email||'',Adresse:a.adresse||'','Zählerplatz-ID':a.zaehlerplatzId||'',Auftragsnummer:a.auftragsnummer||'',Kundentermin:TERM[x.k]?'ja':'nein',Vorrang:PRIO[x.k]?'ja':'','Fester Termin':FIX[x.k]!=null?'ja':'','Dauer (min)':DUR[x.k]})}));
+    const days=pl.days.map((d,i)=>({'Tag-Nr':i+1,Datum:fmtDateDe(dkey(d.day.date)),Wochentag:WDL[d.day.date.getDay()],Abfahrt:fmt(d.day.from),Mittagspause:d.s.lunch?fmt(d.s.lunch.s)+'–'+fmt(d.s.lunch.e):'',Rückkehr:fmt(d.s.home),Stopps:d.route.length,'Fahrzeit (min)':Math.round(d.s.drive),'Strecke (km)':Math.round(d.s.dist),'Google Maps':gmaps(d)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Tourenplan');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(days),'Tage');XLSX.writeFile(wb,`Tourenplan_${new Date().toISOString().slice(0,10)}.xlsx`)}
+
+  /* ---------- öffentlich ---------- */
+  async function show(){
+    if(!T.built){T.built=true;const s=document.createElement('style');s.id='tp-style';s.textContent=CSS;document.head.appendChild(s);await loadCfg();skeleton();fillForm()}
+    renderSource();if(!T.plan&&!(C.home&&C.home.key===homeKey()))setTimeout(()=>{if(currentTab==='tour'&&!C.str)openSh('tpShSet')},250);
+    if(T.plan&&T.map)setTimeout(()=>T.map.invalidateSize(),60);
+  }
+  return { show };
+})();
 
 /* ---------------------------------------------------------------
    Init
