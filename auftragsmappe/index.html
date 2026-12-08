@@ -757,6 +757,62 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .leaflet-popup-content .amPop .s{color:#666;font-size:12px;margin-top:2px}
 .leaflet-popup-content .amPop .btns{display:flex;gap:6px;margin-top:10px}
 .leaflet-popup-content .amPop .btns button{flex:1}
+/* Detail: fixierter Kopf, Kreise, Anzeige */
+.amDet .modal-head{position:sticky;top:0;z-index:6;background:var(--tb-sheet);border-bottom:1px solid var(--tb-edge)!important}
+.amDet .modal-head h3 small{font-weight:500;font-size:13px;color:var(--tb-dim);white-space:normal}
+.amTopChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.amTopChips .amStat{cursor:pointer;font-size:13px;padding:5px 12px}
+.amTopChips .amChip{font-size:12.5px;padding:4px 10px}
+.amCircles{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 2px;padding:2px 14px 6px;scroll-snap-type:x proximity}
+.amCircles::-webkit-scrollbar{display:none}
+.amCircles .amAct{flex:0 0 68px;scroll-snap-align:start}
+.amAct i{position:relative}
+.amAct.st i{background:transparent;box-shadow:inset 0 0 0 3px var(--c)}
+.amAct.st i::after{content:"";width:16px;height:16px;border-radius:50%;background:var(--c)}
+.amAct.st svg{display:none}
+.amAct.on i{background:var(--tb-acc);color:var(--tb-on-acc)}
+.amDet .amKV{min-height:44px}
+.amDet .amKV .v small{display:block;color:var(--tb-dim);font-size:12.5px}
+.amNoteTxt{font-size:15px;line-height:1.45;white-space:pre-line;padding:10px 0;border-bottom:1px solid var(--tb-edge);overflow-wrap:anywhere}
+.amDet #photoArea .settings-row button[onclick^="triggerPhotoCapture"]{display:none}
+.amDet #photoArea .hint{display:none}
+.amEmpty{color:var(--tb-dim);font-size:14px;padding:6px 0}
+.amNoPhoto{display:none}.amDet .amNoPhoto{display:block}
+/* Auswahl-Fenster (über allem) */
+.amSheetBg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.amSheetBg.open{opacity:1}
+.amSheetBox{background:var(--tb-sheet);color:var(--tb-text);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .2s}
+.amSheetBg.open .amSheetBox{transform:none}
+@media(min-width:701px){.amSheetBg{align-items:center}.amSheetBox{border-radius:16px}}
+.amSheetHd{position:sticky;top:0;background:var(--tb-sheet);display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px;z-index:2}
+.amSheetHd b{font-size:17px}
+.amSheetHd .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:36px;height:4px;border-radius:2px;background:var(--tb-edge)}
+.amSheetX{width:36px;height:36px;border-radius:50%;border:0;background:var(--tb-panel2);color:var(--tb-text);display:grid;place-items:center;cursor:pointer}
+.amSheetX svg{width:18px;height:18px}
+.amPickList{display:flex;flex-direction:column}
+.amPickIt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);font:inherit;font-size:16px;min-height:52px;padding:10px 4px;cursor:pointer}
+.amPickIt:last-child{border-bottom:0}
+.amPickIt i{width:12px;height:12px;border-radius:50%;flex:none}
+.amPickIt span{flex:1;min-width:0}
+.amPickIt small{display:block;color:var(--tb-dim);font-size:13px;margin-top:1px}
+.amPickIt svg{width:20px;height:20px;color:var(--tb-acc);flex:none}
+.amPickIt.on{font-weight:700}
+.amSheetSec{font-size:13px;font-weight:700;color:var(--tb-dim);margin:16px 0 8px}
+.amSheetSec:first-child{margin-top:2px}
+.amQuickRow{display:flex;flex-wrap:wrap;gap:8px}
+.amQuickRow button{flex:1 1 auto}
+.amSheetBox .amFld{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13px;color:var(--tb-dim)}
+.amSheetBox input,.amSheetBox textarea{font:inherit;font-size:16px;color:var(--tb-text);background:var(--tb-inset);border:1px solid var(--tb-edge);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.amSheetBox textarea{min-height:120px;line-height:1.4}
+.amSheetBox .row2{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+.amSheetBtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.amSheetBtns .btn{width:100%;justify-content:center;min-height:46px;font-size:15px}
+/* Dropdown-Ersatz */
+select.amHiddenSel{display:none!important}
+.amSelBtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;text-align:left;font:inherit;font-size:15px;color:var(--tb-text);background:var(--tb-inset);border:1px solid var(--tb-edge);border-radius:10px;padding:8px 12px;cursor:pointer}
+.amSelBtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amSelBtn svg{width:16px;height:16px;flex:none;color:var(--tb-dim)}
+.amSelBtn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -1288,6 +1344,7 @@ function photoAreaHtml(id, photos, type, elementId){
       ${p.koordinaten ? `<a href="#" onclick="navigateToCoords(${p.koordinaten.lat},${p.koordinaten.lon});return false" style="display:block;text-align:center;font-size:11px;color:var(--teal-deep);margin-top:4px;text-decoration:underline">${fmtCoords(p.koordinaten)}${p.genauigkeit ? ` (±${p.genauigkeit}m)` : ''}</a>` : ''}
     </div>`).join('');
   return `
+    ${photos.length ? '' : '<div class="amEmpty amNoPhoto">Keine Fotos – über den Kreis „Foto“ aufnehmen</div>'}
     <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px">${thumbs}</div>
     <div class="settings-row">
       <button class="btn small" onclick="triggerPhotoCapture('${id}', '${type}', '${elementId}')">${photos.length ? 'Foto hinzufügen' : 'Foto aufnehmen'}</button>
@@ -2567,6 +2624,7 @@ function showModal(innerHtml){
 function closeModal(){
   const el = document.getElementById('activeModalBackdrop');
   if(el) el.remove();
+  if(typeof amSheetClose === 'function') amSheetClose();
 }
 function escapeHtml(s){
   return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4680,61 +4738,67 @@ function openAuftragEditModal(id){
   const a = auftraege.find(x => x.id === id);
   if(!a) return;
   const kv = (label, inner) => `<div class="amKV"><span>${label}</span>${inner}</div>`;
-  const val = v => `<span class="v">${v ? escapeHtml(v) : '<span class="muted">–</span>'}</span>`;
+  const val = (v, sub) => `<span class="v">${v ? escapeHtml(v) : '<span class="muted">–</span>'}${sub ? `<small>${sub}</small>` : ''}</span>`;
   const tel = a.telefonnummer || '';
-  const safeTel = tel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const wv = a.wiedervorlage;
+  const wvTxt = wv ? `${wv.art === 'wiedervorlage' ? 'Wiedervorlage' : 'Rückruf'} ${fmtDateDe(wv.datum)} ${wv.zeit||''}` : '';
+  const sc = STATUS_COLOR[a.status] || '#8e8e93';
+  const circ = (cls, ico, lb, js, style) => `<button type="button" class="amAct ${cls||''}" onclick="${js}" ${style ? `style="${style}"` : ''}><i>${ico}</i>${lb}</button>`;
+  const customVals = (settings.customFields||[]).map(cf => kv(escapeHtml(cf.label), val(a.customFields ? a.customFields[cf.key] : ''))).join('');
   showModal(`
-    <div class="amDet">
+    <div class="amDet" data-id="${a.id}">
     <div class="modal-head">
-      <h3>${escapeHtml(a.kundenname || 'Ohne Kundenname')}<small>${escapeHtml(a.vorgang || a.auftragsbeschreibung || '')}</small></h3>
+      <h3>${escapeHtml(a.kundenname || 'Ohne Kundenname')}<small>${escapeHtml(a.adresse || 'Keine Adresse')}</small></h3>
       <button class="close-x" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div class="amHero">${amStatusPill(a.status)}${a.termin ? `<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date)} · ${escapeHtml(a.termin.time)}${a.termin.fenster ? ' · Fenster ' + escapeHtml(a.termin.fenster) : ''}</span>` : ''}${a.wiedervorlage ? `<span class="amChip">${AMI.phone}Rückruf ${escapeHtml(fmtDateDe(a.wiedervorlage.datum))} ${escapeHtml(a.wiedervorlage.zeit||'')}</span>` : ''}</div>
+      <div class="amTopChips">
+        <span class="amStat" style="--c:${sc}" onclick="amDetStatus('${a.id}')">${escapeHtml(STATUS_SHORT[a.status] || STATUS[a.status].label)}</span>
+        ${a.zaehler ? `<span class="amChip"><span class="amMono" style="font-size:12.5px">Zähler ${escapeHtml(a.zaehler)}</span></span>` : ''}
+        ${a.termin ? `<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date.slice(0,6))} ${escapeHtml(a.termin.time)}</span>` : ''}
+        ${wv ? `<span class="amChip ${wv.datum <= amIso(new Date()) ? 'warn' : ''}">${AMI.phone}${escapeHtml(wvTxt)}</span>` : ''}
+      </div>
 
-      <div class="amActs">
-        ${tel ? `<a class="amAct" href="${telHref(tel)}"><i>${AMI.phone}</i>Anrufen</a>` : `<button class="amAct" onclick="searchPhoneForAuftrag('${a.id}')"><i>${AMI.search}</i>Nr. suchen</button>`}
-        <button class="amAct ${a.koordinaten || a.adresse ? '' : 'off'}" onclick="navigateToAuftrag('${a.id}')"><i>${AMI.nav}</i>Route</button>
-        <button class="amAct" onclick="openTerminModal('${a.id}')"><i>${AMI.cal}</i>Termin</button>
-        <button class="amAct" onclick="triggerPhotoCapture('${a.id}','auftrag','photoArea')"><i>${AMI.cam}</i>Foto</button>
-        <button class="amAct" onclick="document.getElementById('amHistSec').scrollIntoView({behavior:'smooth'})"><i>${AMI.hist}</i>Verlauf</button>
+      <div class="amCircles">
+        ${circ('st', '', 'Status', `amDetStatus('${a.id}')`, `--c:${sc}`)}
+        ${tel ? `<a class="amAct" href="${telHref(tel)}"><i>${AMI.phone}</i>Anrufen</a>` : circ('', AMI.search, 'Nr. suchen', `searchPhoneForAuftrag('${a.id}')`)}
+        ${circ(a.termin || wv ? 'on' : '', AMI.cal, 'Termin', `amDetTermin('${a.id}')`)}
+        ${circ(a.koordinaten || a.adresse ? '' : 'off', AMI.nav, 'Route', `navigateToAuftrag('${a.id}')`)}
+        ${circ('', AMI.cam, 'Foto', `triggerPhotoCapture('${a.id}','auftrag','photoArea')`)}
+        ${circ(a.kommentar ? 'on' : '', AMI.note, 'Notiz', `amDetNotiz('${a.id}')`)}
+        ${circ('', amSvg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), 'Bearbeiten', `amDetEdit('${a.id}')`)}
+        ${circ('', AMI.gps, 'Position', `amDetPos('${a.id}')`)}
+        ${circ('', amSvg('<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'), 'Mehr', `amDetMore('${a.id}')`)}
       </div>
 
       <div class="amSecT">Übersicht</div>
       ${kv('Kunde', val(a.kundenname))}
       ${kv('Adresse', val(a.adresse))}
-      ${kv('Standort', `<input class="cell-input" type="text" value="${escapeHtml(a.standort||'')}" list="standortSuggestions" placeholder="z. B. Keller" onchange="updateAuftragField('${a.id}','standort', this.value)">`)}
+      ${kv('Standort', val(a.standort))}
       ${kv('Vorgang', val(a.vorgang))}
       ${a.auftragsbeschreibung && a.auftragsbeschreibung !== a.vorgang ? kv('Beschreibung', val(a.auftragsbeschreibung)) : ''}
-      ${kv('Status', `<select id="edit_status" onchange="onEditStatusChange('${a.id}', this.value)">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===a.status?'selected':''}>${v.label}</option>`).join('')}</select>`)}
+      ${kv('Status', val(STATUS[a.status].label))}
 
-      <div class="amSecT">Notiz <button type="button" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')">Diktieren</button></div>
-      <div class="amNote"><textarea id="edit_kommentar" rows="3" placeholder="z. B. Schlüssel beim Nachbarn">${escapeHtml(a.kommentar||'')}</textarea>${fieldUpdateHint(a, 'kommentar')}</div>
+      <div class="amSecT">Notiz</div>
+      ${a.kommentar ? `<div class="amNoteTxt">${escapeHtml(a.kommentar)}</div>${fieldUpdateHint(a, 'kommentar')}` : '<div class="amEmpty">Keine Notiz</div>'}
 
       <div class="amSecT">Fotos</div>
       <div id="photoArea">Lädt…</div>
 
       <div class="amSecT">Kontakt</div>
-      ${kv('Telefon', `<div class="in"><input type="tel" id="edit_telefonnummer_display" value="${escapeHtml(tel)}" placeholder="–" onchange="updateAuftragField('${a.id}','telefonnummer', this.value)">${tel ? `<button class="amIb" onclick="copyPhoneNumber('${safeTel}')" title="Kopieren">${AMI.copy}</button>` : `<button class="amIb" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web suchen">${AMI.search}</button>`}</div>`)}
-      ${fieldUpdateHint(a, 'telefonnummer')}
-      ${a.email ? kv('E-Mail', `<a class="v" href="mailto:${escapeHtml(a.email)}" style="color:var(--tb-blue)">${escapeHtml(a.email)}</a>`) : ''}
+      ${kv('Telefon', val(tel))}
+      ${kv('E-Mail', a.email ? `<a class="v" href="mailto:${escapeHtml(a.email)}" style="color:var(--tb-blue)">${escapeHtml(a.email)}</a>` : val(''))}
 
-      <div class="amSecT">Termin und Rückruf</div>
-      ${kv('Termin', `<div class="in"><span class="v" style="flex:1">${a.termin ? escapeHtml(a.termin.date + ' · ' + a.termin.time) + (a.termin.fenster ? '<br><span class="muted" style="font-size:13px">Fenster ' + escapeHtml(a.termin.fenster) + '</span>' : '') : '<span class="muted">noch keiner</span>'}</span><button class="btn small" onclick="openTerminModal('${a.id}')">${a.termin ? 'Ändern' : 'Festlegen'}</button></div>`)}
-      ${kv('Inbetrieb&shy;nahme', `<input type="date" id="edit_inbetriebnahmeDatum" value="${escapeHtml(a.inbetriebnahmeDatum||'')}">`)}
-      <div class="amQuick">
-        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 2)">Rückruf +2 Tage</button>
-        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 7)">+1 Woche</button>
-        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 14)">+2 Wochen</button>
-      </div>
-      ${kv('Rückruf', `<div class="in"><input type="date" id="edit_wiedervorlage_datum" value="${escapeHtml(a.wiedervorlage ? a.wiedervorlage.datum : '')}"><input type="time" id="edit_wiedervorlage_zeit" value="${escapeHtml(a.wiedervorlage ? (a.wiedervorlage.zeit||'09:00') : '09:00')}" style="max-width:96px"><button class="amIb" onclick="saveWiedervorlageFromModal('${a.id}')" title="Speichern">${AMI.check}</button>${a.wiedervorlage ? `<button class="amIb" onclick="clearWiedervorlage('${a.id}')" title="Entfernen">${AMI.trash}</button>` : ''}</div>`)}
+      <div class="amSecT">Termine</div>
+      ${kv('Termin', val(a.termin ? a.termin.date + ' · ' + a.termin.time : '', a.termin && a.termin.fenster ? 'Fenster ' + escapeHtml(a.termin.fenster) : ''))}
+      ${kv(wv && wv.art === 'wiedervorlage' ? 'Wieder&shy;vorlage' : 'Rückruf', val(wv ? fmtDateDe(wv.datum) + ' · ' + (wv.zeit||'') : ''))}
+      ${kv('Inbetrieb&shy;nahme', val(a.inbetriebnahmeDatum ? fmtDateDe(a.inbetriebnahmeDatum) : ''))}
 
       <div class="amSecT">Zähler und Position</div>
-      ${kv('Zähler', `<div class="in"><span class="v amMono" style="flex:1">${a.zaehler ? escapeHtml(a.zaehler) : '<span class="muted">–</span>'}</span><button class="amIb" onclick="openZaehlerWechselModal('${a.id}')" title="Zähler wechseln">${AMI.swap}</button></div>`)}
+      ${kv('Zähler', `<span class="v amMono">${a.zaehler ? escapeHtml(a.zaehler) : '<span class="muted">–</span>'}</span>`)}
       ${a.bauform ? kv('Bauform', val(a.bauform)) : ''}
-      ${kv('Position', `<div class="in"><input type="text" id="edit_koordinaten_display" class="amMono" value="${escapeHtml(fmtCoords(a.koordinaten))}" onchange="updateAuftragCoords('${a.id}', this.value)" placeholder="52.130, 11.630"><button class="amIb" onclick="captureGpsForAuftrag('${a.id}')" title="Aktuellen Standort übernehmen">${AMI.gps}</button></div>`)}
-      ${a.koordinatenAktualisiertAm || a.koordinatenQuelle ? `<p class="hint" style="margin:4px 0 0">${[a.koordinatenQuelle ? koordinatenQuelleDot(a.koordinatenQuelle, true) : '', a.koordinatenAktualisiertAm ? 'aktualisiert am ' + escapeHtml(a.koordinatenAktualisiertAm) : '', a.koordinatenGenauigkeit ? '±' + a.koordinatenGenauigkeit + ' m' : ''].filter(Boolean).join(' · ')}</p>` : ''}
-      ${renderCustomFieldInputs(a)}
+      ${kv('Position', `<span class="v amMono">${a.koordinaten ? escapeHtml(fmtCoords(a.koordinaten)) : '<span class="muted">–</span>'}${a.koordinatenQuelle || a.koordinatenAktualisiertAm ? `<small style="font-family:-apple-system,system-ui,sans-serif">${[a.koordinatenQuelle ? koordinatenQuelleDot(a.koordinatenQuelle, true) : '', a.koordinatenAktualisiertAm ? 'aktualisiert am ' + escapeHtml(a.koordinatenAktualisiertAm) : '', a.koordinatenGenauigkeit ? '±' + a.koordinatenGenauigkeit + ' m' : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>`)}
+      ${customVals}
 
       <div class="amSecT" id="amHistSec">Verlauf</div>
       ${historyHtml(a.history, 6, `openAuftragHistory('${a.id}')`)}
@@ -4744,16 +4808,166 @@ function openAuftragEditModal(id){
         ${kv('Zählerplatz-ID', `<span class="v amMono">${escapeHtml(a.zaehlerplatzId||'–')}</span>`)}
         ${a.auftragsnummer ? kv('Auftragsnr.', `<span class="v amMono">${escapeHtml(a.auftragsnummer)}</span>`) : ''}
         ${a.importedAt ? kv('Importiert', val(fmtTs(a.importedAt))) : ''}
-        <div class="amQuick"><button class="btn small" onclick="jumpToAdressbuch('${a.adrEntryId}')">Anlage öffnen</button></div>
       </details>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost" onclick="closeModal()">Schließen</button>
-      <button class="btn primary" onclick="saveAuftragEditModal('${a.id}')">Speichern</button>
     </div>
     </div>
   `);
   refreshPhotoArea(id);
+}
+
+/* Auswahl-Fenster (liegt über Detailansicht und Modalen) */
+function amSheetOpen(title, body){
+  amSheetClose();
+  const el = document.createElement('div');
+  el.className = 'amSheetBg'; el.id = 'amSheet';
+  el.innerHTML = `<div class="amSheetBox" role="dialog" aria-label="${escapeHtml(title)}"><div class="amSheetHd"><i class="grab"></i><b>${escapeHtml(title)}</b><button type="button" class="amSheetX" onclick="amSheetClose()" aria-label="Schließen">${AMI.x}</button></div><div class="amSheetBd">${body}</div></div>`;
+  el.addEventListener('click', e => { if(e.target === el) amSheetClose(); });
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('open'));
+  return el;
+}
+function amSheetClose(){ const el = document.getElementById('amSheet'); if(el) el.remove(); }
+function amPick(title, options, current, onPick){
+  const el = amSheetOpen(title, `<div class="amPickList">${options.map((o,i) => `<button type="button" class="amPickIt ${o.value===current?'on':''}" data-i="${i}">${o.color ? `<i style="background:${o.color}"></i>` : ''}<span>${escapeHtml(o.label)}${o.hint ? `<small>${escapeHtml(o.hint)}</small>` : ''}</span>${o.value===current ? AMI.check : ''}</button>`).join('')}</div>`);
+  el.querySelectorAll('.amPickIt').forEach(b => b.addEventListener('click', () => { const o = options[+b.dataset.i]; amSheetClose(); onPick(o.value); }));
+}
+/* Jedes Dropdown öffnet ein Auswahl-Fenster statt der Systemliste */
+function amSelLabel(sel){
+  if(sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+  const lab = sel.closest('label');
+  if(lab){ const t = Array.from(lab.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(' ').trim(); if(t) return t; }
+  const fld = sel.closest('.field, .igFld, .amKV');
+  const l2 = fld && fld.querySelector('label, span');
+  if(l2 && l2.textContent.trim() && !l2.contains(sel)) return l2.textContent.trim();
+  return 'Bitte wählen';
+}
+function amEnhanceSelect(sel){
+  if(sel.dataset.amEnh || sel.multiple || sel.size > 1 || sel.dataset.native) return;
+  sel.dataset.amEnh = '1';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'amSelBtn';
+  if(sel.style.width) btn.style.width = sel.style.width;
+  if(sel.style.maxWidth) btn.style.maxWidth = sel.style.maxWidth;
+  if(sel.style.flex) btn.style.flex = sel.style.flex;
+  const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${escapeHtml(o ? o.textContent : '–')}</span>${amSvg('<path d="M7 10l5 5 5-5"/>')}`; btn.disabled = sel.disabled; };
+  sync();
+  btn.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const opts = Array.from(sel.options).filter(o => !o.disabled || o.selected).map(o => ({ value:o.value, label:o.textContent, color: STATUS_COLOR[o.value] && STATUS[o.value] ? STATUS_COLOR[o.value] : '' }));
+    amPick(amSelLabel(sel), opts, sel.value, v => { if(v === sel.value) return; sel.value = v; sync(); sel.dispatchEvent(new Event('input', { bubbles:true })); sel.dispatchEvent(new Event('change', { bubbles:true })); });
+  });
+  sel.addEventListener('change', sync);
+  sel.classList.add('amHiddenSel');
+  sel.insertAdjacentElement('afterend', btn);
+}
+(function(){
+  const scan = root => { if(root.querySelectorAll) root.querySelectorAll('select').forEach(amEnhanceSelect); if(root.tagName === 'SELECT') amEnhanceSelect(root); };
+  const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) scan(n); })));
+  const start = () => { scan(document.body); mo.observe(document.body, { childList:true, subtree:true }); };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+/* Detailansicht neu zeichnen (Scrollposition bleibt) */
+function amRefreshDetail(id){
+  const m = document.querySelector('#activeModalBackdrop .amDet');
+  if(!m || m.dataset.id !== id) return;
+  const sc = m.closest('.modal'), top = sc ? sc.scrollTop : 0;
+  openAuftragEditModal(id);
+  const sc2 = document.querySelector('#activeModalBackdrop .modal');
+  if(sc2) sc2.scrollTop = top;
+}
+function amDetStatus(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  amPick('Status', Object.entries(STATUS).map(([k,v]) => ({ value:k, label:v.label, color:STATUS_COLOR[k] })), a.status, v => {
+    setStatus(id, v);
+    if(!document.querySelector('#activeModalBackdrop .amDet')) return;
+    amRefreshDetail(id);
+    if(v === 'termin_vereinbart' && !a.termin) openTerminModal(id);
+  });
+}
+function amIso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function amSetWv(id, days, zeit, art){
+  const d = new Date(); d.setDate(d.getDate() + days);
+  amSaveWv(id, amIso(d), zeit, art);
+}
+function amSaveWv(id, datum, zeit, art){
+  if(!datum){ showToast('Bitte ein Datum wählen'); return; }
+  saveWiedervorlage(id, datum, zeit || '09:00');
+  const a = auftraege.find(x => x.id === id);
+  if(a && a.wiedervorlage){ a.wiedervorlage.art = art; saveAuftraege(); }
+  amSheetClose(); amRefreshDetail(id);
+}
+function amDetTermin(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  const wv = a.wiedervorlage;
+  amSheetOpen('Termin, Rückruf, Wiedervorlage', `
+    <div class="amSheetSec">Termin mit dem Kunden</div>
+    ${a.termin ? `<p style="margin:0 0 8px">Aktuell: <b>${escapeHtml(a.termin.date)} · ${escapeHtml(a.termin.time)}</b>${a.termin.fenster ? ' · Fenster ' + escapeHtml(a.termin.fenster) : ''}</p>` : ''}
+    <div class="amQuickRow"><button type="button" class="btn primary" onclick="amSheetClose();openTerminModal('${id}')">${a.termin ? 'Termin ändern' : 'Termin festlegen'}</button></div>
+    <div class="amSheetSec">Ich rufe zurück</div>
+    <div class="amQuickRow">
+      <button type="button" class="btn" onclick="amSetWv('${id}',0,'${String(Math.min(18, new Date().getHours()+2)).padStart(2,'0')}:00','rueckruf')">Heute später</button>
+      <button type="button" class="btn" onclick="amSetWv('${id}',1,'09:00','rueckruf')">Morgen 9 Uhr</button>
+      <button type="button" class="btn" onclick="amSetWv('${id}',2,'09:00','rueckruf')">In 2 Tagen</button>
+    </div>
+    <div class="amSheetSec">Wiedervorlage</div>
+    <div class="amQuickRow">
+      <button type="button" class="btn" onclick="amSetWv('${id}',7,'09:00','wiedervorlage')">In 1 Woche</button>
+      <button type="button" class="btn" onclick="amSetWv('${id}',14,'09:00','wiedervorlage')">In 2 Wochen</button>
+      <button type="button" class="btn" onclick="amSetWv('${id}',30,'09:00','wiedervorlage')">In 1 Monat</button>
+    </div>
+    <div class="amSheetSec">Eigenes Datum</div>
+    <div class="row2"><input type="date" id="amWvD" value="${escapeHtml(wv ? wv.datum : '')}"><input type="time" id="amWvT" value="${escapeHtml(wv ? (wv.zeit||'09:00') : '09:00')}"></div>
+    <div class="amQuickRow" style="margin-top:8px">
+      <button type="button" class="btn" onclick="amSaveWv('${id}',document.getElementById('amWvD').value,document.getElementById('amWvT').value,'rueckruf')">Als Rückruf</button>
+      <button type="button" class="btn" onclick="amSaveWv('${id}',document.getElementById('amWvD').value,document.getElementById('amWvT').value,'wiedervorlage')">Als Wiedervorlage</button>
+    </div>
+    <div class="amSheetSec">Kunde</div>
+    <div class="amQuickRow">
+      <button type="button" class="btn" onclick="amSheetClose();setStatus('${id}','kunde_rueckmeldung');amRefreshDetail('${id}')">Kunde meldet sich selbst</button>
+      ${wv ? `<button type="button" class="btn ghost" onclick="clearWiedervorlage('${id}');amSheetClose();amRefreshDetail('${id}')">Erinnerung entfernen</button>` : ''}
+    </div>`);
+}
+function amDetNotiz(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  amSheetOpen('Notiz', `<textarea id="edit_kommentar" placeholder="z. B. Schlüssel beim Nachbarn">${escapeHtml(a.kommentar||'')}</textarea>
+    <div class="amSheetBtns"><button type="button" class="btn primary" onclick="updateAuftragField('${id}','kommentar',document.getElementById('edit_kommentar').value);amSheetClose();render();amRefreshDetail('${id}')">Speichern</button>
+    <button type="button" class="btn" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')">Diktieren</button></div>`);
+  setTimeout(() => { const t = document.getElementById('edit_kommentar'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 250);
+}
+function amDetPos(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  amSheetOpen('Position', `
+    <div class="amSheetBtns" style="margin-top:0"><button type="button" class="btn primary" onclick="amSheetClose();captureGpsForAuftrag('${id}');setTimeout(()=>amRefreshDetail('${id}'),1500)">Aktuellen Standort übernehmen</button></div>
+    <label class="amFld">Koordinaten von Hand<input type="text" id="amPosIn" inputmode="decimal" value="${escapeHtml(fmtCoords(a.koordinaten))}" placeholder="52.130, 11.630"></label>
+    <div class="amSheetBtns"><button type="button" class="btn" onclick="updateAuftragCoords('${id}',document.getElementById('amPosIn').value);amSheetClose();render();amRefreshDetail('${id}')">Koordinaten speichern</button></div>`);
+}
+function amDetEdit(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  const f = (lab, key, type, ph) => `<label class="amFld">${lab}<input type="${type||'text'}" data-k="${key}" value="${escapeHtml(a[key]||'')}" placeholder="${ph||''}"${key==='standort' ? ' list="standortSuggestions"' : ''}></label>`;
+  const cf = (settings.customFields||[]).map(c => `<label class="amFld">${escapeHtml(c.label)}<input type="text" data-cf="${escapeHtml(c.key)}" value="${escapeHtml(a.customFields ? (a.customFields[c.key]||'') : '')}"></label>`).join('');
+  amSheetOpen('Daten bearbeiten', `${f('Standort','standort','text','z. B. Keller')}${f('Telefon','telefonnummer','tel')}${f('E-Mail','email','email')}${f('Inbetriebnahme am','inbetriebnahmeDatum','date')}${cf}
+    <div class="amSheetBtns"><button type="button" class="btn primary" onclick="amDetEditSave('${id}')">Speichern</button></div>`);
+}
+function amDetEditSave(id){
+  document.querySelectorAll('#amSheet input[data-k]').forEach(i => updateAuftragField(id, i.dataset.k, i.value.trim(), true));
+  document.querySelectorAll('#amSheet input[data-cf]').forEach(i => updateCustomField(id, i.dataset.cf, i.value.trim(), true));
+  amSheetClose(); render(); amRefreshDetail(id); showToast('Gespeichert');
+}
+function amDetMore(id){
+  const a = auftraege.find(x => x.id === id); if(!a) return;
+  amPick('Weitere Aktionen', [
+    { value:'zaehler', label:'Zähler wechseln', hint: a.zaehler ? 'Bisher ' + a.zaehler : '' },
+    { value:'anlage', label:'Anlage öffnen' },
+    { value:'verlauf', label:'Ganzen Verlauf anzeigen' },
+    ...(a.telefonnummer ? [{ value:'kopie', label:'Telefonnummer kopieren', hint:a.telefonnummer }] : [{ value:'suche', label:'Telefonnummer im Web suchen' }])
+  ], null, v => {
+    if(v === 'zaehler') openZaehlerWechselModal(id);
+    else if(v === 'anlage') jumpToAdressbuch(a.adrEntryId);
+    else if(v === 'verlauf') openAuftragHistory(id);
+    else if(v === 'kopie') copyPhoneNumber(a.telefonnummer);
+    else if(v === 'suche') searchPhoneForAuftrag(id);
+  });
 }
 
 function onEditStatusChange(id, newStatus){
