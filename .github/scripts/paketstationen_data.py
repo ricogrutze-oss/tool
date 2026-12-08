@@ -1,53 +1,51 @@
 #!/usr/bin/env python3
-"""Lädt alle Paketautomaten, Paketshops und Postfilialen in Deutschland aus OpenStreetMap (Overpass)
+"""Liest alle Paketautomaten, Paketshops und Postfilialen in Deutschland aus dem OpenStreetMap-Auszug (Geofabrik,
+vorher mit osmium gefiltert und als GeoJSON-Sequenz exportiert, siehe Workflow paketstationen-data.yml)
 und legt sie als kleine Kacheln (0,5° x 0,5°) unter paketstationen/data/ ab.
 Die App lädt dann nur die Kacheln rund um den Standort vom eigenen Server – schnell und unabhängig davon,
 ob die öffentlichen Overpass-Server gerade überlastet sind.
-Aufruf im Repo-Hauptordner: python .github/scripts/paketstationen_data.py
-Schreibt nur, wenn sich die Daten geändert haben. Bricht ohne Änderung ab, wenn ein Bundesland nicht geladen werden kann."""
-import json, os, re, sys, time, math, shutil, datetime, urllib.request, urllib.parse
+Aufruf im Repo-Hauptordner: python .github/scripts/paketstationen_data.py stations.geojsonseq
+Schreibt nur, wenn sich die Daten geändert haben. Bricht ohne Änderung ab, wenn die Daten unplausibel wenige sind."""
+import json, os, re, sys, math, shutil, datetime
 
 ROOT = os.getcwd()
 OUT = os.path.join(ROOT, 'paketstationen', 'data')
-STATES = ['DE-BB', 'DE-BE', 'DE-BW', 'DE-BY', 'DE-HB', 'DE-HE', 'DE-HH', 'DE-MV',
-          'DE-NI', 'DE-NW', 'DE-RP', 'DE-SH', 'DE-SL', 'DE-SN', 'DE-ST', 'DE-TH']
-SERVERS = ['https://overpass-api.de/api/interpreter',
-           'https://overpass.private.coffee/api/interpreter',
-           'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-           'https://overpass.kumi.systems/api/interpreter']
-UA = 'Toolbox-Paketstationen/1.0 (+https://github.com/ricogrutze-oss/tool)'
-
 CARRIERS = [('DHL', r'\b(dhl|deutsche post|packstation|poststation|postfiliale|paketbox)\b'),
             ('Hermes', r'hermes'), ('DPD', r'\bdpd\b|pickup'), ('UPS', r'\bups\b'),
             ('GLS', r'\bgls\b'), ('Amazon', r'amazon')]
 
 
-def query(state):
-    q = (f'[out:json][timeout:600];area["ISO3166-2"="{state}"][admin_level=4]->.a;'
-         '(nwr["amenity"="parcel_locker"](area.a);nwr["amenity"="post_office"](area.a);nwr["post_office"](area.a););'
-         'out center tags;')
-    last = ''
-    for attempt in range(3):
-        for srv in SERVERS:
-            try:
-                req = urllib.request.Request(srv, data=urllib.parse.urlencode({'data': q}).encode(),
-                                             headers={'User-Agent': UA})
-                with urllib.request.urlopen(req, timeout=660) as r:
-                    j = json.loads(r.read().decode('utf-8'))
-                rem = j.get('remark', '')
-                if 'error' in rem.lower():
-                    raise RuntimeError('remark: ' + rem[:120])
-                els = j.get('elements')
-                if not isinstance(els, list) or len(els) < 15:
-                    raise RuntimeError(f'zu wenige Elemente ({0 if not isinstance(els, list) else len(els)})')
-                print(f'{state}: {len(els)} Elemente von {urllib.parse.urlparse(srv).hostname}', flush=True)
-                return els
-            except Exception as e:
-                last = f'{urllib.parse.urlparse(srv).hostname}: {e}'
-                print(f'{state}: Versuch {attempt + 1} fehlgeschlagen – {last}', flush=True)
-                time.sleep(5)
-        time.sleep(30 * (attempt + 1))
-    raise SystemExit(f'{state} nicht ladbar ({last}) – Daten bleiben unverändert')
+def center(g):
+    t, c = g.get('type'), g.get('coordinates')
+    if t == 'Point':
+        return c[1], c[0]
+    pts = []
+    def walk(x):
+        if isinstance(x, list) and x and isinstance(x[0], (int, float)):
+            pts.append(x)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y)
+    walk(c)
+    if not pts:
+        return None, None
+    return sum(p[1] for p in pts) / len(pts), sum(p[0] for p in pts) / len(pts)
+
+
+def features(path):
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip().lstrip('\x1e')
+            if not line:
+                continue
+            ft = json.loads(line)
+            t = ft.get('properties') or {}
+            uid = str(ft.get('id') or t.pop('@id', ''))
+            if not uid or not (t.get('amenity') in ('parcel_locker', 'post_office') or 'post_office' in t):
+                continue
+            lat, lon = center(ft.get('geometry') or {})
+            yield {'type': {'n': 'node', 'w': 'way', 'r': 'relation', 'a': 'way'}.get(uid[0], 'node'), 'id': uid[1:],
+                   'lat': lat, 'lon': lon, 'tags': t}
 
 
 def convert(e):
@@ -88,12 +86,10 @@ def convert(e):
 
 def main():
     rows = {}
-    for st in STATES:
-        for e in query(st):
-            r = convert(e)
-            if r:
-                rows[r[0]] = r  # doppelte Objekte an Landesgrenzen nur einmal
-        time.sleep(10)  # Server schonen
+    for e in features(sys.argv[1]):
+        r = convert(e)
+        if r:
+            rows[r[0]] = r
     if len(rows) < 5000:
         raise SystemExit(f'Nur {len(rows)} Standorte – unplausibel, Daten bleiben unverändert')
     tiles = {}

@@ -1,6 +1,6 @@
 name: Paketstationen-Daten
 
-# Lädt einmal pro Woche alle Paketstationen/-shops aus OpenStreetMap und legt sie unter paketstationen/data/ ab.
+# Lädt einmal pro Woche alle Paketstationen/-shops aus OpenStreetMap (Geofabrik-Auszug Deutschland) und legt sie unter paketstationen/data/ ab.
 on:
   schedule:
     - cron: "43 2 * * 1"   # montags früh
@@ -21,9 +21,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Stationen laden und Kacheln erzeugen
+      - name: osmium installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+
+      - name: Deutschland-Auszug laden (Geofabrik) und Stationen herausfiltern
+        run: |
+          curl -fsSL --retry 5 --retry-delay 20 -o de.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
+          osmium tags-filter de.osm.pbf nwr/amenity=parcel_locker,post_office nwr/post_office -o st.osm.pbf
+          osmium export st.osm.pbf -f geojsonseq --add-unique-id=type_id -o stations.geojsonseq
+          rm -f de.osm.pbf
+          wc -l stations.geojsonseq
+
+      - name: Kacheln erzeugen
         id: data
-        run: python3 .github/scripts/paketstationen_data.py
+        run: python3 .github/scripts/paketstationen_data.py stations.geojsonseq
 
       - name: Änderungen committen
         if: steps.data.outputs.changed == 'true'
