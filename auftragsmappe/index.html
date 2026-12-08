@@ -534,6 +534,7 @@ header.app-head .stamp{border:0;padding:0;font-family:inherit!important;font-siz
 .am-tabs .tab .n.warnN{left:auto;right:calc(50% + 8px);background:var(--tb-red)!important;color:#fff!important}
 main{padding:0 16px 24px!important}
 .am-stories{margin:12px -4px 8px}
+.am-set-stories{margin:4px -4px 14px}
 .toolbar,.filter-bar,.view-toggle{background:transparent!important;border:0!important}
 .btn{border-radius:8px!important;border:0!important;background:var(--tb-panel2)!important;color:var(--tb-text)!important;font-family:inherit!important}
 .btn.primary,.view-toggle .btn.active{background:var(--tb-acc)!important;color:var(--tb-on-acc)!important}
@@ -813,6 +814,21 @@ select.amHiddenSel{display:none!important}
 .amSelBtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amSelBtn svg{width:16px;height:16px;flex:none;color:var(--tb-dim)}
 .amSelBtn:disabled{opacity:.5}
+/* kompakte Kopfzeile */
+.amFilter .amSearch .amCnt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--tb-dim);pointer-events:none}
+.amFilter input.filter-search{padding-right:56px!important}
+.amFilter .amSearch:has(.amClr) input.filter-search{padding-right:92px!important}
+.amFilter .amSearch:has(.amClr) .amCnt{right:48px}
+.amClr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:var(--tb-text);color:var(--tb-bg);display:grid;place-items:center;cursor:pointer;padding:0}
+.amClr svg{width:16px;height:16px;position:static!important;transform:none!important;color:inherit!important}
+.amBar{flex-wrap:nowrap;gap:8px;margin:0 0 12px;justify-content:space-between}
+.amSeg button{padding:6px 11px}
+.amIcs{display:flex;gap:6px;flex:none}
+.amIc{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.amIc svg{width:18px;height:18px}
+.amIc.on{background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+.amIc b{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--tb-acc);color:var(--tb-on-acc);font-size:10.5px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--tb-bg)}
+@media(max-width:380px){.amSeg button{padding:6px 8px;font-size:12.5px}.amIc{width:33px;height:33px}.amIcs{gap:4px}}
 </style>
 </head>
 <body>
@@ -826,7 +842,6 @@ select.amHiddenSel{display:none!important}
 <div id="reconnectBanner" style="display:none"></div>
 
 <main>
-  <div class="stories am-stories" style="--st-n:3"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
   <div id="view-offen"></div>
   <div id="view-erledigt" style="display:none"></div>
   <div id="view-termine" style="display:none"></div>
@@ -3016,11 +3031,12 @@ function renderEinstellungen(){
     : 'Noch keine Sicherung ausgetauscht — exportiere und lege die Datei in deinem SharePoint-/OneDrive-Ordner ab';
 
   return `
+    <div class="stories am-set-stories" style="--st-n:3"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
     <div class="settings-section">
       <h4>Daten importieren</h4>
       <div class="settings-row">
         <button class="btn primary" onclick="startImport(false)">Datei importieren (CSV/Excel)</button>
-        <button class="btn" onclick="startImport(true)">📇 Nur in die Anlagen importieren</button>
+        <button class="btn" onclick="startImport(true)">Nur in die Anlagen importieren</button>
         <button class="btn" onclick="openMappingModal(true)">Spaltenzuordnung</button>
       </div>
       <p class="hint">${escapeHtml(lastImportText)}</p>
@@ -3030,7 +3046,7 @@ function renderEinstellungen(){
     <div class="settings-section">
       <h4>Anzeige</h4>
       <div class="settings-row">
-        <button class="btn" onclick="openColumnPicker()">👁 Sichtbare Spalten</button>
+        <button class="btn" onclick="openColumnPicker()">Sichtbare Spalten</button>
       </div>
     </div>
 
@@ -3428,18 +3444,11 @@ function applyFilters(list, tabKey){
 
 function renderFilterBar(tabKey, fullList){
   const f = filters[tabKey];
-  const statusActive = f.statuses.length > 0;
-  const vorgangActive = f.vorgaenge.length > 0;
-  const anyActive = !!(f.search || statusActive || vorgangActive);
+  const list = applyFilters(fullList, tabKey);
   return `
     <div class="filter-bar amFilter">
       <div class="amSearch">${AMI.search}<input type="search" id="filtersearch-${tabKey}" class="filter-search" placeholder="Suchen: Kunde, Adresse, Zähler, Notiz …"
-        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)"></div>
-      <div class="row">
-        <button class="amChipBtn ${statusActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','status')">Status${statusActive ? ' · ' + f.statuses.length : ''}</button>
-        <button class="amChipBtn ${vorgangActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','vorgang')">Vorgang${vorgangActive ? ' · ' + f.vorgaenge.length : ''}</button>
-        ${anyActive ? `<button class="amChipBtn" onclick="resetFilter('${tabKey}')">${AMI.x}Zurücksetzen</button>` : ''}
-      </div>
+        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)"><span class="amCnt">${list.length !== fullList.length ? list.length + '/' + fullList.length : list.length}</span>${(f.search || f.statuses.length || f.vorgaenge.length) ? `<button type="button" class="amClr" onclick="resetFilter('${tabKey}')" title="Filter zurücksetzen" aria-label="Filter zurücksetzen">${AMI.x}</button>` : ''}</div>
     </div>`;
 }
 
@@ -3532,17 +3541,19 @@ function renderTabView(tabKey, fullList){
       <button class="btn small ghost" onclick="${selectMode[tabKey] ? `toggleSelectMode('${tabKey}')` : `clearSelection('${tabKey}')`}">Fertig</button>
     </div>` : '';
   const seg = (m, label) => `<button class="${mode===m?'on':''}" onclick="setViewMode('${tabKey}','${m}')">${label}</button>`;
+  const f = filters[tabKey];
+  const ic = (on, svg, title, js, badge) => `<button type="button" class="amIc ${on?'on':''}" onclick="${js}" title="${title}" aria-label="${title}">${svg}${badge ? `<b>${badge}</b>` : ''}</button>`;
+  const anyF = !!(f.search || f.statuses.length || f.vorgaenge.length);
   const toggleHtml = `
     <div class="amBar">
       <div class="amSeg">${seg('liste','Kurz')}${seg('tabelle','Tabelle')}${seg('karte','Karte')}</div>
-      ${mode==='karte' ? `
-        <button class="amChipBtn ${mapColorMode[tabKey]==='vorgang'?'on':''}" onclick="setMapColorMode('${tabKey}', '${mapColorMode[tabKey]==='vorgang'?'status':'vorgang'}')">Farbe: ${mapColorMode[tabKey]==='vorgang'?'Vorgang':'Status'}</button>
-        <button class="amChipBtn ${showMyLocation[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.gps}Mein Standort</button>
-      ` : `
-        <button class="amChipBtn ${distanceSortActive[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.nav}Nächste zuerst</button>
-        ${mode==='liste' ? `<button class="amChipBtn ${selectMode[tabKey]?'on':''}" onclick="toggleSelectMode('${tabKey}')">${AMI.check}Auswählen</button>` : ''}
-      `}
-      <span class="amCount">${list.length !== fullList.length ? `${list.length} von ${fullList.length}` : `${list.length} ${list.length===1?'Auftrag':'Aufträge'}`}</span>
+      <div class="amIcs">
+        ${ic(f.statuses.length, amSvg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>'), 'Status filtern', `openMultiFilterModal('${tabKey}','status')`, f.statuses.length || '')}
+        ${ic(f.vorgaenge.length, amSvg('<path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5"/>'), 'Vorgang filtern', `openMultiFilterModal('${tabKey}','vorgang')`, f.vorgaenge.length || '')}
+        ${mode==='karte'
+          ? ic(mapColorMode[tabKey]==='vorgang', amSvg('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'), 'Farbe nach Vorgang/Status', `setMapColorMode('${tabKey}', '${mapColorMode[tabKey]==='vorgang'?'status':'vorgang'}')`) + ic(showMyLocation[tabKey], AMI.gps, 'Mein Standort', `toggleDistanceSort('${tabKey}')`)
+          : ic(distanceSortActive[tabKey], AMI.nav, 'Nächste zuerst', `toggleDistanceSort('${tabKey}')`) + (mode==='liste' ? ic(selectMode[tabKey], AMI.check, 'Auswählen', `toggleSelectMode('${tabKey}')`) : '')}
+      </div>
     </div>`;
   const filterHtml = renderFilterBar(tabKey, fullList);
 

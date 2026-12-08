@@ -1,6 +1,6 @@
 // Network-First: immer zuerst die aktuelle Version vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages), Cache nur als Offline-Fallback.
 // Bei größeren Änderungen die Versionsnummer erhöhen (auftragsmappe-v2 -> auftragsmappe-v3).
-const CACHE = 'auftragsmappe-v5';
+const CACHE = 'auftragsmappe-v6';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
