@@ -1,0 +1,42 @@
+name: Paketstationen-Daten
+
+# Lädt einmal pro Woche alle Paketstationen/-shops aus OpenStreetMap und legt sie unter paketstationen/data/ ab.
+on:
+  schedule:
+    - cron: "43 2 * * 1"   # montags früh
+  workflow_dispatch: {}     # manuell startbar (Actions-Tab -> Run workflow)
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: paketstationen-data
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stationen laden und Kacheln erzeugen
+        id: data
+        run: python3 .github/scripts/paketstationen_data.py
+
+      - name: Änderungen committen
+        if: steps.data.outputs.changed == 'true'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A paketstationen/data
+          git commit -m "Paketstationen: Daten aktualisiert"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Pages-Build anstoßen
+        if: steps.data.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
