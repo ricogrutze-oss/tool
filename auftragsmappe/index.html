@@ -5389,7 +5389,7 @@ const TP = (() => {
 
   /* ---------- Einstellungen ---------- */
   const DEF = { plz:'', ort:'', str:'', hnr:'', start:'', buf:10, lf:'11:30', lt:'13:30', ld:30, homeIn:true, hol:true, det:20, maxd:80, tol:10, fen:120,
-    osrm:'https://router.project-osrm.org', keepTour:true, status:['offen','ohne_termin'],
+    osrm:'https://router.project-osrm.org', keepTour:true, fill:true, range:'all', status:['offen','ohne_termin'],
     days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
   let C = JSON.parse(JSON.stringify(DEF));
   async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){}
@@ -5400,7 +5400,8 @@ const TP = (() => {
   function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
   function holidays(y){const e=easter(y),add=n=>{const d=new Date(e);d.setDate(d.getDate()+n);return d};return new Set([new Date(y,0,1),new Date(y,0,6),add(-2),add(1),new Date(y,4,1),add(39),add(50),new Date(y,9,3),new Date(y,9,31),new Date(y,11,25),new Date(y,11,26)].map(dkey))}
   function genDays(c){const out=[],hs={},[y,m,dd]=c.start.split('-').map(Number);const d=new Date(y,m-1,dd);
-    for(let g=0;out.length<c.maxd&&g<1500;g++){const dc=C.days.find(x=>x.d===d.getDay()),yr=d.getFullYear();if(c.hol&&!hs[yr])hs[yr]=holidays(yr);
+    const end=c.range&&c.range!=='all'?new Date(y,m-1,dd+7*(+c.range)):null;
+    for(let g=0;out.length<c.maxd&&g<1500&&!(end&&d>=end);g++){const dc=C.days.find(x=>x.d===d.getDay()),yr=d.getFullYear();if(c.hol&&!hs[yr])hs[yr]=holidays(yr);
       if(dc&&dc.on&&!(c.hol&&hs[yr].has(dkey(d)))&&parseT(dc.to)>parseT(dc.from))out.push({date:new Date(d),from:parseT(dc.from),to:parseT(dc.to)});d.setDate(d.getDate()+1)}
     return out}
 
@@ -5432,7 +5433,7 @@ const TP = (() => {
       if(!r.length)seed(isP);fill(isP,0);
       if(!r.length)seed(all);fill(all,c.det);
       r=improve(r,day,c);if(it>0&&r.length===n0)break}
-    if(anchors.length){fill(all,0);r=improve(r,day,c)}
+    if(anchors.length||c.fill){fill(isP,0);fill(all,0);r=improve(r,day,c)}
     return r}
 
   /* ---------- Geocoding & Routing ---------- */
@@ -5619,16 +5620,17 @@ const TP = (() => {
         <div class="tpHres full" id="tpHres"></div>
       </div>
       <div class="igH2">Arbeitstage</div><div id="tpDaysCfg"></div>
-      ${tgl('tpHomeIn','Heimfahrt innerhalb der Arbeitszeit')}${tgl('tpHol','Feiertage Sachsen-Anhalt auslassen')}
+      ${tgl('tpHomeIn','Heimfahrt innerhalb der Arbeitszeit')}${tgl('tpHol','Feiertage Sachsen-Anhalt auslassen')}${tgl('tpFill','Tage immer voll machen')}
       <div class="igH2">Planung</div>
       <div class="igGrid">
-        <label class="igFld full">Erster Planungstag<input type="date" id="tpStart"></label>
+        <label class="igFld">Erster Planungstag<input type="date" id="tpStart"></label>
+        <label class="igFld">Planungszeitraum<select id="tpRange" aria-label="Planungszeitraum"><option value="all">bis alles verteilt ist</option><option value="1">1 Woche</option><option value="2">2 Wochen</option><option value="3">3 Wochen</option><option value="4">4 Wochen (Monat)</option><option value="8">8 Wochen</option></select></label>
         <label class="igFld">Puffer je Auftrag (min)<input type="number" id="tpBuf" min="0" max="60"></label>
         <label class="igFld">Zeitfenster Kunde (min)<input type="number" id="tpFen" min="0" step="15"></label>
         <label class="igFld">Mittagspause ab<input type="time" id="tpLf"></label>
         <label class="igFld">spätestens bis<input type="time" id="tpLt"></label>
         <label class="igFld">Pausendauer (min)<input type="number" id="tpLd" min="0" max="120"></label>
-        <label class="igFld">Max. Umweg Lückenfüller (min)<input type="number" id="tpDet" min="0"></label>
+        <label class="igFld">Max. Umweg Lückenfüller (min, nur wenn „Tage voll“ aus)<input type="number" id="tpDet" min="0"></label>
         <label class="igFld">Toleranz feste Termine (min)<input type="number" id="tpTol" min="0"></label>
         <label class="igFld">Max. Arbeitstage<input type="number" id="tpMaxd" min="1"></label>
         <label class="igFld full">Routing-Server (OSRM)<input id="tpOsrm"></label>
@@ -5643,7 +5645,7 @@ const TP = (() => {
   }
 
   const FIELDS = [['tpPlz','plz'],['tpOrt','ort'],['tpStr','str'],['tpHnr','hnr'],['tpStart','start'],['tpBuf','buf'],['tpLf','lf'],['tpLt','lt'],['tpLd','ld'],['tpFen','fen'],
-    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
+    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpFill','fill'],['tpRange','range'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
   function fillForm(){
     const t=new Date();t.setHours(0,0,0,0);const nm=new Date(t);nm.setDate(t.getDate()+((8-t.getDay())%7||7));
     if(!C.start||new Date(C.start+'T00:00')<t)C.start=dkey(nm);
@@ -5668,7 +5670,7 @@ const TP = (() => {
     const row=(lb,val,sh,bad)=>`<div class="igRow" data-open="${sh}"><span>${lb}</span><b class="${bad?'bad':''}"><span>${esc(val)}</span>${IC.chev}</b></div>`;
     $('tpSum').innerHTML=row('Aufträge verteilen',`${tasks.length}${noPos?` · ${noPos} ohne Position`:''}`,'tpShSrc',!tasks.length)+row('Feste Termine',String(fixed.length),'tpShSrc')
       +row('Vorgangstypen',`${new Set(tasks.concat(fixed).map(typOf)).size} Typen`,'tpShTyp')+row('Wohnort',home||'noch nicht eingetragen','tpShSet',!home)
-      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')}
+      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')+row('Zeitraum',`ab ${C.start?fmtDateDe(C.start):'–'} · ${C.range==='all'?'bis alles verteilt':C.range==='1'?'1 Woche':C.range+' Wochen'}${C.fill?' · Tage voll':''}`,'tpShSet')}
   function renderSource(){const cnt={};auftraege.forEach(a=>cnt[a.status]=(cnt[a.status]||0)+1);
     $('tpStatus').innerHTML=PLANSTATUS.map(s=>`<label class="tgl"><span>${esc(STATUS[s]?STATUS[s].label:s)}<small>${cnt[s]||0}</small></span><input type="checkbox" data-st="${s}" ${C.status.includes(s)?'checked':''}></label>`).join('');
     const {tasks,fixed}=collect();renderTypes(tasks.concat(fixed));renderSummary()}
@@ -5770,7 +5772,7 @@ const TP = (() => {
         try{T.M=await osrmMatrix(P,C.osrm,f=>prog(.3+f*.5));T.src='osrm';T.mkey=mk}
         catch(e){T.M=estMatrix(P);T.src='est';T.mkey='';log('Routing-Server nicht erreichbar ('+e.message+') – Notlösung mit geschätzten Fahrzeiten. Bitte mit Internet neu berechnen.',1)}}
       T.P=P;D=T.M.D;K=T.M.K;T.geo={};
-      const c={start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
+      const c={fill:C.fill,range:C.range,start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
       DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
       PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
       TERM=P.map(p=>!p.home&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
@@ -5779,7 +5781,7 @@ const TP = (() => {
       for(let i=0;i<days.length&&(rem.size||fx.size);i++){const dk=dkey(days[i].date),anc=[...fx].filter(k=>FIXD[k]===dk).sort((a,b)=>FIX[a]-FIX[b]);anc.forEach(k=>fx.delete(k));
         const r=buildDay(days[i],rem,c,anc);if(r.length)out.push({day:days[i],route:r,s:sim(r,days[i],c)});prog(.8+.2*(1-rem.size/Math.max(1,okT.length)));if(i%2===0)await sleep(0)}
       T.plan={days:out,unpl:[...rem],fxOut:[...fx],c};T.sel=out.length?0:-1;prog(1);
-      log(`Fertig: ${okT.length-rem.size} Aufträge${okF.length?` + ${okF.length-fx.size} feste Termine`:''} auf ${out.length} Arbeitstage verteilt.`);
+      log(`Fertig: ${okT.length-rem.size} Aufträge${okF.length?` + ${okF.length-fx.size} feste Termine`:''} auf ${out.length} ${out.length===1?'Arbeitstag':'Arbeitstage'} verteilt.`);
       renderResult();$('tpRes').scrollIntoView({behavior:'smooth'})
     }catch(e){log(e.message,1)}finally{busy(false)}}
 
@@ -5788,7 +5790,7 @@ const TP = (() => {
   const util=d=>{let w=0;d.route.forEach(k=>w+=DUR[k]);return Math.min(100,Math.round(w/(d.day.to-d.day.from)*100))};
   function renderResult(){const pl=T.plan;$('tpRes').hidden=false;
     let dr=0,km=0,n=0;pl.days.forEach(d=>{dr+=d.s.drive;km+=d.s.dist;n+=d.route.length});
-    $('tpStats').innerHTML=[[pl.days.length,'Tage'],[n,'Stopps'],[hm(dr).replace(' h',''),'Std. Fahrt'],[de(Math.round(km)),'km']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    $('tpStats').innerHTML=[[pl.days.length,pl.days.length===1?'Tag':'Tage'],[n,'Stopps'],[hm(dr).replace(' h',''),'Std. Fahrt'],[de(Math.round(km)),'km']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
     const last=pl.days.length?pl.days[pl.days.length-1].day.date:null;
     $('tpSrcInfo').className='tpSrcNote'+(T.src==='osrm'?'':' bad');
     $('tpSrcInfo').textContent=T.src==='osrm'?`Straßen-Routing (OSRM)${last?' · bis '+dshort(last):''}`:'Routing nicht erreichbar – Fahrzeiten nur geschätzt';
