@@ -1,6 +1,6 @@
 // Network-First: immer zuerst die aktuelle Version vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages), Cache nur als Offline-Fallback.
 // Bei größeren Änderungen die Versionsnummer erhöhen (toolbox-v2 -> toolbox-v3).
-const CACHE = 'toolbox-v2';
+const CACHE = 'toolbox-v3';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
