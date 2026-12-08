@@ -31,7 +31,7 @@ button.sec{background:#3a4152}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
 #map{height:55vh;min-height:300px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 400px;height:calc(100vh - 120px)}#map{height:100%}#list{overflow:auto}}
-#status{padding:8px 14px;font-size:13px;color:var(--mut)}
+#status,.empty{padding:8px 14px;font-size:13px;color:var(--mut)}
 .it{padding:11px 14px;border-bottom:1px solid var(--ln);cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px}
 .it:hover{background:var(--pan)}
 .it b{font-size:15px}.it .d{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -105,11 +105,24 @@ const status=t=>$('#status').textContent=t;
 function carriersOf(txt){const f=CARRIERS.filter(c=>c.re&&c.re.test(txt)).map(c=>c.id);return f.length?f:['Sonstige']}
 function typeOfOsm(t){if(t.amenity==='parcel_locker')return'Automat';if(t.post_office==='post_partner'||t.shop)return'Paketshop';return'Filiale'}
 
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function overpassFetch(q){
+  let last='';
+  for(const ep of OVERPASS){
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),15000);
+    try{
+      const res=await fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal});
+      if(!res.ok){last=new URL(ep).host+': '+res.status;continue}
+      const j=await res.json();if(!j||!Array.isArray(j.elements)){last=new URL(ep).host+': ungültige Antwort';continue}
+      return j;
+    }catch(e){last=new URL(ep).host+': '+(e.name==='AbortError'?'Zeitüberschreitung':'nicht erreichbar')}
+    finally{clearTimeout(t)}
+  }
+  throw new Error(last||'kein Server erreichbar');
+}
 async function overpass(lat,lon,r){
-  const q=`[out:json][timeout:25];(nwr["amenity"="parcel_locker"](around:${r},${lat},${lon});nwr["amenity"="post_office"](around:${r},${lat},${lon});nwr["post_office"](around:${r},${lat},${lon});nwr["post_office:brand"](around:${r},${lat},${lon}););out center tags;`;
-  const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
-  if(!res.ok)throw new Error('Overpass '+res.status);
-  const j=await res.json();
+  const q=`[out:json][timeout:20];(nwr["amenity"~"^(parcel_locker|post_office)$"](around:${r},${lat},${lon});nwr["post_office"](around:${r},${lat},${lon}););out center tags;`;
+  const j=await overpassFetch(q);
   return j.elements.map(e=>{const t=e.tags||{};const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)return null;
     const txt=[t.brand,t.operator,t.name,t['post_office:brand'],t['post_office:service_provider'],t.network,t['parcel_locker:brand']].filter(Boolean).join(' ');
     const typ=typeOfOsm(t);
@@ -165,13 +178,14 @@ function render(){
   layer.clearLayers();markers={};
   const vis=data.filter(p=>p.carriers.some(c=>on.has(c))&&typOk(p.typ));
   vis.forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:p.typ==='Automat'?9:7,color:'#fff',weight:2,fillColor:col(p.carriers.find(c=>on.has(c))),fillOpacity:.95}).bindPopup(()=>popup(p),{maxWidth:300});m.addTo(layer);markers[p.id]=m});
-  $('#items').innerHTML=vis.slice(0,200).map(p=>`<div class="it" data-id="${esc(p.id)}"><span class="dot" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span><b>${esc(p.name)}</b><span class="d">${fmtD(p.d)}</span><small>${esc(p.typ)} · ${esc(p.carriers.join(', '))}${p.addr?' · '+esc(p.addr):''}${p.hours.trim()==='24/7'?' · 24/7':''}${p.capToday?` <span class="tag" style="background:${capCol(p.capToday)}">heute ${esc(capTxt(p.capToday))}</span>`:''}</small></div>`).join('')||'<div id="status">Keine Treffer mit diesen Filtern.</div>';
+  $('#items').innerHTML=vis.slice(0,200).map(p=>`<div class="it" data-id="${esc(p.id)}"><span class="dot" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span><b>${esc(p.name)}</b><span class="d">${fmtD(p.d)}</span><small>${esc(p.typ)} · ${esc(p.carriers.join(', '))}${p.addr?' · '+esc(p.addr):''}${p.hours.trim()==='24/7'?' · 24/7':''}${p.capToday?` <span class="tag" style="background:${capCol(p.capToday)}">heute ${esc(capTxt(p.capToday))}</span>`:''}</small></div>`).join('')||(data.length?'<div class="empty">Keine Treffer mit diesen Filtern.</div>':'');
   status(`${vis.length} von ${data.length} Standorten im Umkreis von ${fmtD(+$('#rad').value)}`);
 }
 $('#items').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const m=markers[it.dataset.id];if(m){map.setView(m.getLatLng(),17);m.openPopup()}});
 
+let run=0;
 async function search(){
-  if(!here)return;
+  if(!here)return;const my=++run;
   const r=+$('#rad').value,[lat,lon]=here;
   if(meMarker)meMarker.remove();if(ring)ring.remove();
   meMarker=L.circleMarker(here,{radius:8,color:'#fff',weight:3,fillColor:'#1e6cf0',fillOpacity:1}).addTo(map).bindTooltip('Hier');
@@ -180,7 +194,8 @@ async function search(){
   status('Lade Stationen …');
   const key=ls.get('pk_key',''),proxy=ls.get('pk_proxy','');const notes=[];
   const [osm,dhl]=await Promise.allSettled([overpass(lat,lon,r),(key||proxy)?dhlApi(lat,lon,r,key,proxy):Promise.resolve([])]);
-  let list=osm.status==='fulfilled'?osm.value:(notes.push('OpenStreetMap nicht erreichbar'),[]);
+  if(my!==run)return;
+  let list=osm.status==='fulfilled'?osm.value:(notes.push('Stationsdaten nicht abrufbar ('+osm.reason.message+') – bitte erneut „Suchen“ tippen'),[]);
   if(dhl.status==='fulfilled'&&dhl.value.length){
     const d=dhl.value;list=list.filter(o=>!(o.carriers.includes('DHL')&&d.some(x=>dist(o.lat,o.lon,x.lat,x.lon)<40)));list=list.concat(d);
   }else if(dhl.status==='rejected')notes.push('DHL-API: '+dhl.reason.message+' (Key falsch oder vom Browser blockiert)');
