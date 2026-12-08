@@ -5126,6 +5126,7 @@ function historyHtml(history, limit, moreJs){
     const next = shown[i+1], lastOfDay = !next || dayLabel(new Date(next.ts)) !== dl;
     let col = 'var(--tb-dim)', what = '', ch = '';
     if(e.field === 'angelegt'){ col = 'var(--tb-acc)'; what = 'Angelegt'; ch = escapeHtml(e.new||''); }
+    else if(e.field === 'anruf'){ col = /^erreicht/.test(e.new||'') ? '#34d27b' : '#ff9f0a'; what = 'Anruf: ' + escapeHtml(e.new||''); }
     else if(e.field === 'status'){ const k = amStatusKeyByLabel(e.new); col = k ? STATUS_COLOR[k] : col; what = 'Status: ' + escapeHtml(k ? (STATUS_SHORT[k]||e.new) : (e.new||'')); ch = e.old ? 'vorher ' + escapeHtml(e.old) : ''; }
     else {
       what = escapeHtml(amFieldLabel(e.field)) + (e.old ? ' geändert' : ' eingetragen');
@@ -5608,6 +5609,32 @@ const TP = (() => {
   #view-tour .tpSt.ok{background:var(--tb-green);color:#04140a;border-color:var(--tb-green)}
   #view-tour .tpSt.now{background:var(--tb-acc);color:var(--tb-on-acc);border-color:var(--tb-acc)}
   #view-tour .tpTl li.stop{cursor:pointer}
+  #view-tour .abDays{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  #view-tour .abDays::-webkit-scrollbar{display:none}
+  #view-tour .abDay{flex:none;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);border-radius:12px;padding:7px 10px;font:inherit;font-size:13px;text-align:center;cursor:pointer;min-width:62px;line-height:1.25}
+  #view-tour .abDay small{display:block;color:var(--tb-dim);font-size:11px}
+  #view-tour .abDay.on{background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+  #view-tour .abDay.on small{color:inherit;opacity:.75}
+  #view-tour .abDay i{display:block;height:3px;border-radius:2px;background:var(--tb-edge);margin-top:5px;overflow:hidden}
+  #view-tour .abDay i b{display:block;height:100%;background:var(--tb-green)}
+  #view-tour .abCard{border:1px solid var(--tb-edge);border-radius:16px;padding:14px;background:var(--tb-panel);margin-top:6px}
+  #view-tour .abCard .lb{font-size:12px;font-weight:700;color:var(--tb-acc)}
+  #view-tour .abCard .nm{font-size:19px;font-weight:700;margin-top:3px}
+  #view-tour .abCard .sub{font-size:14px;color:var(--tb-dim);margin-top:3px}
+  #view-tour .abSlot{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tb-panel2);border-radius:12px;padding:10px 12px;margin-top:12px}
+  #view-tour .abSlot b{font-size:20px;font-variant-numeric:tabular-nums}
+  #view-tour .abSlot span{font-size:12.5px;color:var(--tb-dim);text-align:right}
+  #view-tour .abSlot input{max-width:110px;font-size:17px}
+  #view-tour .abBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  #view-tour .abBtns>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;text-decoration:none}
+  #view-tour .abBtns .wide{grid-column:1/-1}
+  #view-tour .abBtns svg{width:18px;height:18px;flex:none}
+  #view-tour .abSlot input[type=time]::-webkit-calendar-picker-indicator{display:none}
+  #view-tour .abOk{background:var(--tb-green)!important;color:#04140a!important;border-color:var(--tb-green)!important}
+  #view-tour .abAlt{margin-top:14px}
+  #view-tour .abAlt .igRow{cursor:pointer}
+  #view-tour .abDayList .igRow{cursor:pointer}
+  #view-tour .abStat{display:flex;justify-content:space-between;font-size:13px;color:var(--tb-dim);margin:2px 0 8px}
   #view-tour .tpTl li.stop.ok .nm::after{content:" ✓";color:var(--tb-green)}
   #view-tour .tpFails .igFld{margin:8px 0}
   .tp-num span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
@@ -5623,7 +5650,7 @@ const TP = (() => {
 
   function skeleton(){
     $('view-tour').innerHTML = `
-    <div class="stories" style="--st-n:5">${st('tpStRun',IC.run,'Planen')}${st('tpStSrc',IC.filter,'Auswahl')}${st('tpStTyp',IC.types,'Typen')}${st('tpStSet',IC.home,'Zeiten')}${st('tpStOut',IC.out,'Übernehmen')}</div>
+    <div class="stories" style="--st-n:6">${st('tpStAbs',SV('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z"/>'),'Absprechen')}${st('tpStRun',IC.run,'Planen')}${st('tpStSrc',IC.filter,'Auswahl')}${st('tpStTyp',IC.types,'Typen')}${st('tpStSet',IC.home,'Zeiten')}${st('tpStOut',IC.out,'Übernehmen')}</div>
     <section class="igSec tpToday" id="tpToday" hidden></section>
     <section class="igSec tpSum" id="tpSum"></section>
     <section class="igSec" id="tpRunSec">
@@ -5672,6 +5699,7 @@ const TP = (() => {
       <div class="igH2" style="display:flex;justify-content:space-between;align-items:center">Tage <span style="display:flex;gap:6px"><button type="button" class="igSecBtn" id="tpAll" style="min-height:32px;padding:5px 12px;font-size:13px">Alle</button><button type="button" class="igSecBtn" id="tpNone" style="min-height:32px;padding:5px 12px;font-size:13px">Keine</button></span></div>
       <div id="tpWeeks"></div>
       <div class="tpBtns"><button type="button" class="igPri" id="tpIcs">Kalender herunterladen</button><button type="button" class="igSecBtn" id="tpWrite">In Auftragsmappe eintragen</button><button type="button" class="igSecBtn" id="tpXls">Plan als Excel</button></div>`)}
+    ${sheet('tpShAbs','Termine absprechen','<div id="tpAbs"></div>')}
     ${sheet('tpShConf','Termine eintragen',`<p id="tpConfTxt" style="font-size:15px;line-height:1.45;margin:4px 0 14px"></p><div class="tpBtns"><button type="button" class="igPri" id="tpConfOk">Eintragen</button><button type="button" class="igSecBtn" data-close="tpShConf">Abbrechen</button></div>`)}`;
     bind();
   }
@@ -5755,6 +5783,7 @@ const TP = (() => {
       if(t.dataset.wk){calSync(t.dataset.wk);calCount();return}
       if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
     V.addEventListener('click',e=>{const t=e.target;
+      const ab=t.closest('[data-abs]');if(ab&&ab.closest('#tpAbs')){absAct(ab.dataset.abs,ab.dataset.k,ab.dataset.d);return}
       const ac=t.closest('[data-act]');if(ac&&ac.closest('#tpToday')){act(ac.dataset.act,ac.dataset.id);return}
       const sp=t.closest('[data-stop]');if(sp){stopSheet(sp.dataset.stop);return}
       const cl=t.closest('[data-close]');if(cl){closeSh(cl.dataset.close);return}
@@ -5766,6 +5795,7 @@ const TP = (() => {
       const dy=t.closest('.tpDay');if(dy){T.sel=+dy.dataset.d;renderDays();renderDetail();drawMap();return}
       const tr=t.closest('#tpDetail tr[data-d]');if(tr){T.sel=+tr.dataset.d;renderDays();renderDetail();drawMap();$('tpDays').querySelector('.sel')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return}
       const id=(t.closest('button')||{}).id;
+      if(id==='tpStAbs'){absOpen();return}
       if(id==='tpRun'||id==='tpStRun')run();else if(id==='tpStSrc')openSh('tpShSrc');else if(id==='tpStTyp')openSh('tpShTyp');else if(id==='tpStSet')openSh('tpShSet');
       else if(id==='tpStOut'){if(T.plan)openSh('tpShOut');else showToast('Erst den Tourenplan berechnen')}
       else if(id==='tpIcs')dlIcs(calSel());else if(id==='tpDayIcs')dlIcs([T.sel]);else if(id==='tpWrite')askWrite(calSel());else if(id==='tpXls')exportXls();
@@ -5803,7 +5833,7 @@ const TP = (() => {
       if(mk!==T.mkey){log(`Fahrzeiten über das Straßennetz berechnen (${P.length}×${P.length}) …`);
         try{T.M=await osrmMatrix(P,C.osrm,f=>prog(.3+f*.5));T.src='osrm';T.mkey=mk}
         catch(e){T.M=estMatrix(P);T.src='est';T.mkey='';log('Routing-Server nicht erreichbar ('+e.message+') – Notlösung mit geschätzten Fahrzeiten. Bitte mit Internet neu berechnen.',1)}}
-      T.P=P;D=T.M.D;K=T.M.K;T.geo={};
+      T.P=P;D=T.M.D;K=T.M.K;T.geo={};A.ready=false;
       const c={fill:C.fill,range:C.range,start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
       DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
       PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
@@ -5972,6 +6002,145 @@ const TP = (() => {
       setStatus(id, 'erledigt');
       setTimeout(() => { renderToday(); if(T.plan && T.sel >= 0) renderDetail(); const el = $('tpToday'); if(el && !el.hidden) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
     }
+  }
+
+
+  /* ---------- Termine absprechen: Vorschlag → anrufen → erreicht / nicht erreicht ---------- */
+  const A = { ready:false, P:null, days:[], di:0, skip:new Set(), booked:new Set(), cand:[], pool:[], other:null, busy:false };
+  const needsTermin = a => !(a.status === 'ohne_termin' || isOhneTerminStandort(a.standort) || !typeCfg(typOf(a)).term);
+  async function absOpen(){
+    openSh('tpShAbs');
+    if(A.ready){ absRender(); return; }
+    absMsg('Vorschläge werden berechnet …');
+    try{ await absPrepare(); absRender(); }catch(e){ absMsg(esc(e.message), true); }
+  }
+  function absMsg(t, bad){ const el = $('tpAbs'); if(el) el.innerHTML = `<p class="${bad?'bad':'igMut'}" style="margin:6px 0 14px">${t}</p>`; }
+  async function absPrepare(){
+    if(A.busy) return; A.busy = true;
+    try{
+      readForm();
+      const home = await resolveHome();
+      if(!home) throw new Error('Wohnort fehlt – unter „Zeiten“ eintragen.');
+      const todayK = dkey(new Date());
+      const cands = auftraege.filter(a => a.status === 'offen' && !a.termin && needsTermin(a));
+      const pool = auftraege.filter(a => a.termin && a.termin.dateIso && a.termin.time && a.termin.dateIso > todayK && !NOPLAN.has(a.status));
+      const need = cands.concat(pool).filter(a => !a.koordinaten && a.adresse && !a.tpFail);
+      for(let i = 0; i < need.length; i++){ absMsg(`Adressen suchen … ${i+1} von ${need.length}`); const a = need[i];
+        try{ const g = await geocodeFree(a.adresse); if(g){ a.koordinaten = g; a.koordinatenQuelle = 'geocoding'; a.history.push({ ts:nowIso(), field:'koordinaten', old:'', new:fmtCoords(g) + ' (Adresssuche)' }); } else a.tpFail = true; }catch(e){ a.tpFail = true; } }
+      if(need.length) saveAuftraege();
+      const okC = cands.filter(a => a.koordinaten), okP = pool.filter(a => a.koordinaten);
+      if(!okC.length) throw new Error('Keine offenen Aufträge mit Kundentermin zum Absprechen.');
+      const P = [{ lat:home.lat, lon:home.lon, home:true }, ...okC.map(a => ({ a, lat:a.koordinaten.lat, lon:a.koordinaten.lon })), ...okP.map(a => ({ a, lat:a.koordinaten.lat, lon:a.koordinaten.lon, fixed:true }))];
+      absMsg('Fahrzeiten über das Straßennetz berechnen …');
+      const mk = C.osrm + '|' + P.map(p => p.lat.toFixed(5) + ',' + p.lon.toFixed(5)).join(';');
+      if(mk !== T.mkey){ try{ T.M = await osrmMatrix(P, C.osrm, () => {}); T.src = 'osrm'; T.mkey = mk; }catch(e){ T.M = estMatrix(P); T.src = 'est'; T.mkey = ''; } }
+      D = T.M.D; K = T.M.K;
+      DUR = P.map(p => p.home ? 0 : (p.fixed && p.a.termin.duration ? +p.a.termin.duration : typeCfg(typOf(p.a)).dur));
+      PRIO = P.map(p => !p.home && !p.fixed && typeCfg(typOf(p.a)).prio);
+      TERM = P.map(p => !p.home && needsTermin(p.a));
+      FIX = P.map(p => p.fixed ? parseT(p.a.termin.time) : null); FIXD = P.map(p => p.fixed ? p.a.termin.dateIso : null);
+      GID = buildGroups(P);
+      const t = new Date(); t.setDate(t.getDate() + 1);
+      const c0 = { start:dkey(t), maxd:15, hol:C.hol, range:'all' };
+      A.days = genDays(c0); A.P = P; A.di = 0; A.skip = new Set(); A.booked = new Set(); A.other = null; A.ready = true;
+      T.plan = null; // Plan-Indizes gelten nicht mehr
+      $('tpRes').hidden = true;
+    } finally { A.busy = false; }
+  }
+  const absC = () => ({ lf:parseT(C.lf), lt:parseT(C.lt), ld:Math.max(0,C.ld), buf:Math.max(0,C.buf), homeIn:C.homeIn, tol:C.tol, det:C.det, fill:true });
+  function absRoute(di){ const dk = dkey(A.days[di].date); const r = []; A.P.forEach((p,k) => { if(k && FIX[k] != null && FIXD[k] === dk) r.push(k); }); return r.sort((a,b) => FIX[a] - FIX[b]); }
+  function absBest(di, k){ // beste Einfügestelle für Kandidat k an Tag di
+    const day = A.days[di], c = absC(), base = absRoute(di); let best = null;
+    for(let p = 0; p <= base.length; p++){ const a = p ? base[p-1] : 0, b = p < base.length ? base[p] : 0; const d = D[a][k] + D[k][b] - D[a][b];
+      if(best && d >= best.d) continue; const r = base.slice(); r.splice(p, 0, k); const s = sim(r, day, c); if(s.ok){ const st = s.st.find(x => x.k === k); best = { d, arr:st.arr, r }; } }
+    return best;
+  }
+  function absCands(){ return A.P.map((p,k) => k).filter(k => k && FIX[k] == null && !A.booked.has(k)); }
+  function absSuggest(di){
+    const list = [];
+    for(const k of absCands()){ if(A.skip.has(k)) continue; const b = absBest(di, k); if(b) list.push({ k, ...b }); }
+    // Vorrang zuerst, dann geringster Umweg; Aufträge im Ort eines schon geplanten Termins bevorzugen
+    const dayG = new Set(absRoute(di).map(k => GID[k]));
+    list.sort((x,y) => (PRIO[y.k] - PRIO[x.k]) || ((dayG.has(GID[y.k]) ? 1 : 0) - (dayG.has(GID[x.k]) ? 1 : 0)) || (x.d - y.d));
+    const pi = list.findIndex(x => x.k === A.prefer); if(pi > 0) list.unshift(list.splice(pi, 1)[0]);
+    return list;
+  }
+  const r15 = m => Math.ceil(m / 5) * 5; // auf 5 min runden, dem Kunden wird das Zeitfenster genannt
+  function absRender(){
+    const el = $('tpAbs'); if(!el || !A.ready) return;
+    const di = A.di, day = A.days[di], c = absC(), route = absRoute(di), s = sim(route, day, c);
+    const used = route.reduce((t,k) => t + DUR[k], 0), cap = day.to - day.from;
+    const daysHtml = A.days.map((d,i) => { const r = absRoute(i), u = r.length ? Math.min(100, Math.round((sim(r, d, c).home - d.from) / (d.to - d.from) * 100)) : 0;
+      return `<button type="button" class="abDay ${i===di?'on':''}" data-abs="day" data-d="${i}">${WDS[d.date.getDay()]} ${ddm(d.date)}<small>${r.length} Termine</small><i><b style="width:${u}%"></b></i></button>`; }).join('');
+    let body = '';
+    if(A.other != null){
+      const k = A.other, a = A.P[k].a;
+      const opts = A.days.map((d,i) => { const b = absBest(i, k); return b ? { i, b } : null; }).filter(Boolean).sort((x,y) => x.b.d - y.b.d);
+      body = `<div class="abCard"><div class="lb">Anderen Tag für</div><div class="nm">${esc(nameOf(a))}</div><div class="sub">${esc(typOf(a))} · ${esc(a.adresse||'')}</div></div>
+        <div class="abDayList" style="margin-top:10px">${opts.length ? opts.map(o => `<div class="igRow" data-abs="pick" data-k="${k}" data-d="${o.i}"><span>${WDL[A.days[o.i].date.getDay()]}, ${ddm(A.days[o.i].date)}</span><b>${fmt(r15(o.b.arr))} Uhr · +${Math.round(o.b.d/60)} min</b></div>`).join('') : '<p class="igMut">In den nächsten Tagen ist kein Platz frei.</p>'}</div>
+        <div class="abBtns"><button type="button" class="igSecBtn wide" data-abs="back">Zurück</button></div>`;
+    } else {
+      const sug = absSuggest(di), top = sug[0];
+      if(top){
+        const a = A.P[top.k].a, tm = r15(top.arr), w = C.fen || 0;
+        const fen = w ? `${fmt(Math.max(day.from, tm - w/2))}–${fmt(Math.max(day.from, tm - w/2) + w)}` : '';
+        const tries = a.anrufVersuche ? ` · ${a.anrufVersuche}× nicht erreicht` : '';
+        body = `<div class="abCard"><div class="lb">Jetzt anrufen${PRIO[top.k] ? ' · Vorrang' : ''}${tries}</div>
+          <div class="nm">${esc(nameOf(a))}</div>
+          <div class="sub">${esc(typOf(a))}${a.standort ? ' · ' + esc(a.standort) : ''}</div>
+          <div class="sub">${esc(a.adresse || '')}</div>
+          <div class="abSlot"><div><div style="font-size:12px;color:var(--tb-dim)">Vorschlag ${WDS[day.date.getDay()]} ${ddm(day.date)}</div><input type="time" id="abTime" value="${fmt(tm)}" aria-label="Uhrzeit"></div><span>${fen ? 'Fenster ' + fen + '<br>' : ''}+${Math.round(top.d/60)} min Fahrt</span></div>
+          <div class="abBtns">
+            ${a.telefonnummer ? `<a class="igPri wide" href="${telHref(a.telefonnummer)}">${AMI.phone}${esc(a.telefonnummer)} anrufen</a>` : `<button type="button" class="igSecBtn wide" data-abs="open" data-k="${top.k}">Keine Nummer – Auftrag öffnen</button>`}
+            <button type="button" class="igPri abOk wide" data-abs="ok" data-k="${top.k}">${AMI.check}Erreicht – Termin zugesagt</button>
+            <button type="button" class="igSecBtn" data-abs="no" data-k="${top.k}">Nicht erreicht</button>
+            <button type="button" class="igSecBtn" data-abs="other" data-k="${top.k}">Anderer Tag</button>
+          </div></div>
+          ${sug.length > 1 ? `<div class="abAlt"><div class="igH2" style="margin:0 0 4px">Weitere passende Kunden</div>${sug.slice(1,5).map(x => `<div class="igRow" data-abs="first" data-k="${x.k}"><span>${esc(nameOf(A.P[x.k].a))} <span class="igMut">· ${esc(typOf(A.P[x.k].a))}</span></span><b>${fmt(r15(x.arr))} · +${Math.round(x.d/60)} min</b></div>`).join('')}</div>` : ''}`;
+      } else {
+        const anyLeft = absCands().some(k => !A.skip.has(k));
+        body = `<div class="igNote" style="margin:6px 0"><b>${anyLeft ? 'Dieser Tag ist voll.' : (absCands().length ? 'Alle übrigen Kunden heute schon versucht.' : 'Alle Kunden haben einen Termin.')}</b> ${anyLeft && di < A.days.length - 1 ? 'Weiter mit dem nächsten Tag.' : ''}</div>
+          <div class="abBtns">${anyLeft && di < A.days.length - 1 ? `<button type="button" class="igPri wide" data-abs="day" data-d="${di+1}">Nächster Tag</button>` : ''}${A.skip.size ? `<button type="button" class="igSecBtn wide" data-abs="reset">Nicht Erreichte nochmal vorschlagen</button>` : ''}</div>`;
+      }
+    }
+    el.innerHTML = `<p class="igMut" style="margin:0 0 8px">Tag wählen – die App schlägt den Kunden vor, der mit dem geringsten Umweg in den Tag passt, und gleich die Uhrzeit. Feste Termine des Tages bleiben, wie sie sind.</p>
+      <div class="abDays">${daysHtml}</div>
+      <div class="abStat"><span>${route.length} Termine${route.length ? ` · zurück ${fmt(s.home)} (Ende ${fmt(day.to)})` : ` · frei ${fmt(day.from)}–${fmt(day.to)}`}</span><span>${route.length ? hm(s.drive) + ' Fahrt' : ''}</span></div>
+      ${body}${T.src === 'est' ? '<p class="bad" style="font-size:12px;margin-top:10px">Routing nicht erreichbar – Fahrzeiten geschätzt.</p>' : ''}`;
+  }
+  function absBook(k, di, time){
+    const a = A.P[k].a, day = A.days[di], dk = dkey(day.date), w = C.fen || 0, t = parseT(time);
+    const old = a.termin ? `${a.termin.date} ${a.termin.time}` : '';
+    a.termin = { dateIso:dk, date:fmtDateDe(dk), time, duration:DUR[k], uid:(a.termin && a.termin.uid) || `tp-${a.id}@auftragsmappe`, sequence:a.termin && typeof a.termin.sequence === 'number' ? a.termin.sequence + 1 : 0, quelle:'absprache', fenster: w ? `${fmt(Math.max(day.from, t - w/2))}–${fmt(Math.max(day.from, t - w/2) + w)}` : '', kundentermin:true };
+    a.history.push({ ts:nowIso(), field:'anruf', old:'', new:'erreicht – Termin ' + a.termin.date + ' ' + time });
+    a.history.push({ ts:nowIso(), field:'termin', old, new:`${a.termin.date} ${time} (abgesprochen)` });
+    if(a.status === 'offen' || a.status === 'warte_planung'){ a.history.push({ ts:nowIso(), field:'status', old:STATUS[a.status].label, new:STATUS.termin_vereinbart.label }); a.status = 'termin_vereinbart'; }
+    saveAuftraege(); render();
+    FIX[k] = t; FIXD[k] = dk; A.booked.add(k); A.other = null;
+    if(settings.calAuto !== false) absIcs(a);
+    showToast(`Termin ${a.termin.date} ${time} eingetragen`);
+  }
+  function absIcs(a){
+    const [y,mo,d] = a.termin.dateIso.split('-').map(Number), [hh,mm] = a.termin.time.split(':').map(Number);
+    const s = new Date(y, mo-1, d, hh, mm), e = new Date(s.getTime() + (a.termin.duration||45)*60000);
+    const f = x => `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+    const desc = [a.kundenname && 'Kunde: ' + a.kundenname, a.telefonnummer && 'Telefon: ' + a.telefonnummer, 'Vorgang: ' + typOf(a), a.standort && 'Standort: ' + a.standort, a.termin.fenster && 'Zeitfenster Kunde: ' + a.termin.fenster, a.koordinaten && `Navigation: https://www.google.com/maps/dir/?api=1&destination=${(+a.koordinaten.lat).toFixed(5)},${(+a.koordinaten.lon).toFixed(5)}`].filter(Boolean).join('\n');
+    const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe//DE','METHOD:PUBLISH','BEGIN:VEVENT','UID:' + a.termin.uid,'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z','DTSTART:' + f(s),'DTEND:' + f(e),'SUMMARY:' + icsEscape(typOf(a) + ' – ' + nameOf(a)),'LOCATION:' + icsEscape(a.adresse||''),'DESCRIPTION:' + icsEscape(desc),'SEQUENCE:' + a.termin.sequence,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Termin','TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+    deliverIcs(L.join('\r\n') + '\r\n', `Termin_${nameOf(a).replace(/[^a-z0-9äöüß]/gi,'_')}_${a.termin.dateIso}.ics`);
+  }
+  function absAct(what, k, d){
+    k = k != null ? +k : null;
+    if(what !== 'first') A.prefer = null;
+    if(what === 'day'){ A.di = +d; A.other = null; }
+    else if(what === 'ok'){ const t = ($('abTime') || {}).value; if(!t){ showToast('Bitte Uhrzeit wählen'); return; } absBook(k, A.di, t); }
+    else if(what === 'no'){ const a = A.P[k].a; a.anrufVersuche = (a.anrufVersuche||0) + 1; a.letzterAnruf = nowIso(); a.history.push({ ts:nowIso(), field:'anruf', old:'', new:'nicht erreicht (' + a.anrufVersuche + '. Versuch)' }); saveAuftraege(); A.skip.add(k); showToast('Nicht erreicht notiert – nächster Vorschlag'); }
+    else if(what === 'other'){ A.other = k; }
+    else if(what === 'pick'){ const b = absBest(+d, k); if(b){ A.di = +d; absBook(k, +d, fmt(r15(b.arr))); } }
+    else if(what === 'back'){ A.other = null; }
+    else if(what === 'reset'){ A.skip.clear(); }
+    else if(what === 'first'){ A.prefer = k; }
+    else if(what === 'open'){ openAuftragEditModal(A.P[k].a.id); return; }
+    absRender(); const box = document.querySelector('#tpShAbs .box'); if(box) box.scrollTop = 0;
   }
 
   /* ---------- öffentlich ---------- */
