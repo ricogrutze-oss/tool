@@ -5354,7 +5354,7 @@ function icsEscape(s){
    Kalender-Export und Rückschreiben der Termine in die Mappe
 --------------------------------------------------------------- */
 const TP = (() => {
-  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[];
+  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[], GID=[];
   const T = { built:false, P:null, mkey:'', M:null, src:'', plan:null, sel:-1, geo:{}, hc:null, map:null, lay:null, tS:null, sugReq:0, lastNom:0, busy:false, confirmFn:null };
   const $ = id => document.getElementById(id);
   const qa = s => [...document.querySelectorAll('#view-tour ' + s)];
@@ -5424,19 +5424,49 @@ const TP = (() => {
       for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}
       for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const x=b.slice();const[k]=x.splice(i,1);x.splice(j,0,k);const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}}
     return b}
+  /* Aufträge im selben Ort bleiben zusammen: eine Ortsgruppe wird nur komplett
+     in einen Tag gelegt – aufgeteilt wird nur, wenn der Ort mehr als einen Tag füllt. */
+  function costOnly(r){let b=r.slice(),bc=cost(b),imp=true,g=0;
+    while(imp&&g++<40){imp=false;const n=b.length;
+      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1){b=x;bc=xc;imp=true}}}
+    return b}
   function buildDay(day,rem,c,anchors){let r=anchors.slice();const ok=x=>sim(x,day,c).ok;
-    const fill=(flt,lim)=>{let ch=true;while(ch){ch=false;const o=[];
-      for(const k of rem){if(!flt(k))continue;for(let p=0;p<=r.length;p++){const a=p?r[p-1]:0,b=p<r.length?r[p]:0;const d=D[a][k]+D[k][b]-D[a][b];if(r.length&&lim&&d/60>lim)continue;o.push([d,k,p])}}
-      o.sort((x,y)=>x[0]-y[0]);
+    const ins=(route,k)=>{let best=null;for(let p=0;p<=route.length;p++){const a=p?route[p-1]:0,b=p<route.length?route[p]:0;const d=D[a][k]+D[k][b]-D[a][b];if(!best||d<best[0])best=[d,p]}return best};
+    const tryGroup=(route,mem)=>{let rr=route.slice();const left=mem.slice();
+      while(left.length){let bi=0,bb=null;left.forEach((k,i)=>{const x=ins(rr,k);if(!bb||x[0]<bb[0]){bb=x;bi=i}});rr.splice(bb[1],0,left.splice(bi,1)[0])}
+      if(ok(rr))return rr;
+      if(!anchors.length){const r2=costOnly(rr);if(ok(r2))return r2}
+      return null};
+    const fitsEmpty={};const oversized=(g,mem)=>{const key=g+':'+mem.length;if(fitsEmpty[key]==null)fitsEmpty[key]=!tryGroup([],mem)&&!anchors.length;return fitsEmpty[key]};
+    const groupsOf=flt=>{const G=new Map();for(const k of rem){if(!flt(k))continue;const g=GID[k];if(!G.has(g))G.set(g,[]);G.get(g).push(k)}return G};
+    const fill=(flt,lim)=>{let ch=true;while(ch){ch=false;const cand=[];
+      for(const [g,mem] of groupsOf(flt)){let md=Infinity;for(const k of mem){const x=ins(r,k);if(x[0]<md)md=x[0]}if(r.length&&lim&&md/60>lim)continue;cand.push([md,g,mem])}
+      cand.sort((a,b)=>a[0]-b[0]);
+      for(const [,,mem] of cand){const rr=tryGroup(r,mem);if(rr){r=rr;mem.forEach(k=>rem.delete(k));ch=true;break}}}};
+    const splitFill=flt=>{let ch=true;while(ch){ch=false;const o=[];
+      for(const [g,mem] of groupsOf(flt)){if(!oversized(g,mem))continue;for(const k of mem){const x=ins(r,k);o.push([x[0],k,x[1]])}}
+      o.sort((a,b)=>a[0]-b[0]);
       for(const[,k,p]of o){const n=r.slice();n.splice(p,0,k);if(ok(n)){r=n;rem.delete(k);ch=true;break}}}};
-    const seed=flt=>{let best=-1,bd=-1;for(const k of rem){if(!flt(k))continue;const d=D[0][k]+D[k][0];if(d>bd&&ok([k])){bd=d;best=k}}if(best>=0){r=[best];rem.delete(best)}};
+    const seed=flt=>{let best=-1,bd=-1;for(const k of rem){if(!flt(k))continue;const d=D[0][k]+D[k][0];if(d>bd&&ok([k])){bd=d;best=k}}
+      if(best<0)return;const mem=[...rem].filter(k=>flt(k)&&GID[k]===GID[best]);const rr=tryGroup([],mem);
+      if(rr){r=rr;mem.forEach(k=>rem.delete(k))}else{r=[best];rem.delete(best);splitFill(k=>flt(k)&&GID[k]===GID[best])}};
     const isP=k=>PRIO[k],all=()=>true;
     for(let it=0;it<4;it++){const n0=r.length;
       if(!r.length)seed(isP);fill(isP,0);
-      if(!r.length)seed(all);fill(all,c.det);
+      if(!r.length)seed(all);fill(all,c.fill?0:c.det);
       r=improve(r,day,c);if(it>0&&r.length===n0)break}
-    if(anchors.length||c.fill){fill(isP,0);fill(all,0);r=improve(r,day,c)}
+    if(anchors.length||c.fill){fill(isP,0);fill(all,0);splitFill(all);r=improve(r,day,c)}
     return r}
+
+  /* Ortsgruppen: gleiche PLZ+Ort (bzw. gleicher Ort) und nicht weiter als 8 km
+     auseinander, außerdem alles, was praktisch nebeneinander liegt (< 300 m). */
+  function ortKey(a){const s=(a.adresse||'').toString();const m=s.match(/\b(\d{5})\s+([^,;]+)/);if(m)return(m[1]+' '+m[2]).trim().toLowerCase();
+    const parts=s.split(',').map(x=>x.trim()).filter(Boolean);return parts.length>=2?parts[parts.length-1].toLowerCase():''}
+  function buildGroups(P){const n=P.length,par=Array.from({length:n},(_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b};
+    const R=Math.PI/180,km=(a,b)=>{const h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+    const keys=P.map(p=>p.home?'':ortKey(p.a));
+    for(let i=1;i<n;i++)for(let j=i+1;j<n;j++){const d=km(P[i],P[j]);if(d<0.3||(keys[i]&&keys[i]===keys[j]&&d<8))u(i,j)}
+    return P.map((_,i)=>f(i))}
 
   /* ---------- Geocoding & Routing ---------- */
   async function nom(params,lim=1){const w=1100-(Date.now()-T.lastNom);if(w>0)await sleep(w);T.lastNom=Date.now();
@@ -5778,7 +5808,7 @@ const TP = (() => {
       DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
       PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
       TERM=P.map(p=>!p.home&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
-      FIX=P.map(p=>p.fixed?parseT(p.a.termin.time):null);FIXD=P.map(p=>p.fixed?p.a.termin.dateIso:null);
+      FIX=P.map(p=>p.fixed?parseT(p.a.termin.time):null);FIXD=P.map(p=>p.fixed?p.a.termin.dateIso:null);GID=buildGroups(P);
       log('Touren optimieren …');const days=genDays(c),rem=new Set(),fx=new Set();P.forEach((p,k)=>{if(k)(p.fixed?fx:rem).add(k)});const out=[];
       for(let i=0;i<days.length&&(rem.size||fx.size);i++){const dk=dkey(days[i].date),anc=[...fx].filter(k=>FIXD[k]===dk).sort((a,b)=>FIX[a]-FIX[b]);anc.forEach(k=>fx.delete(k));
         const r=buildDay(days[i],rem,c,anc);if(r.length)out.push({day:days[i],route:r,s:sim(r,days[i],c)});prog(.8+.2*(1-rem.size/Math.max(1,okT.length)));if(i%2===0)await sleep(0)}
