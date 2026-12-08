@@ -58,16 +58,17 @@ def convert(e):
         return None
     txt = ' '.join(filter(None, [t.get('brand'), t.get('operator'), t.get('name'), t.get('post_office:brand'),
                                  t.get('post_office:service_provider'), t.get('network'), t.get('parcel_locker:brand')]))
+    nm = t.get('name') or t.get('brand') or t.get('operator') or ''
+    cars = [c for c, rx in CARRIERS if re.search(rx, txt or nm, re.I)] or ['Sonstige']
     if t.get('amenity') == 'parcel_locker':
         typ = 0
-    elif t.get('post_office') == 'post_partner' or t.get('shop'):
-        typ = 1
+    elif t.get('post_office') == 'bureau' or (cars == ['DHL'] and not t.get('shop') and t.get('post_office') != 'post_partner'):
+        typ = 2  # Postfiliale
     else:
-        typ = 2
-    name = t.get('name') or t.get('brand') or t.get('operator') or ['Paketautomat', 'Paketshop', 'Filiale'][typ]
+        typ = 1  # Paketshop (Partner-Annahmestelle)
+    name = nm or ['Paketautomat', 'Paketshop', 'Filiale'][typ]
     if t.get('ref') and t['ref'] not in name:
         name += ' ' + t['ref']
-    cars = [c for c, rx in CARRIERS if re.search(rx, txt or name, re.I)] or ['Sonstige']
     feat = []
     if t.get('parcel_pickup') == 'yes': feat.append('Abholung')
     if t.get('parcel_mail_in') == 'yes': feat.append('Einlieferung/Versand')

@@ -185,7 +185,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <div id="map"></div>
     <div id="list"><div id="status">Standort wird ermittelt …</div><div id="items"></div></div>
   </section>
-  <p class="igMut">Daten: OpenStreetMap-Mitwirkende (Overpass), optional DHL Location Finder. Freie Fächer gibt kein Anbieter öffentlich heraus – angezeigt wird die DHL-Auslastungsprognose. <span style="opacity:.6">v4</span></p>
+  <p class="igMut">Daten: OpenStreetMap-Mitwirkende, wöchentlich aktualisiert. Freie Fächer gibt kein Anbieter öffentlich heraus – angezeigt wird die DHL-Auslastungsprognose. <span style="opacity:.6">v5</span></p>
 </main>
 
 <div class="igSheet" id="setSheet">
@@ -195,10 +195,6 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <label class="chk"><input type="checkbox" id="typAuto" checked> Automaten (Packstation, Paketbox …)</label>
     <label class="chk"><input type="checkbox" id="typShop" checked> Paketshops</label>
     <label class="chk"><input type="checkbox" id="typFil" checked> Filialen</label>
-    <div class="igH2" style="margin-top:14px">DHL-Daten (optional)</div>
-    <div class="igMut">Mit Proxy-URL oder eigenem DHL-API-Key (developer.dhl.com, „Location Finder – Unified“) kommen Öffnungszeiten, Leistungen und Auslastung direkt von DHL. Wird nur auf diesem Gerät gespeichert.</div>
-    <label class="igFld" style="margin-top:10px">Proxy-URL<input id="proxy" placeholder="https://dhl-proxy.….workers.dev" autocomplete="off"></label>
-    <label class="igFld" style="margin-top:10px">DHL-API-Key (nur ohne Proxy)<input id="key" placeholder="API-Key" autocomplete="off"></label>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -218,10 +214,25 @@ const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set
 const on=new Set(JSON.parse(ls.get('pk_on','null'))||CARRIERS.map(c=>c.id));
 $('#chips').innerHTML=CARRIERS.map(c=>`<label class="chip"><input type="checkbox" value="${c.id}" ${on.has(c.id)?'checked':''}><i style="background:${c.c}"></i>${c.id}</label>`).join('');
 $('#chips').addEventListener('change',e=>{e.target.checked?on.add(e.target.value):on.delete(e.target.value);ls.set('pk_on',JSON.stringify([...on]));render()});
-$('#key').value=ls.get('pk_key','');
-$('#key').addEventListener('change',()=>{ls.set('pk_key',$('#key').value.trim());if(here)search()});
-$('#proxy').value=ls.get('pk_proxy','');
-$('#proxy').addEventListener('change',()=>{ls.set('pk_proxy',$('#proxy').value.trim().replace(/\/+$/,''));if(here)search()});
+// DHL-Anbindung: wird später fest eingetragen (Proxy-URL des Cloudflare-Workers), bis dahin aus.
+const DHL_PROXY='';
+// Vorab geladene Stationsdaten (GitHub Action, wöchentlich) – Kacheln 0,5° x 0,5°
+let IDX=null;const TILES={};
+async function loadIndex(){if(IDX)return IDX;const r=await fetch('data/index.json',{cache:'no-cache'});if(!r.ok)throw new Error('index '+r.status);IDX=await r.json();IDX.set=new Set(IDX.tiles);return IDX}
+const TYP=['Automat','Paketshop','Filiale'];
+async function fromTiles(lat,lon,r){
+  const idx=await loadIndex();
+  const dLa=r/111320,dLo=r/(111320*Math.cos(lat*Math.PI/180));
+  const keys=[];for(let a=Math.floor((lat-dLa)*2);a<=Math.floor((lat+dLa)*2);a++)for(let b=Math.floor((lon-dLo)*2);b<=Math.floor((lon+dLo)*2);b++)if(idx.set.has(a+'_'+b))keys.push(a+'_'+b);
+  if(!keys.length)return null;
+  const parts=await Promise.all(keys.map(async k=>{if(!TILES[k]){const res=await fetch('data/t/'+k+'.json');if(!res.ok)throw new Error('Kachel '+k+': '+res.status);TILES[k]=await res.json()}return TILES[k]}));
+  return parts.flat().map(x=>({id:'osm'+x[0],lat:x[1],lon:x[2],name:x[3],typ:TYP[x[4]],carriers:x[5].split(','),addr:x[6],hours:x[7],feat:x[8]?x[8].split('|'):[],src:'OpenStreetMap',
+    url:`https://www.openstreetmap.org/${{n:'node',w:'way',r:'relation'}[x[0][0]]}/${x[0].slice(1)}`}));
+}
+async function stations(lat,lon,r){
+  try{const d=await fromTiles(lat,lon,r);if(d)return d}catch(e){console.warn('Kacheln:',e)}
+  return overpass(lat,lon,r); // außerhalb Deutschlands oder Kacheln fehlen: live abfragen
+}
 const CAP={'very-low':['frei','#1e9e4a'],'low':['wenig belegt','#1e9e4a'],'medium':['mittel','#d9a400'],'high':['hoch – knapp','#e07b00'],'very-high':['sehr hoch – evtl. voll','#d40511']};
 const capTxt=c=>CAP[c]?CAP[c][0]:c;const capCol=c=>CAP[c]?CAP[c][1]:'#777';
 const TODAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
@@ -277,9 +288,9 @@ async function overpass(lat,lon,r){
 
 const DAYS={Monday:'Mo',Tuesday:'Di',Wednesday:'Mi',Thursday:'Do',Friday:'Fr',Saturday:'Sa',Sunday:'So'};
 const SVC={'parcel:pick-up':'Paket abholen','parcel:pick-up-registered':'Abholung (registriert)','parcel:pick-up-unregistered':'Abholung ohne Registrierung','parcel:drop-off':'Paket abgeben','parcel:drop-off-unlabeled':'Abgabe ohne Label (QR)','express:drop-off':'Express abgeben','express:pick-up':'Express abholen','letter-service':'Briefservice','postbank':'Postbank','cash-on-delivery':'Nachnahme','franking':'Frankierung','cash-service':'Bargeld','packaging':'Verpackung','age-verification':'Altersprüfung','handicapped-access':'barrierefrei','parking':'Parkplatz'};
-async function dhlApi(lat,lon,r,key,proxy){
+async function dhlApi(lat,lon,r,proxy){
   const qs=`latitude=${lat}&longitude=${lon}&radius=${Math.min(r,25000)}&limit=50&countryCode=DE`;
-  const res=proxy?await fetch(proxy+'/find-by-geo?'+qs):await fetch('https://api.dhl.com/location-finder/v1/find-by-geo?'+qs,{headers:{'DHL-API-Key':key}});
+  const res=await fetch(proxy+'/find-by-geo?'+qs);
   if(!res.ok)throw new Error('DHL-API '+res.status);
   const j=await res.json();
   return(j.locations||[]).map(l=>{const a=l.place?.address||{},g=l.place?.geo||{};const lt=l.location?.type;
@@ -329,16 +340,16 @@ async function search(){
   ring=L.circle(here,{radius:r,color:'#1e6cf0',weight:1,fillOpacity:.04}).addTo(map);
   map.fitBounds(ring.getBounds());
   status('Lade Stationen …');
-  const key=ls.get('pk_key',''),proxy=ls.get('pk_proxy','');const notes=[];
-  const [osm,dhl]=await Promise.allSettled([overpass(lat,lon,r),(key||proxy)?dhlApi(lat,lon,r,key,proxy):Promise.resolve([])]);
+  const notes=[];
+  const [osm,dhl]=await Promise.allSettled([stations(lat,lon,r),DHL_PROXY?dhlApi(lat,lon,r,DHL_PROXY):Promise.resolve([])]);
   if(my!==run)return;
   let list=osm.status==='fulfilled'?osm.value:(notes.push('Stationsdaten nicht abrufbar ('+osm.reason.message+') – bitte erneut „Suchen“ tippen'),[]);
   if(dhl.status==='fulfilled'&&dhl.value.length){
     const d=dhl.value;list=list.filter(o=>!(o.carriers.includes('DHL')&&d.some(x=>dist(o.lat,o.lon,x.lat,x.lon)<40)));list=list.concat(d);
-  }else if(dhl.status==='rejected')notes.push('DHL-API: '+dhl.reason.message+' (Key falsch oder vom Browser blockiert)');
+  }else if(dhl.status==='rejected')notes.push('DHL-Daten: '+dhl.reason.message);
   list.forEach(p=>p.d=dist(lat,lon,p.lat,p.lon));
   data=list.filter(p=>p.d<=r*1.05).sort((a,b)=>a.d-b.d);
-  render();if(notes.length)$('#status').textContent+=' – '+notes.join('; ');
+  render();if(IDX&&IDX.generated)$('#status').textContent+=' · Datenstand '+new Date(IDX.generated).toLocaleDateString('de-DE');if(notes.length)$('#status').textContent+=' – '+notes.join('; ');
 }
 function locate(){
   status('Standort wird ermittelt …');
