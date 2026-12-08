@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paketstationen in der Nähe</title>
+<meta name="theme-color" content="#1d2230">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paketstationen">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: nüchternes Werkzeug. IDEA: Ortungskarte mit Trefferliste. COLOUR: Anbieterfarben auf neutralem Grund. TYPE: System. LAYOUT: Suche oben, Karte + Liste. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#15171c);--pan:light-dark(#fff,#1f232b);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6370,#9aa1ad);--ln:light-dark(#dcdad5,#2e333d);--acc:#e8541e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:12px 14px;background:#1d2230;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:18px;margin:0 8px 0 0;flex:1 1 100%}
+@media(min-width:900px){header h1{flex:0 0 auto}}
+input,select,button{font:inherit;font-size:16px;min-height:42px;border-radius:8px;border:1px solid var(--ln);padding:0 10px;background:var(--pan);color:var(--ink)}
+header input{flex:1 1 200px}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0;font-weight:600}
+button.sec{background:#3a4152}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--ln);background:var(--pan)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;border:1px solid var(--ln);font-size:14px;cursor:pointer;user-select:none;min-height:36px}
+.chip input{display:none}.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip:has(input:not(:checked)){opacity:.4;text-decoration:line-through}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#map{height:55vh;min-height:300px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 400px;height:calc(100vh - 120px)}#map{height:100%}#list{overflow:auto}}
+#status{padding:8px 14px;font-size:13px;color:var(--mut)}
+.it{padding:11px 14px;border-bottom:1px solid var(--ln);cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px}
+.it:hover{background:var(--pan)}
+.it b{font-size:15px}.it .d{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it small{grid-column:2/4;color:var(--mut)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;color:#fff;margin-right:4px}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:3px;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.pop h3{margin:0 0 4px;font-size:15px}.pop table{border-collapse:collapse;font-size:12px;margin-top:4px}.pop td{padding:1px 6px 1px 0;vertical-align:top}
+.pop a{margin-right:10px}
+details{padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--ln);font-size:14px}
+details input{width:100%;margin:6px 0}
+.src{font-size:11px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Paketstationen in der Nähe</h1>
+  <input id="q" placeholder="Adresse oder Ort (leer = mein Standort)">
+  <select id="rad"><option value="1000">1 km</option><option value="2000" selected>2 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select>
+  <button id="go">Suchen</button>
+  <button id="loc" class="sec">Mein Standort</button>
+</header>
+<div class="chips" id="chips"></div>
+<details id="set"><summary>Einstellungen: DHL-API-Key (optional, für offizielle DHL-Daten)</summary>
+  Kostenlos auf developer.dhl.com registrieren, die App anlegen und „Location Finder – Unified“ hinzufügen. Der Key wird nur in diesem Browser gespeichert.
+  <input id="key" placeholder="DHL-API-Key (nur ohne Proxy nötig)" autocomplete="off">
+  <input id="proxy" placeholder="Proxy-URL, z. B. https://dhl-proxy.deinname.workers.dev" autocomplete="off">
+  <label><input type="checkbox" id="typAuto" checked style="min-height:auto"> Automaten</label>
+  <label><input type="checkbox" id="typShop" checked style="min-height:auto"> Paketshops</label>
+  <label><input type="checkbox" id="typFil" checked style="min-height:auto"> Filialen</label>
+</details>
+<main>
+  <div id="map"></div>
+  <div id="list"><div id="status">Standort wird ermittelt …</div><div id="items"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CARRIERS=[
+ {id:'DHL',c:'#d40511',re:/\b(dhl|deutsche post|packstation|poststation|postfiliale|paketbox)\b/i},
+ {id:'Hermes',c:'#0091cd',re:/hermes/i},
+ {id:'DPD',c:'#a90034',re:/\bdpd\b|pickup/i},
+ {id:'UPS',c:'#5f3b1c',re:/\bups\b/i},
+ {id:'GLS',c:'#061ab1',re:/\bgls\b/i},
+ {id:'Amazon',c:'#ff9900',re:/amazon/i},
+ {id:'Sonstige',c:'#7a808c',re:null}];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const on=new Set(JSON.parse(ls.get('pk_on','null'))||CARRIERS.map(c=>c.id));
+$('#chips').innerHTML=CARRIERS.map(c=>`<label class="chip"><input type="checkbox" value="${c.id}" ${on.has(c.id)?'checked':''}><i style="background:${c.c}"></i>${c.id}</label>`).join('');
+$('#chips').addEventListener('change',e=>{e.target.checked?on.add(e.target.value):on.delete(e.target.value);ls.set('pk_on',JSON.stringify([...on]));render()});
+$('#key').value=ls.get('pk_key','');
+$('#key').addEventListener('change',()=>{ls.set('pk_key',$('#key').value.trim());if(here)search()});
+$('#proxy').value=ls.get('pk_proxy','');
+$('#proxy').addEventListener('change',()=>{ls.set('pk_proxy',$('#proxy').value.trim().replace(/\/+$/,''));if(here)search()});
+const CAP={'very-low':['frei','#1e9e4a'],'low':['wenig belegt','#1e9e4a'],'medium':['mittel','#d9a400'],'high':['hoch – knapp','#e07b00'],'very-high':['sehr hoch – evtl. voll','#d40511']};
+const capTxt=c=>CAP[c]?CAP[c][0]:c;const capCol=c=>CAP[c]?CAP[c][1]:'#777';
+const TODAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+['typAuto','typShop','typFil'].forEach(id=>$('#'+id).addEventListener('change',render));
+
+const map=L.map('map',{zoomControl:true}).setView([52.13,11.62],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-Mitwirkende'}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+let here=null,meMarker=null,ring=null,data=[],markers={};
+
+function dist(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?1:0).replace('.',',')+' km';
+const status=t=>$('#status').textContent=t;
+
+function carriersOf(txt){const f=CARRIERS.filter(c=>c.re&&c.re.test(txt)).map(c=>c.id);return f.length?f:['Sonstige']}
+function typeOfOsm(t){if(t.amenity==='parcel_locker')return'Automat';if(t.post_office==='post_partner'||t.shop)return'Paketshop';return'Filiale'}
+
+async function overpass(lat,lon,r){
+  const q=`[out:json][timeout:25];(nwr["amenity"="parcel_locker"](around:${r},${lat},${lon});nwr["amenity"="post_office"](around:${r},${lat},${lon});nwr["post_office"](around:${r},${lat},${lon});nwr["post_office:brand"](around:${r},${lat},${lon}););out center tags;`;
+  const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(!res.ok)throw new Error('Overpass '+res.status);
+  const j=await res.json();
+  return j.elements.map(e=>{const t=e.tags||{};const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)return null;
+    const txt=[t.brand,t.operator,t.name,t['post_office:brand'],t['post_office:service_provider'],t.network,t['parcel_locker:brand']].filter(Boolean).join(' ');
+    const typ=typeOfOsm(t);
+    let name=t.name||t.brand||t.operator||typ;if(t.ref&&!String(name).includes(t.ref))name+=' '+t.ref;
+    const feat=[];
+    if(t.parcel_pickup==='yes')feat.push('Abholung');if(t.parcel_mail_in==='yes')feat.push('Einlieferung/Versand');
+    if(t.parcel_pickup==='no')feat.push('keine Abholung');if(t.parcel_mail_in==='no')feat.push('kein Versand');
+    if(t.indoor==='yes')feat.push('im Gebäude');if(t.covered==='yes')feat.push('überdacht');
+    if(t.wheelchair)feat.push('Rollstuhl: '+t.wheelchair);
+    Object.keys(t).filter(k=>k.startsWith('payment:')&&t[k]==='yes').forEach(k=>feat.push('Zahlung: '+k.slice(8)));
+    const addr=[[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),[t['addr:postcode'],t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    return{id:'osm'+e.type[0]+e.id,lat:la,lon:lo,name,typ,carriers:carriersOf(txt||name),addr,hours:t.opening_hours||'',feat,src:'OpenStreetMap',url:`https://www.openstreetmap.org/${e.type}/${e.id}`}
+  }).filter(Boolean);
+}
+
+const DAYS={Monday:'Mo',Tuesday:'Di',Wednesday:'Mi',Thursday:'Do',Friday:'Fr',Saturday:'Sa',Sunday:'So'};
+const SVC={'parcel:pick-up':'Paket abholen','parcel:pick-up-registered':'Abholung (registriert)','parcel:pick-up-unregistered':'Abholung ohne Registrierung','parcel:drop-off':'Paket abgeben','parcel:drop-off-unlabeled':'Abgabe ohne Label (QR)','express:drop-off':'Express abgeben','express:pick-up':'Express abholen','letter-service':'Briefservice','postbank':'Postbank','cash-on-delivery':'Nachnahme','franking':'Frankierung','cash-service':'Bargeld','packaging':'Verpackung','age-verification':'Altersprüfung','handicapped-access':'barrierefrei','parking':'Parkplatz'};
+async function dhlApi(lat,lon,r,key,proxy){
+  const qs=`latitude=${lat}&longitude=${lon}&radius=${Math.min(r,25000)}&limit=50&countryCode=DE`;
+  const res=proxy?await fetch(proxy+'/find-by-geo?'+qs):await fetch('https://api.dhl.com/location-finder/v1/find-by-geo?'+qs,{headers:{'DHL-API-Key':key}});
+  if(!res.ok)throw new Error('DHL-API '+res.status);
+  const j=await res.json();
+  return(j.locations||[]).map(l=>{const a=l.place?.address||{},g=l.place?.geo||{};const lt=l.location?.type;
+    const typ=lt==='locker'?'Automat':lt==='postoffice'||lt==='postbank'?'Filiale':'Paketshop';
+    const oh={};(l.openingHours||[]).forEach(o=>{const d=DAYS[String(o.dayOfWeek).split('/').pop()]||o.dayOfWeek;(oh[d]=oh[d]||[]).push(o.opens.slice(0,5)+'–'+o.closes.slice(0,5))});
+    const capArr=(l.averageCapacityDayOfWeek||[]).map(c=>({d:String(c.dayOfWeek).split('/').pop(),c:c.capacity}));
+    const capToday=(capArr.find(c=>c.d===TODAY)||{}).c||'';
+    const feat=(l.serviceTypes||[]).map(s=>SVC[s]||s);
+    return{id:'dhl'+(l.url||l.name),lat:g.latitude,lon:g.longitude,name:l.name||'DHL',typ,carriers:['DHL'],addr:[a.streetAddress,[a.postalCode,a.addressLocality].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+      hoursTab:oh,feat,capArr,capToday,hours:'',closures:(l.closurePeriods||[]).map(c=>c.fromDate+' bis '+c.toDate),src:'DHL Location Finder',url:''}}).filter(x=>x.lat!=null);
+}
+
+function hoursHtml(p){
+  if(p.hoursTab&&Object.keys(p.hoursTab).length)return'<table>'+Object.entries(p.hoursTab).map(([d,v])=>`<tr><td>${esc(d)}</td><td>${esc(v.join(', '))}</td></tr>`).join('')+'</table>';
+  if(p.hours)return p.hours.trim()==='24/7'?'<div>rund um die Uhr</div>':'<div>'+esc(p.hours).replace(/;\s*/g,'<br>')+'</div>';
+  return'<div class="src">Keine Öffnungszeiten hinterlegt</div>';
+}
+function popup(p){
+  const route=`https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${here[0]},${here[1]};${p.lat},${p.lon}`;
+  const gm=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+  return`<div class="pop"><h3>${esc(p.name)}</h3>${p.carriers.map(c=>`<span class="tag" style="background:${col(c)}">${esc(c)}</span>`).join('')}<span class="tag" style="background:#555">${esc(p.typ)}</span>
+  <div>${esc(p.addr)}</div><div><b>${fmtD(p.d)}</b> Luftlinie</div>${hoursHtml(p)}
+  ${p.capArr&&p.capArr.length?'<div style="margin-top:4px"><b>Erwartete Auslastung (DHL-Prognose):</b><br>'+p.capArr.map(c=>`<span class="tag" style="background:${capCol(c.c)}">${esc(DAYS[c.d]||c.d)} ${esc(capTxt(c.c))}</span>`).join(' ')+'</div>':''}
+  ${p.feat.length?'<div style="margin-top:4px">'+p.feat.map(esc).join(' · ')+'</div>':''}
+  ${p.closures&&p.closures.length?'<div>Geschlossen: '+p.closures.map(esc).join(', ')+'</div>':''}
+  <div style="margin-top:6px"><a href="${route}" target="_blank" rel="noopener">Route (OSM)</a><a href="${gm}" target="_blank" rel="noopener">Google Maps</a>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Quelle</a>`:''}</div>
+  <div class="src">Quelle: ${esc(p.src)}</div></div>`;
+}
+const col=id=>(CARRIERS.find(c=>c.id===id)||CARRIERS[6]).c;
+const typOk=t=>({Automat:$('#typAuto').checked,Paketshop:$('#typShop').checked,Filiale:$('#typFil').checked})[t];
+
+function render(){
+  layer.clearLayers();markers={};
+  const vis=data.filter(p=>p.carriers.some(c=>on.has(c))&&typOk(p.typ));
+  vis.forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:p.typ==='Automat'?9:7,color:'#fff',weight:2,fillColor:col(p.carriers.find(c=>on.has(c))),fillOpacity:.95}).bindPopup(()=>popup(p),{maxWidth:300});m.addTo(layer);markers[p.id]=m});
+  $('#items').innerHTML=vis.slice(0,200).map(p=>`<div class="it" data-id="${esc(p.id)}"><span class="dot" style="background:${col(p.carriers.find(c=>on.has(c)))}"></span><b>${esc(p.name)}</b><span class="d">${fmtD(p.d)}</span><small>${esc(p.typ)} · ${esc(p.carriers.join(', '))}${p.addr?' · '+esc(p.addr):''}${p.hours.trim()==='24/7'?' · 24/7':''}${p.capToday?` <span class="tag" style="background:${capCol(p.capToday)}">heute ${esc(capTxt(p.capToday))}</span>`:''}</small></div>`).join('')||'<div id="status">Keine Treffer mit diesen Filtern.</div>';
+  status(`${vis.length} von ${data.length} Standorten im Umkreis von ${fmtD(+$('#rad').value)}`);
+}
+$('#items').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const m=markers[it.dataset.id];if(m){map.setView(m.getLatLng(),17);m.openPopup()}});
+
+async function search(){
+  if(!here)return;
+  const r=+$('#rad').value,[lat,lon]=here;
+  if(meMarker)meMarker.remove();if(ring)ring.remove();
+  meMarker=L.circleMarker(here,{radius:8,color:'#fff',weight:3,fillColor:'#1e6cf0',fillOpacity:1}).addTo(map).bindTooltip('Hier');
+  ring=L.circle(here,{radius:r,color:'#1e6cf0',weight:1,fillOpacity:.04}).addTo(map);
+  map.fitBounds(ring.getBounds());
+  status('Lade Stationen …');
+  const key=ls.get('pk_key',''),proxy=ls.get('pk_proxy','');const notes=[];
+  const [osm,dhl]=await Promise.allSettled([overpass(lat,lon,r),(key||proxy)?dhlApi(lat,lon,r,key,proxy):Promise.resolve([])]);
+  let list=osm.status==='fulfilled'?osm.value:(notes.push('OpenStreetMap nicht erreichbar'),[]);
+  if(dhl.status==='fulfilled'&&dhl.value.length){
+    const d=dhl.value;list=list.filter(o=>!(o.carriers.includes('DHL')&&d.some(x=>dist(o.lat,o.lon,x.lat,x.lon)<40)));list=list.concat(d);
+  }else if(dhl.status==='rejected')notes.push('DHL-API: '+dhl.reason.message+' (Key falsch oder vom Browser blockiert)');
+  list.forEach(p=>p.d=dist(lat,lon,p.lat,p.lon));
+  data=list.filter(p=>p.d<=r*1.05).sort((a,b)=>a.d-b.d);
+  render();if(notes.length)$('#status').textContent+=' – '+notes.join('; ');
+}
+function locate(){
+  status('Standort wird ermittelt …');
+  if(!navigator.geolocation){status('Kein GPS verfügbar – bitte Adresse eingeben.');return}
+  navigator.geolocation.getCurrentPosition(p=>{here=[p.coords.latitude,p.coords.longitude];search()},
+    ()=>status('Standort nicht freigegeben – Adresse eingeben oder in die Karte tippen.'),{enableHighAccuracy:true,timeout:10000});
+}
+async function geocode(){
+  const q=$('#q').value.trim();if(!q){locate();return}
+  status('Suche Adresse …');
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q='+encodeURIComponent(q));const j=await r.json();
+    if(!j.length){status('Adresse nicht gefunden.');return}here=[+j[0].lat,+j[0].lon];search()}catch(e){status('Adresssuche fehlgeschlagen.')}
+}
+$('#go').addEventListener('click',geocode);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')geocode()});
+$('#loc').addEventListener('click',()=>{$('#q').value='';locate()});
+$('#rad').addEventListener('change',search);
+map.on('contextmenu dblclick',e=>{here=[e.latlng.lat,e.latlng.lng];search()});
+map.doubleClickZoom.disable();
+locate();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
