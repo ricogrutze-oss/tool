@@ -778,7 +778,9 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .amDet #photoArea .settings-row button[onclick^="triggerPhotoCapture"]{display:none}
 .amDet #photoArea .hint{display:none}
 .amEmpty{color:var(--tb-dim);font-size:14px;padding:6px 0}
-.amNoPhoto{display:none}.amDet .amNoPhoto{display:block}
+.amNoPhoto{display:none}
+.agenda-item.amDone{border-left:3px solid #34d27b}
+.agenda-item.amDone .agenda-title{text-decoration:none}.amDet .amNoPhoto{display:block}
 /* Auswahl-Fenster (über allem) */
 .amSheetBg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
 .amSheetBg.open{opacity:1}
@@ -814,6 +816,7 @@ select.amHiddenSel{display:none!important}
 .amSelBtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amSelBtn svg{width:16px;height:16px;flex:none;color:var(--tb-dim)}
 .amSelBtn:disabled{opacity:.5}
+.amSheetBox .btn.amOkBtn{background:#34d27b!important;color:#04140a!important;border-color:#34d27b!important;font-weight:700}
 /* kompakte Kopfzeile */
 .amFilter .amSearch .amCnt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--tb-dim);pointer-events:none}
 .amFilter input.filter-search{padding-right:56px!important}
@@ -2763,6 +2766,7 @@ function render(){
   document.getElementById('view-adressbuch').innerHTML = renderAdressbuch();
   document.getElementById('view-einstellungen').innerHTML = renderEinstellungen();
   if(currentTab === 'statistik'){ document.getElementById('view-statistik').innerHTML = renderStatistik(); }
+  if(currentTab === 'tour' && typeof TP !== 'undefined') TP.refreshToday();
   updateOrgStamp();
 }
 
@@ -2846,14 +2850,26 @@ function shiftTermineWeek(delta){
   render();
 }
 
+function amDoneTs(a){
+  if(a.status !== 'erledigt') return null;
+  if(a.erledigtAm) return a.erledigtAm;
+  const e = (a.history||[]).filter(x => x.field === 'status' && /^Erledigt/.test(x.new||'')).pop();
+  return e ? e.ts : null;
+}
 function buildAgendaEntries(list, allAuftraege){
   const entries = [];
   list.forEach(a => {
+    if(a.status === 'erledigt' && amDoneTs(a)) return; // steht als „erledigt“ am Tag der Erledigung
     entries.push({ type:'termin', auftrag:a, dateIso:a.termin.dateIso, date:a.termin.date, time:a.termin.time });
   });
   (allAuftraege || []).forEach(a => {
     if(a.wiedervorlage && a.status !== 'erledigt'){
       entries.push({ type:'rueckruf', auftrag:a, dateIso:a.wiedervorlage.datum, date:fmtDateDe(a.wiedervorlage.datum), time:a.wiedervorlage.zeit||'09:00' });
+    }
+    const ts = amDoneTs(a);
+    if(ts){
+      const d = new Date(ts), iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      entries.push({ type:'erledigt', auftrag:a, dateIso:iso, date:fmtDateDe(iso), time:`${pad(d.getHours())}:${pad(d.getMinutes())}` });
     }
   });
   return entries;
@@ -2865,6 +2881,17 @@ const STATUS_COLOR_MAP = { offen:'#55635f', ohne_termin:'#4a6b8a', in_bearbeitun
 
 function agendaItemHtml(entry){
   const a = entry.auftrag;
+  if(entry.type === 'erledigt'){
+    return `
+      <div class="agenda-item amDone" onclick="openAuftragEditModal('${a.id}')">
+        <div class="agenda-time">${entry.time}</div>
+        <div class="agenda-main">
+          <div class="agenda-title">${escapeHtml(a.kundenname||'Ohne Kundenname')}</div>
+          <div class="agenda-sub">${escapeHtml(a.vorgang||'')}${a.adresse ? ' · ' + escapeHtml(a.adresse) : ''}</div>
+          <div class="pop-status" style="background:#34d27b22;color:#1f9d55">Erledigt${a.termin && a.termin.dateIso === entry.dateIso ? ' · Termin war ' + escapeHtml(a.termin.time) : ''}</div>
+        </div>
+      </div>`;
+  }
   if(entry.type === 'rueckruf'){
     return `
       <div class="agenda-item" onclick="openAuftragEditModal('${a.id}')" style="border-left:3px solid var(--purple)">
@@ -2949,15 +2976,15 @@ function renderTermine(list, allAuftraege){
   let entries = buildAgendaEntries(list, allAuftraege);
 
   // By default: hide erledigt Aufträge and anything before today — done is done.
-  const hiddenCount = entries.filter(e => e.auftrag.status === 'erledigt' || e.dateIso < todayIso).length;
+  const hiddenCount = entries.filter(e => e.dateIso < todayIso || (e.type !== 'erledigt' && e.auftrag.status === 'erledigt')).length;
   if(!termineShowPast){
-    entries = entries.filter(e => e.auftrag.status !== 'erledigt' && e.dateIso >= todayIso);
+    entries = entries.filter(e => e.dateIso >= todayIso && (e.type === 'erledigt' || e.auftrag.status !== 'erledigt'));
   }
 
   const toggleBarHtml = hiddenCount > 0 ? `
     <div class="view-toggle">
       <button class="btn small ${termineShowPast?'active':''}" onclick="toggleTerminePast()">
-        ${termineShowPast ? '🙈 Vergangene/erledigte wieder ausblenden' : `👁 ${hiddenCount} vergangene/erledigte anzeigen`}
+        ${termineShowPast ? 'Vergangene Tage ausblenden' : `${hiddenCount} Einträge vergangener Tage anzeigen`}
       </button>
     </div>` : '';
 
@@ -4723,6 +4750,7 @@ function applyStatus(id, newStatus, silent){
   if(old === newStatus) return;
   a.history.push({ ts: nowIso(), field:'status', old: STATUS[old].label, new: STATUS[newStatus].label });
   a.status = newStatus;
+  if(newStatus === 'erledigt') a.erledigtAm = nowIso(); else delete a.erledigtAm;
   saveAuftraege();
   if(!silent){
     render();
@@ -4731,6 +4759,7 @@ function applyStatus(id, newStatus, silent){
       if(!a2) return;
       a2.history.push({ ts: nowIso(), field:'status', old: STATUS[a2.status].label, new: STATUS[old].label + ' (rückgängig)' });
       a2.status = old;
+      if(old !== 'erledigt') delete a2.erledigtAm;
       saveAuftraege();
       render();
       showToast('Status zurückgesetzt auf „' + STATUS[old].label + '"');
@@ -5342,7 +5371,8 @@ const TP = (() => {
   const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   const typOf = a => ((a.vorgang || a.auftragsbeschreibung || '').toString().trim()) || '(ohne Vorgang)';
   const nameOf = a => a.kundenname || a.auftragsnummer || 'Ohne Kundenname';
-  const PLANSTATUS = ['offen','ohne_termin','warte_planung','in_bearbeitung','kunde_rueckmeldung','anlage_nicht_fertig'];
+  const PLANSTATUS = ['offen','ohne_termin'];   // nur Offene und Stationen/ZAS werden verteilt
+  const NOPLAN = new Set(['warte_planung','anlage_nicht_fertig','erledigt','inbetriebnahme_erfolgt']);
   const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = {
     run: SV('<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>'),
@@ -5359,10 +5389,11 @@ const TP = (() => {
 
   /* ---------- Einstellungen ---------- */
   const DEF = { plz:'', ort:'', str:'', hnr:'', start:'', buf:10, lf:'11:30', lt:'13:30', ld:30, homeIn:true, hol:true, det:20, maxd:80, tol:10, fen:120,
-    osrm:'https://router.project-osrm.org', keepTour:true, status:['offen','ohne_termin','warte_planung'],
+    osrm:'https://router.project-osrm.org', keepTour:true, status:['offen','ohne_termin'],
     days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
   let C = JSON.parse(JSON.stringify(DEF));
-  async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){} }
+  async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){}
+    C.status = (C.status||[]).filter(s => PLANSTATUS.includes(s)); if(!C.status.length) C.status = PLANSTATUS.slice(); }
   function saveCfg(){ kvSet('tourenplan', JSON.stringify(C)); }
 
   /* ---------- Feiertage / Tage ---------- */
@@ -5516,6 +5547,35 @@ const TP = (() => {
   #view-tour .tpDch label:has(input:checked) small{color:inherit;opacity:.7}
   #view-tour .tpBtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
   #view-tour .tpBtns .igPri,#view-tour .tpBtns .igSecBtn{width:100%}
+  #view-tour .tpToday{padding-top:4px}
+  #view-tour .tpNowHd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  #view-tour .tpNowHd h2{margin:0;font-size:18px}
+  #view-tour .tpNowHd span{font-size:13px;color:var(--tb-dim)}
+  #view-tour .tpPg{height:4px;border-radius:2px;background:var(--tb-edge);margin:8px 0 12px;overflow:hidden}
+  #view-tour .tpPg i{display:block;height:100%;background:var(--tb-green);border-radius:2px;transition:width .3s}
+  #view-tour .tpNow{border:1px solid var(--tb-edge);border-radius:16px;padding:14px;background:var(--tb-panel)}
+  #view-tour .tpNow .lb{font-size:12px;font-weight:700;color:var(--tb-acc);margin-bottom:4px}
+  #view-tour .tpNow .nm{font-size:19px;font-weight:700;line-height:1.25}
+  #view-tour .tpNow .vg{font-size:14px;margin-top:2px}
+  #view-tour .tpNow .ad{font-size:14px;color:var(--tb-dim);margin-top:4px}
+  #view-tour .tpNowBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  #view-tour .tpNowBtns>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:46px}
+  #view-tour .tpNowBtns svg{width:18px;height:18px}
+  #view-tour .tpNowBtns .wide{grid-column:1/-1}
+  #view-tour .tpOk{background:var(--tb-green)!important;color:#04140a!important;border-color:var(--tb-green)!important}
+  #view-tour .tpTList{margin-top:12px}
+  #view-tour .tpTRow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--tb-edge);cursor:pointer;font-size:14px}
+  #view-tour .tpTRow:last-child{border-bottom:0}
+  #view-tour .tpTRow time{font-weight:700;font-variant-numeric:tabular-nums}
+  #view-tour .tpTRow .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #view-tour .tpTRow .t small{color:var(--tb-dim)}
+  #view-tour .tpTRow.done{opacity:.55}
+  #view-tour .tpTRow.cur{font-weight:600}
+  #view-tour .tpSt{font-size:12px;border-radius:99px;padding:2px 9px;border:1px solid var(--tb-edge);white-space:nowrap}
+  #view-tour .tpSt.ok{background:var(--tb-green);color:#04140a;border-color:var(--tb-green)}
+  #view-tour .tpSt.now{background:var(--tb-acc);color:var(--tb-on-acc);border-color:var(--tb-acc)}
+  #view-tour .tpTl li.stop{cursor:pointer}
+  #view-tour .tpTl li.stop.ok .nm::after{content:" ✓";color:var(--tb-green)}
   #view-tour .tpFails .igFld{margin:8px 0}
   .tp-num span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px -apple-system,system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
   .tp-num.fx span{border-radius:6px}
@@ -5531,6 +5591,7 @@ const TP = (() => {
   function skeleton(){
     $('view-tour').innerHTML = `
     <div class="stories" style="--st-n:5">${st('tpStRun',IC.run,'Planen')}${st('tpStSrc',IC.filter,'Auswahl')}${st('tpStTyp',IC.types,'Typen')}${st('tpStSet',IC.home,'Zeiten')}${st('tpStOut',IC.out,'Übernehmen')}</div>
+    <section class="igSec tpToday" id="tpToday" hidden></section>
     <section class="igSec tpSum" id="tpSum"></section>
     <section class="igSec" id="tpRunSec">
       <button type="button" class="igPri wide" id="tpRun">Tourenplan berechnen</button>
@@ -5545,7 +5606,7 @@ const TP = (() => {
       <div class="tpSplit"><section class="igSec" id="tpDetail"></section><div class="tpMap" id="tpMap"></div></div>
       <section class="igSec" id="tpUnpl" hidden></section>
     </div>
-    ${sheet('tpShSrc','Auswahl',`<p class="igMut">Diese Status werden verteilt. Aufträge mit Termin bleiben fest an ihrer Uhrzeit, alles andere wird drumherum geplant. Erledigte fallen automatisch raus – einfach neu berechnen.</p><div id="tpStatus"></div><div class="igH2">Bereits geplante</div>${tgl('tpKeep','Vom Tourenplan vergebene Termine beibehalten')}<p class="igMut" style="margin-top:6px">Aus = diese Termine werden neu verteilt. Von Hand vergebene Termine bleiben immer fest.</p>`)}
+    ${sheet('tpShSrc','Auswahl',`<p class="igMut">Verteilt werden nur offene Aufträge und Stationen/Zähleranschlusssäulen („Ohne Termin“). „Warte auf Terminvergabe“, „Anlage noch nicht fertig“ und Erledigte bleiben draußen. Aufträge mit Termin bleiben fest an ihrer Uhrzeit, der Rest wird drumherum geplant.</p><div id="tpStatus"></div><div class="igH2">Bereits geplante</div>${tgl('tpKeep','Vom Tourenplan vergebene Termine beibehalten')}<p class="igMut" style="margin-top:6px">Aus = diese Termine werden neu verteilt. Von Hand vergebene Termine bleiben immer fest.</p>`)}
     ${sheet('tpShTyp','Vorgangstypen',`<p class="igMut">Dauer vor Ort je Typ. „Vorrang“ plant kurzfristig in die ersten Tage. „Ohne Termin“ z. B. für Stationen, Zähleranschlusssäulen, Umspannwerke – Status „Ohne Termin“ und Standort Station/ZAS gelten automatisch so.</p><div id="tpTypes"></div><p class="igMut" id="tpTypeSum" style="margin-top:10px"></p>`)}
     ${sheet('tpShSet','Wohnort und Arbeitszeiten',`
       <div class="igH2">Wohnort</div>
@@ -5594,7 +5655,7 @@ const TP = (() => {
 
   /* ---------- Datenquelle ---------- */
   function collect(){const s=new Set(C.status),tasks=[],fixed=[];
-    for(const a of auftraege){if(a.status==='erledigt'||a.status==='inbetriebnahme_erfolgt')continue;
+    for(const a of auftraege){if(NOPLAN.has(a.status))continue;
       const tm=a.termin&&a.termin.dateIso&&a.termin.time,isTour=tm&&a.termin.quelle==='tourenplan';
       if(tm){if(isTour&&!C.keepTour)tasks.push(a);else if(a.termin.dateIso>=C.start)fixed.push(a);continue}
       if(s.has(a.status))tasks.push(a)}
@@ -5660,6 +5721,8 @@ const TP = (() => {
       if(t.dataset.wk){calSync(t.dataset.wk);calCount();return}
       if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
     V.addEventListener('click',e=>{const t=e.target;
+      const ac=t.closest('[data-act]');if(ac&&ac.closest('#tpToday')){act(ac.dataset.act,ac.dataset.id);return}
+      const sp=t.closest('[data-stop]');if(sp){stopSheet(sp.dataset.stop);return}
       const cl=t.closest('[data-close]');if(cl){closeSh(cl.dataset.close);return}
       const shBg=t.classList&&t.classList.contains('igSheet')?t:null;if(shBg){closeSh(shBg.id);return}
       const op=t.closest('[data-open]');if(op){openSh(op.dataset.open);return}
@@ -5749,7 +5812,7 @@ const TP = (() => {
     s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)h+=lun();
       const tags=[PRIO[x.k]?'<span class="pill prio">Vorrang</span>':'',FIX[x.k]!=null?`<span class="pill fix">fest ${esc(a.termin.time)}</span>`:'',TERM[x.k]?'<span class="pill term">Termin</span>':'<span class="pill">ohne Termin</span>'].join('');
       const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:''].filter(Boolean).join(' · ');
-      h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
+      h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li class="stop ${isDone(a)?'ok':''}" data-stop="${esc(a.id)}"><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
     if(s.lunch&&s.lunch.at===s.st.length)h+=lun();
     h+=`<li class="drv">${Math.round(s.drh)} min · ${de(s.kmh)} km</li><li class="home"><time>${fmt(s.home)}</time><div><b>Ankunft Wohnort</b><small>${s.home<=d.day.to?`${Math.round(d.day.to-s.home)} min Reserve bis ${fmt(d.day.to)}`:''}</small></div></li></ol>`;
     el.innerHTML=h}
@@ -5818,13 +5881,73 @@ const TP = (() => {
     const days=pl.days.map((d,i)=>({'Tag-Nr':i+1,Datum:fmtDateDe(dkey(d.day.date)),Wochentag:WDL[d.day.date.getDay()],Abfahrt:fmt(d.day.from),Mittagspause:d.s.lunch?fmt(d.s.lunch.s)+'–'+fmt(d.s.lunch.e):'',Rückkehr:fmt(d.s.home),Stopps:d.route.length,'Fahrzeit (min)':Math.round(d.s.drive),'Strecke (km)':Math.round(d.s.dist),'Google Maps':gmaps(d)}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Tourenplan');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(days),'Tage');XLSX.writeFile(wb,`Tourenplan_${new Date().toISOString().slice(0,10)}.xlsx`)}
 
+
+  /* ---------- Heute unterwegs: Stopp für Stopp ---------- */
+  T.skip = new Set();
+  const isDone = a => a.status === 'erledigt' || a.status === 'inbetriebnahme_erfolgt';
+  function todayStops(){
+    const t = dkey(new Date()), ids = new Set(), out = [];
+    auftraege.forEach(a => { if(a.termin && a.termin.dateIso === t){ ids.add(a.id); out.push({ a, time:a.termin.time || '' }); } });
+    if(T.plan && T.P){ const d = T.plan.days.find(x => dkey(x.day.date) === t); if(d) d.s.st.forEach(x => { const a = T.P[x.k].a; if(!ids.has(a.id)){ ids.add(a.id); out.push({ a, time:fmt(x.arr) }); } }); }
+    auftraege.forEach(a => { const ts = amDoneTs(a); if(ts && !ids.has(a.id) && dkey(new Date(ts)) === t){ ids.add(a.id); out.push({ a, time:'' }); } });
+    return out.sort((x,y) => (x.time||'99').localeCompare(y.time||'99'));
+  }
+  function nextStop(stops){ return stops.find(s => !isDone(s.a) && !T.skip.has(s.a.id)) || stops.find(s => !isDone(s.a)) || null; }
+  function renderToday(){
+    const el = $('tpToday'); if(!el) return;
+    const stops = todayStops();
+    if(!stops.length){ el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    const done = stops.filter(s => isDone(s.a)).length, nx = nextStop(stops);
+    const doneTime = a => { const ts = amDoneTs(a); return ts ? new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : ''; };
+    const termOf = a => !(a.status === 'ohne_termin' || isOhneTerminStandort(a.standort) || !typeCfg(typOf(a)).term);
+    el.innerHTML = `<div class="tpNowHd"><h2>Heute unterwegs</h2><span>${done} von ${stops.length} erledigt</span></div>
+      <div class="tpPg"><i style="width:${Math.round(done/stops.length*100)}%"></i></div>
+      ${nx ? `<div class="tpNow">
+        <div class="lb">${T.skip.has(nx.a.id) ? 'Zurückgestellt' : 'Nächster Stopp'}${nx.time ? ' · ' + esc(nx.time) + ' Uhr' : ''}${termOf(nx.a) ? ' · mit Kundentermin' : ''}</div>
+        <div class="nm">${esc(nameOf(nx.a))}</div>
+        <div class="vg">${esc(typOf(nx.a))}${nx.a.standort ? ' · ' + esc(nx.a.standort) : ''}</div>
+        <div class="ad">${esc(nx.a.adresse || 'Keine Adresse')}</div>
+        <div class="tpNowBtns">
+          <button type="button" class="igPri" data-act="nav" data-id="${esc(nx.a.id)}">${IC.nav}Hinfahren</button>
+          ${nx.a.telefonnummer ? `<a class="igSecBtn" href="${telHref(nx.a.telefonnummer)}">${AMI.phone}Anrufen</a>` : `<button type="button" class="igSecBtn" data-act="open" data-id="${esc(nx.a.id)}">Auftrag öffnen</button>`}
+          <button type="button" class="igPri tpOk wide" data-act="done" data-id="${esc(nx.a.id)}">${AMI.check}Erledigt – weiter zum nächsten</button>
+          <button type="button" class="igSecBtn" data-act="skip" data-id="${esc(nx.a.id)}">Später</button>
+          <button type="button" class="igSecBtn" data-act="open" data-id="${esc(nx.a.id)}">Details</button>
+        </div></div>` : `<div class="igNote" style="margin:0"><b>Alles erledigt für heute.</b> Die erledigten Aufträge stehen mit Uhrzeit im Kalender (Tab Termine).</div>`}
+      <div class="tpTList">${stops.map(s => { const d = isDone(s.a), cur = nx && nx.a.id === s.a.id;
+        return `<div class="tpTRow ${d?'done':''} ${cur?'cur':''}" data-stop="${esc(s.a.id)}"><time>${esc(s.time || '–')}</time><div class="t">${esc(nameOf(s.a))} <small>· ${esc(typOf(s.a))}</small></div>${d ? `<span class="tpSt ok">✓ ${doneTime(s.a)}</span>` : cur ? '<span class="tpSt now">jetzt</span>' : T.skip.has(s.a.id) ? '<span class="tpSt">später</span>' : '<span class="tpSt">offen</span>'}</div>`; }).join('')}</div>`;
+  }
+  function stopSheet(id){
+    const a = auftraege.find(x => x.id === id); if(!a) return;
+    const d = isDone(a);
+    amSheetOpen(nameOf(a), `<p class="igMut" style="margin:0 0 4px">${esc(typOf(a))}${a.standort ? ' · ' + esc(a.standort) : ''}</p><p style="margin:0 0 6px">${esc(a.adresse || '')}</p>
+      <div class="amSheetBtns">
+        <button type="button" class="btn primary" onclick="amSheetClose();TP.act('nav','${esc(id)}')">Hinfahren</button>
+        ${a.telefonnummer ? `<a class="btn" href="${telHref(a.telefonnummer)}" style="text-decoration:none">Anrufen</a>` : ''}
+        ${d ? '' : `<button type="button" class="btn amOkBtn" onclick="amSheetClose();TP.act('done','${esc(id)}')">Erledigt</button>`}
+        ${d ? '' : `<button type="button" class="btn" onclick="amSheetClose();TP.act('skip','${esc(id)}')">Später</button>`}
+        <button type="button" class="btn ghost" onclick="amSheetClose();openAuftragEditModal('${esc(id)}')">Auftrag öffnen</button>
+      </div>`);
+  }
+  function act(what, id){
+    if(what === 'nav') navigateToAuftrag(id);
+    else if(what === 'open') openAuftragEditModal(id);
+    else if(what === 'skip'){ T.skip.add(id); renderToday(); }
+    else if(what === 'done'){
+      T.skip.delete(id);
+      setStatus(id, 'erledigt');
+      setTimeout(() => { renderToday(); if(T.plan && T.sel >= 0) renderDetail(); const el = $('tpToday'); if(el && !el.hidden) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
+    }
+  }
+
   /* ---------- öffentlich ---------- */
   async function show(){
     if(!T.built){T.built=true;const s=document.createElement('style');s.id='tp-style';s.textContent=CSS;document.head.appendChild(s);await loadCfg();skeleton();fillForm()}
-    renderSource();if(!T.plan&&!(C.home&&C.home.key===homeKey()))setTimeout(()=>{if(currentTab==='tour'&&!C.str)openSh('tpShSet')},250);
+    renderSource();renderToday();if(!T.plan&&!todayStops().length&&!(C.home&&C.home.key===homeKey()))setTimeout(()=>{if(currentTab==='tour'&&!C.str)openSh('tpShSet')},250);
     if(T.plan&&T.map)setTimeout(()=>T.map.invalidateSize(),60);
   }
-  return { show };
+  return { show, act, stopSheet, refreshToday: () => { if(T.built) renderToday(); } };
 })();
 
 /* ---------------------------------------------------------------
