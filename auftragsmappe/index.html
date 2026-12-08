@@ -23,9 +23,6 @@
 <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <style>
   :root{
     --bg: #eef1f0;
@@ -680,6 +677,87 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .igNote{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--tb-acc-bg);color:var(--tb-text);margin:8px 0}
 .igMut{color:var(--tb-dim);font-size:13px}
 </style>
+<style id="am-ig2">
+/* Kurzansicht als Karten */
+.amBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
+.amSeg{display:inline-flex;background:var(--tb-panel2);border-radius:10px;padding:3px;gap:2px}
+.amSeg button{border:0;background:transparent;color:var(--tb-dim);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;min-height:32px}
+.amSeg button.on{background:var(--tb-bg);color:var(--tb-text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.amChipBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);font:inherit;font-size:13px;font-weight:600;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:32px}
+.amChipBtn svg{width:15px;height:15px}
+.amChipBtn.on{background:var(--tb-text);color:var(--tb-bg);border-color:var(--tb-text)}
+.amCount{margin-left:auto;font-size:12px;color:var(--tb-dim)}
+.amFilter{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.amFilter .amSearch{position:relative}
+.amFilter .amSearch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--tb-dim);pointer-events:none}
+.amFilter input.filter-search{width:100%;padding:10px 12px 10px 38px!important;border-radius:10px!important;background:var(--tb-panel2)!important;border:0!important;font-size:15px;min-height:42px}
+.amFilter .row{display:flex;gap:8px;flex-wrap:wrap}
+.amList{display:flex;flex-direction:column;gap:10px;margin:0 0 20px}
+.amCard{position:relative;background:var(--tb-panel);border:1px solid var(--tb-edge);border-radius:14px;padding:12px 14px;cursor:pointer;transition:background .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.amCard:active{background:var(--tb-panel2)}
+.amCard.selMode{padding-left:48px}
+.amCard.isSel{border-color:var(--tb-acc);background:var(--tb-acc-bg)}
+.amSel{position:absolute;left:13px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid var(--tb-dim);display:grid;place-items:center;color:var(--tb-on-acc)}
+.amSel.on{background:var(--tb-acc);border-color:var(--tb-acc)}
+.amSel svg{width:15px;height:15px}
+.amTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.amKunde{font-size:16px;font-weight:700;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.amStat{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:600;color:var(--tb-text);border:1px solid var(--tb-edge);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.amStat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.amVg{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:14px;font-weight:500;color:var(--tb-text)}
+.amVg i{width:8px;height:8px;border-radius:2px;flex:none}
+.amLine{display:flex;align-items:flex-start;gap:8px;margin-top:6px;font-size:14px;color:var(--tb-dim);line-height:1.35}
+.amLine svg{width:16px;height:16px;flex:none;margin-top:1px}
+.amLine span{min-width:0;overflow-wrap:anywhere}
+.amMeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.amChip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:99px;padding:3px 9px;background:var(--tb-panel2);color:var(--tb-text);white-space:nowrap}
+.amChip svg{width:13px;height:13px}
+.amChip.warn{color:var(--tb-red);font-weight:600}
+.selection-bar{border-radius:12px!important;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px!important;margin:0 0 10px}
+/* Detailansicht */
+.amDet .modal-head h3{display:flex;flex-direction:column;gap:2px;font-size:18px;line-height:1.25}
+.amDet .modal-head h3 small{font-size:13px;font-weight:500;color:var(--tb-dim)}
+.amHero{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.amActs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px -6px 4px}
+.amAct{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;color:var(--tb-text)!important;font:inherit;font-size:11.5px;cursor:pointer;text-decoration:none;padding:0!important;min-height:0}
+.amAct i{width:52px;height:52px;border-radius:50%;background:var(--tb-panel2);display:grid;place-items:center}
+.amAct svg{width:22px;height:22px}
+.amAct.off{opacity:.35}
+.amSecT{font-size:13px;font-weight:700;color:var(--tb-dim);margin:22px 0 2px;display:flex;justify-content:space-between;align-items:center}
+.amSecT button{background:none!important;border:0!important;color:var(--tb-acc)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0!important;min-height:0}
+.amKV{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--tb-edge);font-size:15px;align-items:center}
+.amKV>span:first-child{color:var(--tb-dim);font-size:13px}
+.amKV .v{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.amKV .in{display:flex;gap:6px;align-items:center;min-width:0}
+.amKV .in input,.amKV .in select{flex:1;min-width:0}
+.amKV input,.amKV select,.amKV textarea{width:100%;font-size:15px}
+.amIb{width:38px;height:38px;flex:none;border-radius:50%;border:0!important;background:var(--tb-panel2)!important;color:var(--tb-text)!important;display:grid;place-items:center;cursor:pointer;padding:0!important;text-decoration:none}
+.amIb svg{width:18px;height:18px}
+.amQuick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.amNote textarea{width:100%;min-height:84px;font-size:15px;border-radius:10px;font-family:inherit!important;line-height:1.4}
+.amDet .hint{font-size:12px}
+.amDet details.amLink{margin-top:22px;border-top:1px solid var(--tb-edge);padding-top:10px}
+.amDet details.amLink summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--tb-dim);display:flex;align-items:center;gap:6px;list-style:none}
+.amDet details.amLink summary svg{width:16px;height:16px}
+.amDet details.amLink summary::-webkit-details-marker{display:none}
+.amMono{font-family:var(--font-mono);font-size:13px}
+/* Verlauf */
+.amHist{list-style:none;margin:0;padding:0}
+.amHistDay{font-size:12px;font-weight:700;color:var(--tb-dim);margin:14px 0 2px;list-style:none}
+.amHistDay:first-child{margin-top:4px}
+.amHistIt{display:grid;grid-template-columns:42px 12px minmax(0,1fr);gap:10px;padding:7px 0;font-size:14px;line-height:1.35;position:relative}
+.amHistIt time{color:var(--tb-dim);font-size:12px;font-variant-numeric:tabular-nums;padding-top:2px}
+.amHistIt .d{width:10px;height:10px;border-radius:50%;background:var(--c,var(--tb-dim));margin-top:5px;position:relative}
+.amHistIt .d::after{content:"";position:absolute;left:4px;top:13px;width:2px;height:calc(100% + 8px);background:var(--tb-edge);display:var(--line,block)}
+.amHistIt b{font-weight:600}
+.amHistIt .ch{color:var(--tb-dim);font-size:13px;margin-top:1px;overflow-wrap:anywhere}
+.amHistIt .ch s{opacity:.75}
+.amHistMore{margin-top:8px}
+.leaflet-popup-content .amPop b{font-size:14px}
+.leaflet-popup-content .amPop .s{color:#666;font-size:12px;margin-top:2px}
+.leaflet-popup-content .amPop .btns{display:flex;gap:6px;margin-top:10px}
+.leaflet-popup-content .amPop .btns button{flex:1}
+</style>
 </head>
 <body>
 
@@ -692,7 +770,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <div id="reconnectBanner" style="display:none"></div>
 
 <main>
-  <div class="stories am-stories" style="--st-n:5"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="setViewMode(currentTab==='erledigt'?'erledigt':'offen','liste');switchTab(currentTab==='erledigt'?'erledigt':'offen')"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span></span><span class="lb">Liste</span></button><button type="button" class="st" onclick="setViewMode(currentTab==='erledigt'?'erledigt':'offen','karte');switchTab(currentTab==='erledigt'?'erledigt':'offen')"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></span></span><span class="lb">Karte</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
+  <div class="stories am-stories" style="--st-n:3"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
   <div id="view-offen"></div>
   <div id="view-erledigt" style="display:none"></div>
   <div id="view-termine" style="display:none"></div>
@@ -1205,17 +1283,17 @@ function photoAreaHtml(id, photos, type, elementId){
     <div style="flex:0 0 auto;width:110px">
       <div style="position:relative">
         <img src="${p.src}" style="width:110px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;display:block" onclick="openPhotoFull('${id}', ${idx}, '${type}')">
-        <button class="icon-btn" onclick="deletePhoto('${id}', ${p.filename ? `'${p.filename}'` : 'null'}, '${type}', '${elementId}')" title="Löschen" style="position:absolute;top:4px;right:4px;background:rgba(255,255,255,.9);padding:3px 6px">🗑</button>
+        <button class="icon-btn" onclick="deletePhoto('${id}', ${p.filename ? `'${p.filename}'` : 'null'}, '${type}', '${elementId}')" title="Löschen" style="position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.55)!important;color:#fff!important;border-radius:50%">${AMI.trash}</button>
       </div>
       ${p.koordinaten ? `<a href="#" onclick="navigateToCoords(${p.koordinaten.lat},${p.koordinaten.lon});return false" style="display:block;text-align:center;font-size:11px;color:var(--teal-deep);margin-top:4px;text-decoration:underline">${fmtCoords(p.koordinaten)}${p.genauigkeit ? ` (±${p.genauigkeit}m)` : ''}</a>` : ''}
     </div>`).join('');
   return `
     <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px">${thumbs}</div>
     <div class="settings-row">
-      <button class="btn small" onclick="triggerPhotoCapture('${id}', '${type}', '${elementId}')">📷 ${photos.length ? 'Foto hinzufügen' : 'Foto aufnehmen'}</button>
-      ${hasLocalPhoto ? `<button class="btn small primary" onclick="shareAllPendingPhotos()">📤 Alle Fotos jetzt sichern (OneDrive)</button>` : ''}
+      <button class="btn small" onclick="triggerPhotoCapture('${id}', '${type}', '${elementId}')">${photos.length ? 'Foto hinzufügen' : 'Foto aufnehmen'}</button>
+      ${hasLocalPhoto ? `<button class="btn small primary" onclick="shareAllPendingPhotos()">Alle Fotos sichern (OneDrive)</button>` : ''}
     </div>
-    ${photos.length ? `<p class="hint" style="margin:6px 0 0">📍 Standort wird bei jedem Foto frisch gemessen und mit gespeichert (EXIF + Link unterm Bild)</p>` : ''}`;
+    ${photos.length ? `<p class="hint" style="margin:6px 0 0">Standort wird bei jedem Foto frisch gemessen und mit gespeichert (EXIF + Link unterm Bild)</p>` : ''}`;
 }
 
 async function openPhotoFull(id, idx, type){
@@ -2494,6 +2572,75 @@ function escapeHtml(s){
   return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+
+/* ---------------------------------------------------------------
+   Kurzansicht (Karten), Detailansicht, Verlauf – Instagram-Stil
+--------------------------------------------------------------- */
+const STATUS_COLOR = { offen:'#8e8e93', ohne_termin:'#5ac8fa', in_bearbeitung:'#ff9f0a', termin_vereinbart:'#64a8ff', kunde_rueckmeldung:'#bf8cff', anlage_nicht_fertig:'#ff5c5c', warte_planung:'#ff9f0a', inbetriebnahme_erfolgt:'#30d158', erledigt:'#34d27b' };
+const STATUS_SHORT = { offen:'Offen', ohne_termin:'Ohne Termin', in_bearbeitung:'In Bearbeitung', termin_vereinbart:'Termin', kunde_rueckmeldung:'Kunde meldet sich', anlage_nicht_fertig:'Anlage nicht fertig', warte_planung:'Warte auf Planung', inbetriebnahme_erfolgt:'IBN erfolgt', erledigt:'Erledigt' };
+const amSvg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const AMI = {
+  pin: amSvg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  box: amSvg('<path d="M4 8.5L12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5l8 4.5 8-4.5M12 13v7"/>'),
+  phone: amSvg('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z"/>'),
+  nav: amSvg('<path d="M3 11l18-8-8 18-2-8z"/>'),
+  cal: amSvg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  cam: amSvg('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  hist: amSvg('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 7.5V12l3 2"/>'),
+  gps: amSvg('<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>'),
+  copy: amSvg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>'),
+  search: amSvg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>'),
+  swap: amSvg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+  mic: amSvg('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+  check: amSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  x: amSvg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  trash: amSvg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
+  link: amSvg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  note: amSvg('<path d="M5 4h10l4 4v12H5z"/><path d="M14.5 4v4.5H19M8.5 12.5h7M8.5 16h5"/>')
+};
+function amStatusPill(st){ return `<span class="amStat" style="--c:${STATUS_COLOR[st]||'#8e8e93'}">${escapeHtml(STATUS_SHORT[st]||(STATUS[st]?STATUS[st].label:st))}</span>`; }
+let selectMode = { offen:false, erledigt:false };
+function toggleSelectMode(tabKey){ selectMode[tabKey] = !selectMode[tabKey]; if(!selectMode[tabKey]) selection[tabKey].clear(); render(); }
+function cardTap(tabKey, id){ if(selectMode[tabKey]) toggleSelect(tabKey, id); else openAuftragEditModal(id); }
+function sortForTab(list, tabKey){
+  if(distanceSortActive[tabKey] && userLocationCache){
+    const withDist = list.filter(a => a.koordinaten), without = list.filter(a => !a.koordinaten);
+    withDist.sort((a,b) => haversineKm(userLocationCache.lat, userLocationCache.lon, a.koordinaten.lat, a.koordinaten.lon) - haversineKm(userLocationCache.lat, userLocationCache.lon, b.koordinaten.lat, b.koordinaten.lon));
+    return withDist.concat(without);
+  }
+  const tKey = a => a.termin && a.termin.dateIso ? a.termin.dateIso + ' ' + (a.termin.time||'') : '9999';
+  return list.slice().sort((a,b) => tKey(a).localeCompare(tKey(b)) || (a.adresse||'').localeCompare(b.adresse||'', 'de') || (a.kundenname||'').localeCompare(b.kundenname||'', 'de'));
+}
+function renderAuftragCards(list, tabKey){
+  if(list.length === 0) return renderAuftragTable(list, tabKey === 'erledigt');
+  const sel = selection[tabKey], sm = selectMode[tabKey];
+  const todayIso = new Date().toISOString().slice(0,10);
+  return `<div class="amList">${sortForTab(list, tabKey).map(a => {
+    const isSel = sel.has(a.id);
+    const chips = [];
+    if(a.termin && a.termin.date) chips.push(`<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date.slice(0,6))} ${escapeHtml(a.termin.time||'')}${a.termin.fenster ? ' · ' + escapeHtml(a.termin.fenster) : ''}</span>`);
+    if(a.wiedervorlage && a.wiedervorlage.datum && a.status !== 'erledigt') chips.push(`<span class="amChip ${a.wiedervorlage.datum <= todayIso ? 'warn' : ''}">${AMI.phone}Rückruf ${escapeHtml(fmtDateDe(a.wiedervorlage.datum).slice(0,6))}</span>`);
+    if(distanceSortActive[tabKey] && userLocationCache && a.koordinaten) chips.push(`<span class="amChip">${AMI.nav}${haversineKm(userLocationCache.lat, userLocationCache.lon, a.koordinaten.lat, a.koordinaten.lon).toFixed(1).replace('.',',')} km</span>`);
+    if(a.kommentar) chips.push(`<span class="amChip">${AMI.note}Notiz</span>`);
+    return `<article class="amCard ${sm?'selMode':''} ${isSel?'isSel':''}" onclick="cardTap('${tabKey}','${a.id}')">
+      ${sm ? `<span class="amSel ${isSel?'on':''}">${isSel?AMI.check:''}</span>` : ''}
+      <div class="amTop"><div class="amKunde">${escapeHtml(a.kundenname || 'Ohne Kundenname')}</div>${amStatusPill(a.status)}</div>
+      <div class="amVg"><i style="background:${colorForVorgang(a.vorgang)}"></i>${escapeHtml(a.vorgang || a.auftragsbeschreibung || 'Ohne Vorgang')}</div>
+      ${a.adresse ? `<div class="amLine">${AMI.pin}<span>${escapeHtml(a.adresse)}</span></div>` : ''}
+      ${a.standort ? `<div class="amLine">${AMI.box}<span>${escapeHtml(a.standort)}</span></div>` : ''}
+      ${chips.length ? `<div class="amMeta">${chips.join('')}</div>` : ''}
+    </article>`;
+  }).join('')}</div>`;
+}
+function amFieldLabel(f){
+  const extra = { angelegt:'Angelegt', kundencode:'Messlokation', zaehlerplatzId:'Zählerplatz-ID', auftragsnummer:'Auftragsnummer', koordinaten:'Position', termin:'Termin', wiedervorlage:'Rückruf', kommentar:'Notiz', status:'Status', inbetriebnahmeDatum:'Inbetriebnahme', zaehler:'Zähler', telefonnummer:'Telefon', email:'E-Mail', adresse:'Adresse', standort:'Standort', kundenname:'Kunde', vorgang:'Vorgang', bauform:'Bauform', auftragsbeschreibung:'Beschreibung', foto:'Foto', photo:'Foto' };
+  if(extra[f]) return extra[f];
+  if(typeof COLUMN_LABELS !== 'undefined' && COLUMN_LABELS[f]) return COLUMN_LABELS[f];
+  const cf = (settings.customFields||[]).find(c => 'cf_' + c.key === f || c.key === f);
+  return cf ? cf.label : f;
+}
+function amStatusKeyByLabel(label){ const k = Object.keys(STATUS).find(k => STATUS[k].label === (label||'').replace(/ \(rückgängig\)$/,'')); return k || null; }
+
 /* ---------------------------------------------------------------
    Tabs / Rendering
 --------------------------------------------------------------- */
@@ -2650,7 +2797,7 @@ function agendaItemHtml(entry){
       <div class="agenda-item" onclick="openAuftragEditModal('${a.id}')" style="border-left:3px solid var(--purple)">
         <div class="agenda-time">📞 ${entry.time}</div>
         <div class="agenda-main">
-          <div class="agenda-title"><span class="code">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.kundenname||'')}</div>
+          <div class="agenda-title">${escapeHtml(a.kundenname||'Ohne Kundenname')}</div>
           <div class="agenda-sub">Rückruf${a.telefonnummer ? ' · ' + escapeHtml(a.telefonnummer) : ''}</div>
           <div class="pop-status" style="background:var(--purple-bg);color:var(--purple)">Rückruf</div>
         </div>
@@ -2661,7 +2808,7 @@ function agendaItemHtml(entry){
     <div class="agenda-item" onclick="openAuftragEditModal('${a.id}')">
       <div class="agenda-time">${entry.time}</div>
       <div class="agenda-main">
-        <div class="agenda-title"><span class="code">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.kundenname||'')}</div>
+        <div class="agenda-title">${escapeHtml(a.kundenname||'Ohne Kundenname')}</div>
         <div class="agenda-sub">${escapeHtml(a.vorgang)}${a.adresse ? ' · ' + escapeHtml(a.adresse) : ''}</div>
         <div class="pop-status" style="background:${color}22;color:${color}">${statusLabelWithTermin(a)}</div>
       </div>
@@ -2716,8 +2863,8 @@ function renderTermine(list, allAuftraege){
   const todayIso = new Date().toISOString().slice(0,10);
   const viewToggleHtml = `
     <div class="view-toggle">
-      <button class="btn small ${termineViewMode==='agenda'?'active':''}" onclick="toggleTermineViewMode('agenda')">📋 Agenda</button>
-      <button class="btn small ${termineViewMode==='woche'?'active':''}" onclick="toggleTermineViewMode('woche')">🗓️ Woche</button>
+      <button class="btn small ${termineViewMode==='agenda'?'active':''}" onclick="toggleTermineViewMode('agenda')">Agenda</button>
+      <button class="btn small ${termineViewMode==='woche'?'active':''}" onclick="toggleTermineViewMode('woche')">Woche</button>
     </div>`;
 
   if(termineViewMode === 'woche'){
@@ -2851,7 +2998,7 @@ function renderEinstellungen(){
     <div class="settings-section">
       <h4>Fotos sichern (Handy)</h4>
       <div class="settings-row">
-        <button class="btn primary" onclick="shareAllPendingPhotos()">📤 Alle Fotos jetzt sichern (OneDrive)</button>
+        <button class="btn primary" onclick="shareAllPendingPhotos()">Alle Fotos sichern (OneDrive)</button>
       </div>
       <p class="hint">Sammelt alle Fotos, die noch nicht im verknüpften Hauptordner liegen (typisch am Handy), und teilt sie auf einmal — z.B. einmal am Tag. Dateiname: Datum_Zählernummer(_Zählerplatz-ID).jpg.</p>
     </div>
@@ -3227,16 +3374,14 @@ function renderFilterBar(tabKey, fullList){
   const vorgangActive = f.vorgaenge.length > 0;
   const anyActive = !!(f.search || statusActive || vorgangActive);
   return `
-    <div class="filter-bar">
-      <input type="text" id="filtersearch-${tabKey}" class="filter-search" placeholder="Suchen (Name, Adresse, Messlokation, Kommentar…)"
-        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)">
-      <button class="btn small ${statusActive?'primary':''}" onclick="openMultiFilterModal('${tabKey}','status')">
-        Status${statusActive ? ' (' + f.statuses.length + ')' : ''} ▾
-      </button>
-      <button class="btn small ${vorgangActive?'primary':''}" onclick="openMultiFilterModal('${tabKey}','vorgang')">
-        Vorgangstyp${vorgangActive ? ' (' + f.vorgaenge.length + ')' : ''} ▾
-      </button>
-      ${anyActive ? `<button class="btn small ghost" onclick="resetFilter('${tabKey}')">✕ Filter zurücksetzen</button>` : ''}
+    <div class="filter-bar amFilter">
+      <div class="amSearch">${AMI.search}<input type="search" id="filtersearch-${tabKey}" class="filter-search" placeholder="Suchen: Kunde, Adresse, Zähler, Notiz …"
+        value="${escapeHtml(f.search)}" oninput="setFilter('${tabKey}','search', this.value)"></div>
+      <div class="row">
+        <button class="amChipBtn ${statusActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','status')">Status${statusActive ? ' · ' + f.statuses.length : ''}</button>
+        <button class="amChipBtn ${vorgangActive?'on':''}" onclick="openMultiFilterModal('${tabKey}','vorgang')">Vorgang${vorgangActive ? ' · ' + f.vorgaenge.length : ''}</button>
+        ${anyActive ? `<button class="amChipBtn" onclick="resetFilter('${tabKey}')">${AMI.x}Zurücksetzen</button>` : ''}
+      </div>
     </div>`;
 }
 
@@ -3320,37 +3465,35 @@ function renderTabView(tabKey, fullList){
   const container = document.getElementById('view-' + tabKey);
   const list = applyFilters(fullList, tabKey);
   const selCount = selection[tabKey].size;
-  const selectionBarHtml = selCount > 0 ? `
+  const mode = viewMode[tabKey];
+  const selectionBarHtml = (selCount > 0 || selectMode[tabKey]) ? `
     <div class="selection-bar">
       <span>${selCount} ausgewählt</span>
-      <button class="btn small" onclick="openBulkStatusModal('${tabKey}')">Status ändern</button>
-      <button class="btn small" onclick="planRouteForSelection('${tabKey}')">🗺️ Route planen</button>
-      <button class="btn small" onclick="planBulkTermineForSelection('${tabKey}')">📅 Sammel-Termine</button>
-      <button class="btn small ghost" style="color:#fff" onclick="clearSelection('${tabKey}')">Auswahl aufheben</button>
+      <button class="btn small" onclick="openBulkStatusModal('${tabKey}')" ${selCount?'':'disabled'}>Status ändern</button>
+      ${mode !== 'tabelle' ? `<button class="btn small" onclick="toggleSelectAll('${tabKey}', ${!(list.length && list.every(a=>selection[tabKey].has(a.id)))})">${list.length && list.every(a=>selection[tabKey].has(a.id)) ? 'Keine' : 'Alle'}</button>` : ''}
+      <button class="btn small ghost" onclick="${selectMode[tabKey] ? `toggleSelectMode('${tabKey}')` : `clearSelection('${tabKey}')`}">Fertig</button>
     </div>` : '';
+  const seg = (m, label) => `<button class="${mode===m?'on':''}" onclick="setViewMode('${tabKey}','${m}')">${label}</button>`;
   const toggleHtml = `
-    <div class="view-toggle">
-      <button class="btn small ${viewMode[tabKey]==='liste'?'active':''}" onclick="setViewMode('${tabKey}','liste')">📋 Liste</button>
-      <button class="btn small ${viewMode[tabKey]==='karte'?'active':''}" onclick="setViewMode('${tabKey}','karte')">🗺️ Karte</button>
-      ${viewMode[tabKey]==='karte' ? `
-        <span style="width:1px;height:20px;background:var(--line);display:inline-block;margin:0 4px"></span>
-        <span class="muted" style="font-size:12px">Farbe:</span>
-        <button class="btn small ${mapColorMode[tabKey]==='status'?'active':''}" onclick="setMapColorMode('${tabKey}','status')">Status</button>
-        <button class="btn small ${mapColorMode[tabKey]==='vorgang'?'active':''}" onclick="setMapColorMode('${tabKey}','vorgang')">Vorgangstyp</button>
-        <button class="btn small ${showMyLocation[tabKey]?'active':''}" onclick="toggleDistanceSort('${tabKey}')">📍 Mein Standort</button>
+    <div class="amBar">
+      <div class="amSeg">${seg('liste','Kurz')}${seg('tabelle','Tabelle')}${seg('karte','Karte')}</div>
+      ${mode==='karte' ? `
+        <button class="amChipBtn ${mapColorMode[tabKey]==='vorgang'?'on':''}" onclick="setMapColorMode('${tabKey}', '${mapColorMode[tabKey]==='vorgang'?'status':'vorgang'}')">Farbe: ${mapColorMode[tabKey]==='vorgang'?'Vorgang':'Status'}</button>
+        <button class="amChipBtn ${showMyLocation[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.gps}Mein Standort</button>
       ` : `
-        <button class="btn small ${distanceSortActive[tabKey]?'active':''}" onclick="toggleDistanceSort('${tabKey}')">📍 Nächste zuerst</button>
+        <button class="amChipBtn ${distanceSortActive[tabKey]?'on':''}" onclick="toggleDistanceSort('${tabKey}')">${AMI.nav}Nächste zuerst</button>
+        ${mode==='liste' ? `<button class="amChipBtn ${selectMode[tabKey]?'on':''}" onclick="toggleSelectMode('${tabKey}')">${AMI.check}Auswählen</button>` : ''}
       `}
-      ${list.length !== fullList.length ? `<span class="count-pill" style="margin-left:6px">${list.length} von ${fullList.length}</span>` : ''}
+      <span class="amCount">${list.length !== fullList.length ? `${list.length} von ${fullList.length}` : `${list.length} ${list.length===1?'Auftrag':'Aufträge'}`}</span>
     </div>`;
   const filterHtml = renderFilterBar(tabKey, fullList);
 
-  if(viewMode[tabKey] === 'karte'){
-    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderMapLegend(tabKey, list) + `<div id="map-${tabKey}" style="height:540px;border-radius:10px;overflow:hidden;border:1px solid var(--line)"></div>`;
+  if(mode === 'karte'){
+    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderMapLegend(tabKey, list) + `<div id="map-${tabKey}" style="height:540px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"></div>`;
     initMapForTab(tabKey, list);
   } else {
     if(mapInstances[tabKey]){ mapInstances[tabKey].remove(); delete mapInstances[tabKey]; }
-    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + renderAuftragTable(list, tabKey === 'erledigt');
+    container.innerHTML = selectionBarHtml + filterHtml + toggleHtml + (mode === 'tabelle' ? renderAuftragTable(list, tabKey === 'erledigt') : renderAuftragCards(list, tabKey));
   }
 }
 
@@ -3419,11 +3562,7 @@ function initMapForTab(tabKey, list){
     kunde_rueckmeldung:'#6a4c8c', anlage_nicht_fertig:'#a3392f',
     warte_planung:'#b5540a', inbetriebnahme_erfolgt:'#106b78', erledigt:'#2c7a4b'
   };
-  const statusIcon = {
-    offen:'', ohne_termin:'🏭', in_bearbeitung:'🔧', termin_vereinbart:'📅',
-    kunde_rueckmeldung:'📞', anlage_nicht_fertig:'🚧',
-    warte_planung:'⏳', inbetriebnahme_erfolgt:'⚡', erledigt:'✅'
-  };
+  const statusIcon = {};
   const byVorgang = mapColorMode[tabKey] === 'vorgang';
   const colorFor = (a) => byVorgang ? colorForVorgang(a.vorgang) : (statusColor[a.status] || '#55635f');
 
@@ -3447,22 +3586,16 @@ function initMapForTab(tabKey, list){
     }
     const icon = L.divIcon({ className:'', html: innerHtml, iconSize:[size,size], iconAnchor:[size/2,size/2] });
     const marker = L.marker([a.koordinaten.lat, a.koordinaten.lon], { icon });
-    marker.bindPopup(`
-      <div class="pop-code">${escapeHtml(a.kundencode)}</div>
-      ${a.kundenname ? `<div>${escapeHtml(a.kundenname)}</div>` : ''}
-      <div>${escapeHtml(a.vorgang)}</div>
+    marker.bindPopup(`<div class="amPop">
+      <b>${escapeHtml(a.kundenname || 'Ohne Kundenname')}</b>
+      <div style="margin:2px 0 6px">${escapeHtml(a.vorgang||'')}</div>
       <div class="pop-status" style="background:${color}22;color:${color}">${byVorgang ? escapeHtml(a.vorgang) : statusLabelWithTermin(a)}</div>
       ${a.adresse ? `<div style="margin-top:6px">${escapeHtml(a.adresse)}</div>` : ''}
-      ${a.standort ? `<div class="muted">${escapeHtml(a.standort)}</div>` : ''}
-      ${a.telefonnummer ? `<div class="muted">${escapeHtml(a.telefonnummer)}</div>` : ''}
-      ${a.koordinaten && a.koordinatenQuelle ? `<div class="muted" style="font-size:11px">${koordinatenQuelleDot(a.koordinatenQuelle, true)}</div>` : ''}
-      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px">
-        <input type="checkbox" ${isSelected?'checked':''} onchange="toggleSelect('${tabKey}','${a.id}')"> Für Route auswählen
-      </label>
-      <div style="margin-top:8px;display:flex;gap:6px">
-        <button class="btn small" onclick="navigateToAuftrag('${a.id}')" style="flex:1">🧭 Navigation</button>
-        <button class="btn small primary" onclick="openAuftragEditModal('${a.id}')" style="flex:1">✏️ Bearbeiten</button>
-      </div>
+      ${a.standort ? `<div class="s">${escapeHtml(a.standort)}</div>` : ''}
+      <div class="btns">
+        <button class="btn small" onclick="navigateToAuftrag('${a.id}')">Route</button>
+        <button class="btn small primary" onclick="openAuftragEditModal('${a.id}')">Öffnen</button>
+      </div></div>
     `);
     cluster.addLayer(marker);
     bounds.push([a.koordinaten.lat, a.koordinaten.lon]);
@@ -3730,213 +3863,6 @@ function haversineKm(lat1, lon1, lat2, lon2){
   return 2 * R * Math.asin(Math.sqrt(aa));
 }
 
-function planRouteForSelection(tabKey){
-  const ids = Array.from(selection[tabKey]);
-  const items = auftraege.filter(a => ids.includes(a.id) && a.koordinaten);
-  const skipped = ids.length - items.length;
-  if(items.length === 0){
-    showToast('Keine der ausgewählten Aufträge hat Koordinaten');
-    return;
-  }
-  if(skipped > 0) showToast(`${skipped} ohne Koordinaten werden übersprungen`);
-
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (pos) => buildAndOpenRoute(items, { lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => buildAndOpenRoute(items, null),
-      { timeout: 6000 }
-    );
-  } else {
-    buildAndOpenRoute(items, null);
-  }
-}
-
-function computeRouteOrder(items, start){
-  // Nearest-neighbor ordering. Returns [{ auftrag, travelKm }], travelKm = distance
-  // from the previous stop (0 for the very first stop).
-  const remaining = items.slice();
-  const order = [];
-  let current = start;
-  if(!current){
-    current = { lat: remaining[0].koordinaten.lat, lon: remaining[0].koordinaten.lon };
-    order.push({ auftrag: remaining.shift(), travelKm: 0 });
-  }
-  while(remaining.length){
-    let bestIdx = 0, bestDist = Infinity;
-    remaining.forEach((it, idx) => {
-      const dist = haversineKm(current.lat, current.lon, it.koordinaten.lat, it.koordinaten.lon);
-      if(dist < bestDist){ bestDist = dist; bestIdx = idx; }
-    });
-    const next = remaining.splice(bestIdx, 1)[0];
-    order.push({ auftrag: next, travelKm: bestDist });
-    current = { lat: next.koordinaten.lat, lon: next.koordinaten.lon };
-  }
-  return order;
-}
-
-function buildAndOpenRoute(items, start){
-  const order = computeRouteOrder(items, start);
-  const route = order.map(o => o.auftrag);
-
-  const originParam = start ? `${start.lat},${start.lon}` : `${route[0].koordinaten.lat},${route[0].koordinaten.lon}`;
-  const destination = route[route.length - 1];
-  const destParam = `${destination.koordinaten.lat},${destination.koordinaten.lon}`;
-  const waypointItems = start ? route.slice(0, -1) : route.slice(1, -1);
-  const waypointsParam = waypointItems.map(it => `${it.koordinaten.lat},${it.koordinaten.lon}`).join('|');
-
-  let url = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}&travelmode=driving`;
-  if(waypointsParam) url += `&waypoints=${encodeURIComponent(waypointsParam)}`;
-  window.open(url, '_blank');
-}
-
-/* ---------------------------------------------------------------
-   Sammel-Termine für eine geplante Route (mit geschätzter Fahrzeit)
---------------------------------------------------------------- */
-const ASSUMED_SPEED_KMH = 35; // grobe Annahme für Fahrzeit zwischen Stopps
-let tempBulkRoute = [];
-
-function planBulkTermineForSelection(tabKey){
-  const ids = Array.from(selection[tabKey]);
-  const items = auftraege.filter(a => ids.includes(a.id) && a.koordinaten);
-  if(items.length === 0){ showToast('Keine ausgewählten Aufträge mit Koordinaten'); return; }
-
-  const proceed = (start) => {
-    tempBulkRoute = computeRouteOrder(items, start);
-    tempBulkRoute._tabKey = tabKey;
-    openBulkTerminModal();
-  };
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      (pos) => proceed({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => proceed(null),
-      { timeout: 6000 }
-    );
-  } else proceed(null);
-}
-
-function openBulkTerminModal(){
-  const today = new Date().toISOString().slice(0,10);
-  showModal(`
-    <div class="modal-head"><h3>Sammel-Termine für Route (${tempBulkRoute.length} Stopps)</h3><button class="close-x" onclick="closeModal()">✕</button></div>
-    <div class="modal-body">
-      <div class="field-row">
-        <div class="field"><label>Datum</label><input type="date" id="bulkTerminDate" value="${today}" oninput="updateBulkTerminPreview()"></div>
-        <div class="field"><label>Startzeit</label><input type="time" id="bulkTerminStart" value="08:00" oninput="updateBulkTerminPreview()"></div>
-        <div class="field" style="max-width:130px"><label>Dauer je Stopp (Min.)</label><input type="number" id="bulkTerminDuration" value="30" min="5" step="5" oninput="updateBulkTerminPreview()"></div>
-      </div>
-      <p class="hint">Reihenfolge wie bei der Routenplanung. Fahrzeit dazwischen grob geschätzt (Ø ${ASSUMED_SPEED_KMH} km/h), je nach Entfernung.</p>
-      <div id="bulkTerminPreview">${renderBulkTerminPreview()}</div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost" onclick="closeModal()">Abbrechen</button>
-      <button class="btn primary" onclick="confirmBulkTermine()">📅 Termine erstellen</button>
-    </div>
-  `);
-}
-
-function computeBulkTerminSchedule(){
-  const dateIso = document.getElementById('bulkTerminDate')?.value || new Date().toISOString().slice(0,10);
-  const startTime = document.getElementById('bulkTerminStart')?.value || '08:00';
-  const duration = parseInt(document.getElementById('bulkTerminDuration')?.value, 10) || 30;
-  const [y,mo,d] = dateIso.split('-').map(n=>parseInt(n,10));
-  const [hh,mm] = startTime.split(':').map(n=>parseInt(n,10));
-  let cursor = new Date(y, mo-1, d, hh, mm, 0);
-  return tempBulkRoute.map((stop, idx) => {
-    if(idx > 0){
-      const travelMin = Math.max(5, Math.round(stop.travelKm / ASSUMED_SPEED_KMH * 60));
-      cursor = new Date(cursor.getTime() + travelMin*60000);
-    }
-    const start = new Date(cursor.getTime());
-    const end = new Date(start.getTime() + duration*60000);
-    cursor = end;
-    return { auftrag: stop.auftrag, start, end, travelKm: stop.travelKm };
-  });
-}
-
-function renderBulkTerminPreview(){
-  const schedule = computeBulkTerminSchedule();
-  const rows = schedule.map((s, idx) => `
-    <div class="agenda-item" style="cursor:default">
-      <div class="agenda-time">${pad(s.start.getHours())}:${pad(s.start.getMinutes())}–${pad(s.end.getHours())}:${pad(s.end.getMinutes())}</div>
-      <div class="agenda-main">
-        <div class="agenda-title"><span class="code">${escapeHtml(s.auftrag.kundencode)}</span> ${escapeHtml(s.auftrag.kundenname||'')}</div>
-        <div class="agenda-sub">${escapeHtml(s.auftrag.adresse||'')}${idx>0 ? ' · ~' + Math.max(5, Math.round(s.travelKm/ASSUMED_SPEED_KMH*60)) + ' Min. Fahrzeit davor' : ''}</div>
-      </div>
-    </div>
-  `).join('');
-  return `<div class="grid-wrap" style="margin-top:10px">${rows}</div>`;
-}
-
-function updateBulkTerminPreview(){
-  const el = document.getElementById('bulkTerminPreview');
-  if(el) el.innerHTML = renderBulkTerminPreview();
-}
-
-function confirmBulkTermine(){
-  const schedule = computeBulkTerminSchedule();
-  const tabKey = tempBulkRoute._tabKey;
-  const icsBlocks = [];
-
-  schedule.forEach(s => {
-    const a = s.auftrag;
-    const dtStart = `${s.start.getFullYear()}${pad(s.start.getMonth()+1)}${pad(s.start.getDate())}T${pad(s.start.getHours())}${pad(s.start.getMinutes())}00`;
-    const dtEnd = `${s.end.getFullYear()}${pad(s.end.getMonth()+1)}${pad(s.end.getDate())}T${pad(s.end.getHours())}${pad(s.end.getMinutes())}00`;
-    const eventUid = uid() + '@auftragsmappe';
-    const descLines = [];
-    if(a.kundenname) descLines.push('Kunde: ' + a.kundenname);
-    if(a.telefonnummer) descLines.push('Telefon: ' + a.telefonnummer);
-    if(a.zaehler) descLines.push('Zähler: ' + a.zaehler);
-    if(a.kommentar) descLines.push('Notiz: ' + a.kommentar);
-    icsBlocks.push([
-      'BEGIN:VEVENT',
-      'UID:' + eventUid,
-      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z',
-      'DTSTART:' + dtStart,
-      'DTEND:' + dtEnd,
-      'SUMMARY:' + icsEscape(a.vorgang || 'Termin'),
-      'LOCATION:' + icsEscape(a.adresse || ''),
-      'DESCRIPTION:' + icsEscape(descLines.join(String.fromCharCode(10))),
-      'STATUS:CONFIRMED',
-      'SEQUENCE:0',
-      'END:VEVENT'
-    ].join('\r\n'));
-
-    const dateIsoStop = `${s.start.getFullYear()}-${pad(s.start.getMonth()+1)}-${pad(s.start.getDate())}`;
-    const timeStop = `${pad(s.start.getHours())}:${pad(s.start.getMinutes())}`;
-    const oldTermin = a.termin ? `${a.termin.date} ${a.termin.time}` : '';
-    a.termin = {
-      dateIso: dateIsoStop,
-      date: `${pad(s.start.getDate())}.${pad(s.start.getMonth()+1)}.${s.start.getFullYear()}`,
-      time: timeStop,
-      duration: Math.round((s.end - s.start)/60000),
-      uid: eventUid, sequence: 0
-    };
-    a.history.push({ ts: nowIso(), field:'termin', old: oldTermin, new: `${a.termin.date} ${a.termin.time}` });
-    if(a.status === 'offen' || a.status === 'ohne_termin'){
-      a.history.push({ ts: nowIso(), field:'status', old: STATUS[a.status].label, new: STATUS.termin_vereinbart.label });
-      a.status = 'termin_vereinbart';
-    }
-  });
-
-  const icsContent = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Auftragsmappe//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH']
-    .concat(icsBlocks).concat(['END:VCALENDAR']).join('\r\n');
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `Route_${schedule.length}_Termine_${new Date().toISOString().slice(0,10)}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-
-  saveAuftraege();
-  if(tabKey) selection[tabKey].clear();
-  closeModal();
-  render();
-  showToast(`${schedule.length} Termine erstellt und als Kalenderdatei heruntergeladen`);
-}
-
 /* ---------------------------------------------------------------
    Zähler wechseln (mit Scan), Historie läuft über die normale
    Feldänderungs-Historie von updateAuftragField
@@ -4097,12 +4023,12 @@ async function copyPhoneNumber(number){
 }
 function phoneButtonsHtml(number){
   const safeJs = (number||'').toString().replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  return `<a class="icon-btn" href="${telHref(number)}" title="Anrufen" style="text-decoration:none">📞</a>
-    <button class="icon-btn" onclick="copyPhoneNumber('${safeJs}')" title="Nummer kopieren">📋</button>`;
+  return `<a class="icon-btn amIb" href="${telHref(number)}" title="Anrufen" style="text-decoration:none">${AMI.phone}</a>
+    <button class="icon-btn amIb" onclick="copyPhoneNumber('${safeJs}')" title="Nummer kopieren">${AMI.copy}</button>`;
 }
 function telefonCellWithSearch(a){
   const btn = !a.telefonnummer
-    ? `<button class="icon-btn" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web nach Telefonnummer suchen">🔍</button>`
+    ? `<button class="icon-btn amIb" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web nach Telefonnummer suchen">${AMI.search}</button>`
     : phoneButtonsHtml(a.telefonnummer);
   return `<td data-label="${COLUMN_LABELS.telefonnummer}">
       <div style="display:flex;gap:6px;align-items:center">
@@ -4206,10 +4132,10 @@ function renderAuftragTable(list, isErledigtTab){
       ${cols.map(key => getCellRenderer(key)(a)).join('')}
       <td data-label="Aktionen">
         <div class="row-actions">
-          <button class="icon-btn" onclick="openAuftragEditModal('${a.id}')" title="Bearbeiten">✏️</button>
-          <button class="icon-btn" onclick="navigateToAuftrag('${a.id}')" title="Navigation">🧭</button>
-          <button class="icon-btn" onclick="openTerminModal('${a.id}')" title="Termin festlegen">📅</button>
-          <button class="icon-btn" onclick="openAuftragHistory('${a.id}')" title="Verlauf">🕒</button>
+          <button class="icon-btn amIb" onclick="openAuftragEditModal('${a.id}')" title="Öffnen">${AMI.note}</button>
+          <button class="icon-btn amIb" onclick="navigateToAuftrag('${a.id}')" title="Navigation">${AMI.nav}</button>
+          <button class="icon-btn amIb" onclick="openTerminModal('${a.id}')" title="Termin festlegen">${AMI.cal}</button>
+          <button class="icon-btn amIb" onclick="openAuftragHistory('${a.id}')" title="Verlauf">${AMI.hist}</button>
         </div>
       </td>
     </tr>
@@ -4403,9 +4329,8 @@ function initAdrMap(entries){
   withCoords.forEach(e => {
     const marker = L.marker([e.koordinaten.lat, e.koordinaten.lon]);
     marker.bindPopup(`
-      <div class="pop-code">${escapeHtml(e.kundenname || e.kundencode || 'Messpunkt')}</div>
+      <div class="pop-code">${escapeHtml(e.kundenname || e.adresse || 'Anlage')}</div>
       ${e.adresse ? `<div style="margin-top:4px">${escapeHtml(e.adresse)}</div>` : ''}
-      ${e.zaehlerplatzId ? `<div class="muted" style="font-family:var(--font-mono);font-size:11px">${escapeHtml(e.zaehlerplatzId)}</div>` : ''}
       ${e.telefonnummer ? `<div class="muted">${escapeHtml(e.telefonnummer)}</div>` : ''}
       <div style="margin-top:8px;display:flex;gap:6px">
         <button class="btn small" onclick="navigateToAdr('${e.id}')" style="flex:1">🧭 Navigation</button>
@@ -4754,113 +4679,78 @@ function applyStatus(id, newStatus, silent){
 function openAuftragEditModal(id){
   const a = auftraege.find(x => x.id === id);
   if(!a) return;
-
-  const infoRow = (icon, value) => value
-    ? `<div class="ro-info-item"><span class="ro-info-label">${icon}</span><span class="ro-info-val">${escapeHtml(value)}</span></div>`
-    : '';
-  const sectionHead = (icon, title) => `<div class="edit-section-head">${icon} ${title}</div>`;
-
+  const kv = (label, inner) => `<div class="amKV"><span>${label}</span>${inner}</div>`;
+  const val = v => `<span class="v">${v ? escapeHtml(v) : '<span class="muted">–</span>'}</span>`;
+  const tel = a.telefonnummer || '';
+  const safeTel = tel.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   showModal(`
+    <div class="amDet">
     <div class="modal-head">
-      <h3><span class="code-sm">${escapeHtml(a.kundencode)}</span> ${escapeHtml(a.vorgang)}</h3>
+      <h3>${escapeHtml(a.kundenname || 'Ohne Kundenname')}<small>${escapeHtml(a.vorgang || a.auftragsbeschreibung || '')}</small></h3>
       <button class="close-x" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div id="photoArea" style="margin-bottom:14px">Lädt…</div>
+      <div class="amHero">${amStatusPill(a.status)}${a.termin ? `<span class="amChip">${AMI.cal}${escapeHtml(a.termin.date)} · ${escapeHtml(a.termin.time)}${a.termin.fenster ? ' · Fenster ' + escapeHtml(a.termin.fenster) : ''}</span>` : ''}${a.wiedervorlage ? `<span class="amChip">${AMI.phone}Rückruf ${escapeHtml(fmtDateDe(a.wiedervorlage.datum))} ${escapeHtml(a.wiedervorlage.zeit||'')}</span>` : ''}</div>
 
-      ${sectionHead('📇','Stammdaten')}
-      <div class="ro-info-grid">
-        ${infoRow('👤', a.kundenname)}
-        ${infoRow('📍', a.adresse)}
-        ${infoRow('🔧', a.bauform)}
-        ${infoRow('✉️', a.email)}
-      </div>
-      <div class="field">
-        <label>🏷️ Standort</label>
-        <input class="cell-input" type="text" value="${escapeHtml(a.standort||'')}" list="standortSuggestions" onchange="updateAuftragField('${a.id}','standort', this.value)">
-      </div>
-      <div class="ro-info-item" style="margin-bottom:12px">
-        <span class="ro-info-label">🔢</span>
-        <span class="ro-info-val" style="display:flex;align-items:center;gap:8px">
-          ${escapeHtml(a.zaehler) || '<span class="muted">–</span>'}
-          <button class="icon-btn" onclick="openZaehlerWechselModal('${a.id}')" title="Zähler wechseln">🔄</button>
-        </span>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>📌 Koordinaten</label>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="text" id="edit_koordinaten_display" value="${escapeHtml(fmtCoords(a.koordinaten))}"
-              onchange="updateAuftragCoords('${a.id}', this.value)" placeholder="52.130, 11.630" style="flex:1;font-family:var(--font-mono);font-size:13px">
-            <button class="icon-btn" onclick="captureGpsForAuftrag('${a.id}')" title="Aktuellen Standort übernehmen">📍</button>
-          </div>
-          ${a.koordinatenAktualisiertAm ? `<p class="hint" style="margin:4px 0 0">Aktualisiert am ${escapeHtml(a.koordinatenAktualisiertAm)}${a.koordinatenGenauigkeit ? ` · Genauigkeit ±${a.koordinatenGenauigkeit}m` : ''}${a.koordinatenQuelle ? ` · ${koordinatenQuelleDot(a.koordinatenQuelle, true)}` : ''}</p>` : ''}
-        </div>
-        <div class="field">
-          <label>📞 Telefon</label>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="text" id="edit_telefonnummer_display" value="${escapeHtml(a.telefonnummer)}"
-              onchange="updateAuftragField('${a.id}','telefonnummer', this.value)" placeholder="–" style="flex:1">
-            ${a.telefonnummer ? phoneButtonsHtml(a.telefonnummer) : `<button class="btn small" onclick="searchPhoneForAuftrag('${a.id}')">🔍</button>`}
-          </div>
-          ${fieldUpdateHint(a, 'telefonnummer')}
-        </div>
-      </div>
-      ${a.auftragsbeschreibung ? `<div class="field"><label>Auftragsbeschreibung</label><p class="ro-value" style="white-space:pre-line">${escapeHtml(a.auftragsbeschreibung)}</p></div>` : ''}
-
-      ${sectionHead('🔘','Status & Ablauf')}
-      <div class="field-row">
-        <div class="field">
-          <label>Status</label>
-          <select id="edit_status" onchange="onEditStatusChange('${a.id}', this.value)">
-            ${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===a.status?'selected':''}>${v.label}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>Inbetriebnahme am</label>
-          <input type="date" id="edit_inbetriebnahmeDatum" value="${escapeHtml(a.inbetriebnahmeDatum||'')}">
-        </div>
+      <div class="amActs">
+        ${tel ? `<a class="amAct" href="${telHref(tel)}"><i>${AMI.phone}</i>Anrufen</a>` : `<button class="amAct" onclick="searchPhoneForAuftrag('${a.id}')"><i>${AMI.search}</i>Nr. suchen</button>`}
+        <button class="amAct ${a.koordinaten || a.adresse ? '' : 'off'}" onclick="navigateToAuftrag('${a.id}')"><i>${AMI.nav}</i>Route</button>
+        <button class="amAct" onclick="openTerminModal('${a.id}')"><i>${AMI.cal}</i>Termin</button>
+        <button class="amAct" onclick="triggerPhotoCapture('${a.id}','auftrag','photoArea')"><i>${AMI.cam}</i>Foto</button>
+        <button class="amAct" onclick="document.getElementById('amHistSec').scrollIntoView({behavior:'smooth'})"><i>${AMI.hist}</i>Verlauf</button>
       </div>
 
-      ${sectionHead('📅','Termin')}
-      <div class="settings-row" style="margin-bottom:6px">
-        ${a.termin ? `<span class="termin-chip">${a.termin.date} · ${a.termin.time}</span>` : `<span class="muted" style="font-size:12.5px">Noch kein Termin</span>`}
-        <button class="btn small" onclick="openTerminModal('${a.id}')">📅 ${a.termin ? 'Termin ändern' : 'Termin festlegen'}</button>
-        <button class="btn small" onclick="navigateToAuftrag('${a.id}')">🧭 Navigation</button>
-      </div>
+      <div class="amSecT">Übersicht</div>
+      ${kv('Kunde', val(a.kundenname))}
+      ${kv('Adresse', val(a.adresse))}
+      ${kv('Standort', `<input class="cell-input" type="text" value="${escapeHtml(a.standort||'')}" list="standortSuggestions" placeholder="z. B. Keller" onchange="updateAuftragField('${a.id}','standort', this.value)">`)}
+      ${kv('Vorgang', val(a.vorgang))}
+      ${a.auftragsbeschreibung && a.auftragsbeschreibung !== a.vorgang ? kv('Beschreibung', val(a.auftragsbeschreibung)) : ''}
+      ${kv('Status', `<select id="edit_status" onchange="onEditStatusChange('${a.id}', this.value)">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===a.status?'selected':''}>${v.label}</option>`).join('')}</select>`)}
 
-      ${sectionHead('📞','Wiedervorlage (Rückruf)')}
-      <div class="settings-row" style="margin-bottom:6px">
-        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 2)">+2 Tage</button>
+      <div class="amSecT">Notiz <button type="button" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')">Diktieren</button></div>
+      <div class="amNote"><textarea id="edit_kommentar" rows="3" placeholder="z. B. Schlüssel beim Nachbarn">${escapeHtml(a.kommentar||'')}</textarea>${fieldUpdateHint(a, 'kommentar')}</div>
+
+      <div class="amSecT">Fotos</div>
+      <div id="photoArea">Lädt…</div>
+
+      <div class="amSecT">Kontakt</div>
+      ${kv('Telefon', `<div class="in"><input type="tel" id="edit_telefonnummer_display" value="${escapeHtml(tel)}" placeholder="–" onchange="updateAuftragField('${a.id}','telefonnummer', this.value)">${tel ? `<button class="amIb" onclick="copyPhoneNumber('${safeTel}')" title="Kopieren">${AMI.copy}</button>` : `<button class="amIb" onclick="searchPhoneForAuftrag('${a.id}')" title="Im Web suchen">${AMI.search}</button>`}</div>`)}
+      ${fieldUpdateHint(a, 'telefonnummer')}
+      ${a.email ? kv('E-Mail', `<a class="v" href="mailto:${escapeHtml(a.email)}" style="color:var(--tb-blue)">${escapeHtml(a.email)}</a>`) : ''}
+
+      <div class="amSecT">Termin und Rückruf</div>
+      ${kv('Termin', `<div class="in"><span class="v" style="flex:1">${a.termin ? escapeHtml(a.termin.date + ' · ' + a.termin.time) + (a.termin.fenster ? '<br><span class="muted" style="font-size:13px">Fenster ' + escapeHtml(a.termin.fenster) + '</span>' : '') : '<span class="muted">noch keiner</span>'}</span><button class="btn small" onclick="openTerminModal('${a.id}')">${a.termin ? 'Ändern' : 'Festlegen'}</button></div>`)}
+      ${kv('Inbetrieb&shy;nahme', `<input type="date" id="edit_inbetriebnahmeDatum" value="${escapeHtml(a.inbetriebnahmeDatum||'')}">`)}
+      <div class="amQuick">
+        <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 2)">Rückruf +2 Tage</button>
         <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 7)">+1 Woche</button>
         <button class="btn small" onclick="setWiedervorlageQuick('${a.id}', 14)">+2 Wochen</button>
       </div>
-      <div class="field-row" style="align-items:center">
-        <input type="date" id="edit_wiedervorlage_datum" value="${escapeHtml(a.wiedervorlage ? a.wiedervorlage.datum : '')}" style="flex:2">
-        <input type="time" id="edit_wiedervorlage_zeit" value="${escapeHtml(a.wiedervorlage ? (a.wiedervorlage.zeit||'09:00') : '09:00')}" style="flex:1">
-        <button class="icon-btn" onclick="saveWiedervorlageFromModal('${a.id}')" title="Speichern">✓</button>
-        ${a.wiedervorlage ? `<button class="icon-btn" onclick="clearWiedervorlage('${a.id}')" title="Entfernen">🗑</button>` : ''}
-      </div>
+      ${kv('Rückruf', `<div class="in"><input type="date" id="edit_wiedervorlage_datum" value="${escapeHtml(a.wiedervorlage ? a.wiedervorlage.datum : '')}"><input type="time" id="edit_wiedervorlage_zeit" value="${escapeHtml(a.wiedervorlage ? (a.wiedervorlage.zeit||'09:00') : '09:00')}" style="max-width:96px"><button class="amIb" onclick="saveWiedervorlageFromModal('${a.id}')" title="Speichern">${AMI.check}</button>${a.wiedervorlage ? `<button class="amIb" onclick="clearWiedervorlage('${a.id}')" title="Entfernen">${AMI.trash}</button>` : ''}</div>`)}
 
-      ${sectionHead('📝','Notiz')}
-      <div class="field">
-        <label style="display:flex;align-items:center;justify-content:space-between">
-          <span class="muted" style="font-size:12px">Notiz</span>
-          <button type="button" class="icon-btn" id="dictate_edit_kommentar" onclick="startDictation('edit_kommentar')" title="Diktieren">🎙️</button>
-        </label>
-        <textarea id="edit_kommentar" rows="3">${escapeHtml(a.kommentar||'')}</textarea>
-        ${fieldUpdateHint(a, 'kommentar')}
-      </div>
+      <div class="amSecT">Zähler und Position</div>
+      ${kv('Zähler', `<div class="in"><span class="v amMono" style="flex:1">${a.zaehler ? escapeHtml(a.zaehler) : '<span class="muted">–</span>'}</span><button class="amIb" onclick="openZaehlerWechselModal('${a.id}')" title="Zähler wechseln">${AMI.swap}</button></div>`)}
+      ${a.bauform ? kv('Bauform', val(a.bauform)) : ''}
+      ${kv('Position', `<div class="in"><input type="text" id="edit_koordinaten_display" class="amMono" value="${escapeHtml(fmtCoords(a.koordinaten))}" onchange="updateAuftragCoords('${a.id}', this.value)" placeholder="52.130, 11.630"><button class="amIb" onclick="captureGpsForAuftrag('${a.id}')" title="Aktuellen Standort übernehmen">${AMI.gps}</button></div>`)}
+      ${a.koordinatenAktualisiertAm || a.koordinatenQuelle ? `<p class="hint" style="margin:4px 0 0">${[a.koordinatenQuelle ? koordinatenQuelleDot(a.koordinatenQuelle, true) : '', a.koordinatenAktualisiertAm ? 'aktualisiert am ' + escapeHtml(a.koordinatenAktualisiertAm) : '', a.koordinatenGenauigkeit ? '±' + a.koordinatenGenauigkeit + ' m' : ''].filter(Boolean).join(' · ')}</p>` : ''}
       ${renderCustomFieldInputs(a)}
 
-      <div class="settings-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)">
-        <button class="btn small" onclick="openAuftragHistory('${a.id}')">🕒 Verlauf</button>
-        <button class="btn small" onclick="jumpToAdressbuch('${a.adrEntryId}')">📇 Anlagen</button>
-      </div>
+      <div class="amSecT" id="amHistSec">Verlauf</div>
+      ${historyHtml(a.history, 6, `openAuftragHistory('${a.id}')`)}
+
+      <details class="amLink"><summary>${AMI.link}Verknüpfung (Messlokation, Zählerplatz)</summary>
+        ${kv('Messlokation', `<span class="v amMono">${escapeHtml(a.kundencode||'–')}</span>`)}
+        ${kv('Zählerplatz-ID', `<span class="v amMono">${escapeHtml(a.zaehlerplatzId||'–')}</span>`)}
+        ${a.auftragsnummer ? kv('Auftragsnr.', `<span class="v amMono">${escapeHtml(a.auftragsnummer)}</span>`) : ''}
+        ${a.importedAt ? kv('Importiert', val(fmtTs(a.importedAt))) : ''}
+        <div class="amQuick"><button class="btn small" onclick="jumpToAdressbuch('${a.adrEntryId}')">Anlage öffnen</button></div>
+      </details>
     </div>
     <div class="modal-foot">
       <button class="btn ghost" onclick="closeModal()">Schließen</button>
       <button class="btn primary" onclick="saveAuftragEditModal('${a.id}')">Speichern</button>
+    </div>
     </div>
   `);
   refreshPhotoArea(id);
@@ -4957,20 +4847,36 @@ function saveAuftragEditModal(id){
 /* ---------------------------------------------------------------
    History modals
 --------------------------------------------------------------- */
-function historyHtml(history){
-  if(!history || history.length === 0) return '<p class="hint">Kein Verlauf vorhanden.</p>';
-  const items = history.slice().reverse().map(h => `
-    <li><span class="ts">${fmtTs(h.ts)}</span> — <strong>${escapeHtml(h.field)}</strong>:
-      ${h.old ? `„${escapeHtml(h.old)}“ → ` : ''}„${escapeHtml(h.new)}“
-    </li>
-  `).join('');
-  return `<ul class="history-list">${items}</ul>`;
+function historyHtml(history, limit, moreJs){
+  if(!history || history.length === 0) return '<p class="hint">Noch kein Verlauf.</p>';
+  const all = history.slice().sort((x,y) => (y.ts||'').localeCompare(x.ts||''));
+  const shown = limit ? all.slice(0, limit) : all;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayLabel = d => { const x = new Date(d); x.setHours(0,0,0,0); const diff = Math.round((today - x)/864e5);
+    return diff === 0 ? 'Heute' : diff === 1 ? 'Gestern' : x.toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit', year:'numeric' }); };
+  let out = '', last = '';
+  shown.forEach((e, i) => {
+    const d = new Date(e.ts), dl = dayLabel(d);
+    if(dl !== last){ out += `<li class="amHistDay">${dl}</li>`; last = dl; }
+    const next = shown[i+1], lastOfDay = !next || dayLabel(new Date(next.ts)) !== dl;
+    let col = 'var(--tb-dim)', what = '', ch = '';
+    if(e.field === 'angelegt'){ col = 'var(--tb-acc)'; what = 'Angelegt'; ch = escapeHtml(e.new||''); }
+    else if(e.field === 'status'){ const k = amStatusKeyByLabel(e.new); col = k ? STATUS_COLOR[k] : col; what = 'Status: ' + escapeHtml(k ? (STATUS_SHORT[k]||e.new) : (e.new||'')); ch = e.old ? 'vorher ' + escapeHtml(e.old) : ''; }
+    else {
+      what = escapeHtml(amFieldLabel(e.field)) + (e.old ? ' geändert' : ' eingetragen');
+      if(e.field === 'termin') col = STATUS_COLOR.termin_vereinbart;
+      ch = (e.old ? `<s>${escapeHtml(e.old)}</s> → ` : '') + escapeHtml(e.new === '' ? '(gelöscht)' : (e.new||''));
+    }
+    out += `<li class="amHistIt" style="${lastOfDay?'--line:none':''}"><time>${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</time><span class="d" style="--c:${col}"></span><div><b>${what}</b>${ch ? `<div class="ch">${ch}</div>` : ''}</div></li>`;
+  });
+  const more = limit && all.length > limit && moreJs ? `<button class="btn small amHistMore" onclick="${moreJs}">Alle ${all.length} Einträge anzeigen</button>` : '';
+  return `<ul class="amHist">${out}</ul>${more}`;
 }
 function openAuftragHistory(id){
   const a = auftraege.find(x => x.id === id);
   if(!a) return;
   showModal(`
-    <div class="modal-head"><h3>Verlauf · ${escapeHtml(a.kundencode)}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Verlauf · ${escapeHtml(a.kundenname || a.vorgang || 'Auftrag')}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="modal-body">${historyHtml(a.history)}</div>
     <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Schließen</button></div>
   `);
@@ -5064,7 +4970,7 @@ function openTerminModal(id){
   terminModalAuftragId = id;
   const today = new Date().toISOString().slice(0,10);
   showModal(`
-    <div class="modal-head"><h3>Termin festlegen · ${escapeHtml(a.kundencode)}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-head"><h3>Termin festlegen · ${escapeHtml(a.kundenname || a.vorgang || 'Auftrag')}</h3><button class="close-x" onclick="closeModal()">✕</button></div>
     <div class="modal-body">
       <div class="field-row">
         <div class="field"><label>Datum</label><input type="date" id="terminDate" value="${a.termin ? a.termin.dateIso : today}"></div>
@@ -5210,7 +5116,7 @@ const TP = (() => {
   const ddm = d => d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
   const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   const typOf = a => ((a.vorgang || a.auftragsbeschreibung || '').toString().trim()) || '(ohne Vorgang)';
-  const nameOf = a => a.kundenname || a.kundencode || a.auftragsnummer || a.zaehlerplatzId || 'Auftrag';
+  const nameOf = a => a.kundenname || a.auftragsnummer || 'Ohne Kundenname';
   const PLANSTATUS = ['offen','ohne_termin','warte_planung','in_bearbeitung','kunde_rueckmeldung','anlage_nicht_fertig'];
   const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = {
@@ -5617,7 +5523,7 @@ const TP = (() => {
     h+=`<li class="home"><time>${fmt(d.day.from)}</time><div><b>Abfahrt Wohnort</b></div></li>`;
     s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)h+=lun();
       const tags=[PRIO[x.k]?'<span class="pill prio">Vorrang</span>':'',FIX[x.k]!=null?`<span class="pill fix">fest ${esc(a.termin.time)}</span>`:'',TERM[x.k]?'<span class="pill term">Termin</span>':'<span class="pill">ohne Termin</span>'].join('');
-      const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:'',a.zaehlerplatzId?esc(a.zaehlerplatzId):''].filter(Boolean).join(' · ');
+      const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:''].filter(Boolean).join(' · ');
       h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
     if(s.lunch&&s.lunch.at===s.st.length)h+=lun();
     h+=`<li class="drv">${Math.round(s.drh)} min · ${de(s.kmh)} km</li><li class="home"><time>${fmt(s.home)}</time><div><b>Ankunft Wohnort</b><small>${s.home<=d.day.to?`${Math.round(d.day.to-s.home)} min Reserve bis ${fmt(d.day.to)}`:''}</small></div></li></ol>`;
