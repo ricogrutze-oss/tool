@@ -151,6 +151,10 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .igRow.hi b{color:var(--tb-acc)}
 .igNote{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--tb-acc-bg);color:var(--tb-text);margin:8px 0}
 .igMut{color:var(--tb-dim);font-size:13px}
+#karteBox{position:relative;margin-top:12px;height:min(62vh,420px);min-height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#e5e3df}
+#karteCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#karteBtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#karteBtns button{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.95);color:#16181d;font-size:24px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -164,7 +168,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <button class="st" id="stStart" onclick="document.getElementById('start').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></span><span class="lb">Erfassen</span></button>
     <button class="st" id="stSave" disabled onclick="document.getElementById('save').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Sichern</span></button>
     <button class="st" onclick="document.getElementById('btnSet').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></span><span class="lb">Einstellung</span></button>
-    <button class="st" id="stManuell"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg></span></span><span class="lb">Koordinaten</span></button>
+    <button class="st" id="stManuell"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg></span></span><span class="lb">Karte</span></button>
   </div>
 
   <section class="igSec">
@@ -174,21 +178,25 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="igSec" id="manSec">
-    <h2>Standort selbst setzen</h2>
-    <div class="igMut" style="margin-bottom:10px">Wenn du das Erfassen vergessen hast: Koordinaten oder Adresse eintragen und das Bild nachträglich erstellen.</div>
-    <label style="display:block">Adresse suchen
-      <input id="adrSuche" type="text" placeholder="z. B. Hauptstraße 1, Magdeburg" autocomplete="off">
-    </label>
-    <button id="suche" class="big sec" style="margin-top:10px">Adresse suchen</button>
+    <h2>Standort auf der Karte wählen</h2>
+    <div class="igMut" style="margin-bottom:10px">Ort suchen, dann auf der Karte die Stelle antippen – das Bild wird für diesen Punkt erstellt.</div>
+    <div class="row">
+      <input id="adrSuche" type="text" placeholder="Ort oder Adresse suchen" autocomplete="off" enterkeyhint="search" style="margin-top:0;flex:1 1 auto">
+      <button id="suche" class="big" style="width:auto;flex:0 0 auto;padding:0 18px">Suchen</button>
+    </div>
+    <div id="karteBox">
+      <canvas id="karteCv"></canvas>
+      <div id="karteBtns"><button id="kPlus" aria-label="Vergrößern">+</button><button id="kMinus" aria-label="Verkleinern">−</button></div>
+    </div>
     <div class="row" style="margin-top:12px">
-      <label>Breitengrad<input id="mlat" type="text" inputmode="decimal" placeholder="52.130000"></label>
-      <label>Längengrad<input id="mlon" type="text" inputmode="decimal" placeholder="11.620000"></label>
+      <label>Breitengrad<input id="mlat" type="text" inputmode="decimal" placeholder="Karte antippen"></label>
+      <label>Längengrad<input id="mlon" type="text" inputmode="decimal" placeholder="oder eintragen"></label>
     </div>
     <label style="display:block;margin-top:12px">Datum/Uhrzeit (leer = jetzt)
       <input id="mzeit" type="datetime-local">
     </label>
-    <button id="setzen" class="big" style="margin-top:12px">Bild mit diesen Koordinaten erstellen</button>
-    <div class="hint">Koordinaten z. B. aus Google Maps kopieren und in ein Feld einfügen („52.1301, 11.6201“) – sie werden automatisch auf beide Felder verteilt.</div>
+    <button id="setzen" class="big" style="margin-top:12px">Bild für diesen Punkt erstellen</button>
+    <div class="hint">Koordinaten aus Google Maps („52.1301, 11.6201“) kannst du auch direkt in ein Feld einfügen.</div>
   </section>
 
   <section class="igSec" id="saveCard" hidden>
@@ -573,7 +581,7 @@ async function los() {
   nachher();
 }
 
-// ---------- Standort selbst setzen ----------
+// ---------- Standort selbst setzen (Kartenmodus) ----------
 const zahl = t => parseFloat(String(t).trim().replace(',', '.'));
 function paarEinfuegen(e) {
   const t = (e.clipboardData || window.clipboardData).getData('text');
@@ -582,34 +590,181 @@ function paarEinfuegen(e) {
     e.preventDefault();
     $('mlat').value = m[1].replace(',', '.');
     $('mlon').value = m[2].replace(',', '.');
+    feldZuKarte();
   }
 }
 $('mlat').addEventListener('paste', paarEinfuegen);
 $('mlon').addEventListener('paste', paarEinfuegen);
 
+// Eigene kleine Karte: Kacheln von OpenStreetMap, Ziehen, Zoomen (Knöpfe, Mausrad, zwei Finger), Antippen setzt den Punkt
+const KT = { z: 13, cx: 0, cy: 0, w: 0, h: 0, dpr: 1, pin: null, cache: new Map(), ptr: new Map(), moved: false, pinch0: 0, wheelT: 0, raf: 0 };
+const kcv = $('karteCv'), kctx = kcv.getContext('2d');
+const px2lon = (x, z) => x / (256 * 2 ** z) * 360 - 180;
+const px2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (256 * 2 ** z)))) * 180 / Math.PI;
+
+function karteGroesse() {
+  const r = kcv.getBoundingClientRect();
+  if (!r.width) return false;
+  KT.dpr = window.devicePixelRatio || 1;
+  const w = Math.round(r.width * KT.dpr), h = Math.round(r.height * KT.dpr);
+  if (kcv.width !== w || kcv.height !== h) { kcv.width = w; kcv.height = h; }
+  KT.w = r.width; KT.h = r.height;
+  return true;
+}
+function karteSetze(lat, lon, z) {
+  if (z != null) KT.z = z;
+  KT.cx = lon2px(lon, KT.z); KT.cy = lat2px(lat, KT.z);
+  karteZeichnen();
+}
+function karteZeichnen() {
+  if (KT.raf) return;
+  KT.raf = requestAnimationFrame(() => { KT.raf = 0; karteMale(); });
+}
+function karteMale() {
+  if (!karteGroesse()) return;
+  const { z, w, h, dpr } = KT, n = 2 ** z;
+  const left = KT.cx - w / 2, top = KT.cy - h / 2;
+  kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  kctx.fillStyle = '#e5e3df'; kctx.fillRect(0, 0, w, h);
+  for (let tx = Math.floor(left / 256); tx <= Math.floor((left + w) / 256); tx++) {
+    for (let ty = Math.floor(top / 256); ty <= Math.floor((top + h) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue;
+      const key = `${z}/${((tx % n) + n) % n}/${ty}`;
+      let e = KT.cache.get(key);
+      if (!e) {
+        e = { img: null };
+        KT.cache.set(key, e);
+        ladeKachel(z, tx, ty).then(img => { e.img = img; karteZeichnen(); });
+      }
+      if (e.img) kctx.drawImage(e.img, Math.round(tx * 256 - left), Math.round(ty * 256 - top), 256, 256);
+    }
+  }
+  if (KT.pin) {
+    const x = lon2px(KT.pin.lon, z) - left, y = lat2px(KT.pin.lat, z) - top;
+    kctx.beginPath(); kctx.arc(x, y, 14, 0, 2 * Math.PI); kctx.fillStyle = 'rgba(30,120,255,.18)'; kctx.fill();
+    kctx.beginPath(); kctx.arc(x, y, 9, 0, 2 * Math.PI); kctx.fillStyle = '#fff'; kctx.fill();
+    kctx.beginPath(); kctx.arc(x, y, 6, 0, 2 * Math.PI); kctx.fillStyle = '#e8202a'; kctx.fill();
+  }
+  kctx.font = '11px -apple-system,system-ui,sans-serif'; kctx.textBaseline = 'middle';
+  const t = '© OpenStreetMap', tw = kctx.measureText(t).width;
+  kctx.fillStyle = 'rgba(255,255,255,.8)'; kctx.fillRect(w - tw - 12, h - 18, tw + 12, 18);
+  kctx.fillStyle = '#444'; kctx.fillText(t, w - tw - 6, h - 9);
+}
+function karteZoom(dz, ax, ay) {
+  const z2 = Math.min(19, Math.max(3, KT.z + dz));
+  if (z2 === KT.z) return;
+  if (ax == null) { ax = KT.w / 2; ay = KT.h / 2; }
+  const f = 2 ** (z2 - KT.z);
+  KT.cx = (KT.cx - KT.w / 2 + ax) * f - ax + KT.w / 2;
+  KT.cy = (KT.cy - KT.h / 2 + ay) * f - ay + KT.h / 2;
+  KT.z = z2;
+  karteZeichnen();
+}
+function pinSetzen(lat, lon, zentrieren) {
+  KT.pin = { lat, lon };
+  $('mlat').value = lat.toFixed(6);
+  $('mlon').value = lon.toFixed(6);
+  if (zentrieren) karteSetze(lat, lon, Math.max(KT.z, 17)); else karteZeichnen();
+}
+function feldZuKarte() {
+  const lat = zahl($('mlat').value), lon = zahl($('mlon').value);
+  if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+    KT.pin = { lat, lon };
+    karteSetze(lat, lon, Math.max(KT.z, 17));
+  }
+}
+$('mlat').addEventListener('change', feldZuKarte);
+$('mlon').addEventListener('change', feldZuKarte);
+
+kcv.addEventListener('pointerdown', e => {
+  kcv.setPointerCapture(e.pointerId);
+  KT.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+  if (KT.ptr.size === 1) KT.moved = false;
+  if (KT.ptr.size === 2) {
+    const [a, b] = [...KT.ptr.values()];
+    KT.pinch0 = Math.hypot(a.x - b.x, a.y - b.y); KT.moved = true;
+  }
+});
+kcv.addEventListener('pointermove', e => {
+  const p = KT.ptr.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (KT.ptr.size === 1) {
+    if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) KT.moved = true;
+    if (KT.moved) { KT.cx -= dx; KT.cy -= dy; karteZeichnen(); }
+  } else if (KT.ptr.size === 2) {
+    const [a, b] = [...KT.ptr.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), r = d / (KT.pinch0 || d);
+    const rc = kcv.getBoundingClientRect();
+    const mx = (a.x + b.x) / 2 - rc.left, my = (a.y + b.y) / 2 - rc.top;
+    if (r > 1.6) { karteZoom(1, mx, my); KT.pinch0 = d; }
+    else if (r < 0.62) { karteZoom(-1, mx, my); KT.pinch0 = d; }
+  }
+});
+function ptrEnde(e) {
+  const p = KT.ptr.get(e.pointerId);
+  KT.ptr.delete(e.pointerId);
+  if (p && e.type === 'pointerup' && !KT.moved && KT.ptr.size === 0) {
+    const rc = kcv.getBoundingClientRect();
+    const x = KT.cx - KT.w / 2 + (e.clientX - rc.left), y = KT.cy - KT.h / 2 + (e.clientY - rc.top);
+    pinSetzen(px2lat(y, KT.z), px2lon(x, KT.z), false);
+  }
+}
+kcv.addEventListener('pointerup', ptrEnde);
+kcv.addEventListener('pointercancel', ptrEnde);
+kcv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = Date.now();
+  if (now - KT.wheelT < 150) return;
+  KT.wheelT = now;
+  const rc = kcv.getBoundingClientRect();
+  karteZoom(e.deltaY < 0 ? 1 : -1, e.clientX - rc.left, e.clientY - rc.top);
+}, { passive: false });
+$('kPlus').onclick = () => karteZoom(1);
+$('kMinus').onclick = () => karteZoom(-1);
+window.addEventListener('resize', karteZeichnen);
+
+// Startansicht: letzter gesetzter Punkt, sonst Magdeburg
+(function () {
+  let lat = 52.13, lon = 11.62, z = 13;
+  try {
+    const l = JSON.parse(localStorage.getItem('standortfoto_karte') || 'null');
+    if (l && isFinite(l.lat) && isFinite(l.lon)) { lat = l.lat; lon = l.lon; z = l.z || 16; }
+  } catch (e) {}
+  KT.z = z; KT.cx = lon2px(lon, z); KT.cy = lat2px(lat, z);
+  karteZeichnen();
+})();
+
 $('suche').onclick = async () => {
   const q = $('adrSuche').value.trim();
-  if (!q) { $('status').className = ''; $('status').textContent = 'Bitte eine Adresse eingeben.'; return; }
+  if (!q) { $('status').className = ''; $('status').textContent = 'Bitte einen Ort oder eine Adresse eingeben.'; return; }
   $('status').className = '';
-  $('status').textContent = 'Suche Adresse …';
+  $('status').textContent = 'Suche …';
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(q)}`);
     const j = await r.json();
-    if (!j.length) { $('status').textContent = 'Adresse nicht gefunden.'; return; }
-    $('mlat').value = (+j[0].lat).toFixed(6);
-    $('mlon').value = (+j[0].lon).toFixed(6);
-    $('status').textContent = 'Gefunden: ' + j[0].display_name;
+    if (!j.length) { $('status').textContent = 'Nichts gefunden.'; return; }
+    const lat = +j[0].lat, lon = +j[0].lon;
+    const gross = /house|building|residential|place|amenity|shop|office|commercial/.test(j[0].type || '') || j[0].addresstype === 'building';
+    KT.pin = { lat, lon };
+    $('mlat').value = lat.toFixed(6); $('mlon').value = lon.toFixed(6);
+    karteSetze(lat, lon, gross ? 18 : 16);
+    $('status').textContent = 'Gefunden: ' + j[0].display_name + ' – jetzt auf der Karte die genaue Stelle antippen.';
+    $('manSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { $('status').textContent = 'Suche fehlgeschlagen (Internet?)'; }
 };
+$('adrSuche').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('suche').click(); } });
 
 $('setzen').onclick = async () => {
   if (laeuft) return;
   const lat = zahl($('mlat').value), lon = zahl($('mlon').value);
   if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) {
     $('status').className = '';
-    $('status').textContent = 'Koordinaten ungültig – bitte Breite und Länge prüfen.';
+    $('status').textContent = 'Bitte erst auf der Karte einen Punkt antippen (oder Koordinaten eintragen).';
     return;
   }
+  try { localStorage.setItem('standortfoto_karte', JSON.stringify({ lat, lon, z: KT.z })); } catch (e) {}
   const zeit = $('mzeit').value ? new Date($('mzeit').value) : new Date();
   laeuft = true;
   vorbereiten();
@@ -617,7 +772,7 @@ $('setzen').onclick = async () => {
   catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
   nachher();
 };
-$('stManuell').onclick = () => { $('manSec').scrollIntoView({ behavior: 'smooth' }); $('adrSuche').focus({ preventScroll: true }); };
+$('stManuell').onclick = () => { $('manSec').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('adrSuche').focus({ preventScroll: true }), 400); };
 
 $('start').onclick = los;
 
