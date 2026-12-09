@@ -5355,7 +5355,7 @@ function icsEscape(s){
    Kalender-Export und Rückschreiben der Termine in die Mappe
 --------------------------------------------------------------- */
 const TP = (() => {
-  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[], GID=[];
+  let D=null, K=null, DUR=[], PRIO=[], TERM=[], FIX=[], FIXD=[], GID=[], DEPI=0;
   const T = { built:false, P:null, mkey:'', M:null, src:'', plan:null, sel:-1, geo:{}, hc:null, map:null, lay:null, tS:null, sugReq:0, lastNom:0, busy:false, confirmFn:null };
   const $ = id => document.getElementById(id);
   const qa = s => [...document.querySelectorAll('#view-tour ' + s)];
@@ -5393,7 +5393,7 @@ const TP = (() => {
   /* ---------- Einstellungen ---------- */
   const DEF = { plz:'', ort:'', str:'', hnr:'', start:'', buf:10, lf:'11:30', lt:'13:30', ld:30, homeIn:true, hol:true, det:20, maxd:80, tol:10, fen:120,
     osrm:'https://router.project-osrm.org', keepTour:true, fill:true, range:'all', status:['offen','ohne_termin'],
-    days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
+    days:[1,2,3,4,5,6,0].map(d => ({ d, on:d>0&&d<6, from:'08:00', to:'15:00' })), types:{}, depot:null, depAdr:'', depPos:'none', depDur:150, depDays:{}, icsFree:true, icsDrive:false, icsLunch:true, home:null };
   let C = JSON.parse(JSON.stringify(DEF));
   async function loadCfg(){ try{ const v = await kvGet('tourenplan'); if(v) C = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(v)); }catch(e){}
     C.status = (C.status||[]).filter(s => PLANSTATUS.includes(s)); if(!C.status.length) C.status = PLANSTATUS.slice(); }
@@ -5405,38 +5405,46 @@ const TP = (() => {
   function genDays(c){const out=[],hs={},[y,m,dd]=c.start.split('-').map(Number);const d=new Date(y,m-1,dd);
     const end=c.range&&c.range!=='all'?new Date(y,m-1,dd+7*(+c.range)):null;
     for(let g=0;out.length<c.maxd&&g<1500&&!(end&&d>=end);g++){const dc=C.days.find(x=>x.d===d.getDay()),yr=d.getFullYear();if(c.hol&&!hs[yr])hs[yr]=holidays(yr);
-      if(dc&&dc.on&&!(c.hol&&hs[yr].has(dkey(d)))&&parseT(dc.to)>parseT(dc.from))out.push({date:new Date(d),from:parseT(dc.from),to:parseT(dc.to)});d.setDate(d.getDate()+1)}
+      if(dc&&dc.on&&!(c.hol&&hs[yr].has(dkey(d)))&&parseT(dc.to)>parseT(dc.from)){const dp=depFor(dkey(d));out.push({date:new Date(d),from:parseT(dc.from),to:parseT(dc.to),dpos:DEPI&&dp.pos!=='none'?dp.pos:'',ddur:dp.dur})}d.setDate(d.getDate()+1)}
     return out}
 
+  function depFor(iso){const o=(C.depDays||{})[iso];const pos=o&&o.pos&&o.pos!=='std'?o.pos:(C.depPos||'none');const dur=o&&+o.dur>0?+o.dur:(+C.depDur||0);return{pos:C.depot?pos:'none',dur}}
+  const SE=day=>[day&&day.dpos==='start'?DEPI:0,day&&day.dpos==='end'?DEPI:0];
+
   /* ---------- Planungskern ---------- */
-  function sim(r,day,c){let t=day.from,prev=0,lunch=null,drive=0,dist=0,bad=false;const need=c.ld>0,st=[];
+  function sim(r,day,c){let t=day.from,prev=0,lunch=null,drive=0,dist=0,bad=false,depS=null,depE=null;const need=c.ld>0,st=[];
     const take=(at,x)=>{lunch={s:at,e:at+c.ld,at:x};t=at+c.ld};
+    if(day.dpos==='start'&&DEPI){const dr=D[0][DEPI]/60;t+=dr;drive+=dr;dist+=K[0][DEPI]/1000;depS={dr,km:K[0][DEPI]/1000,arr:t,end:t+day.ddur};t+=day.ddur;prev=DEPI;
+      if(need&&t>=c.lt){lunch={s:depS.arr,e:depS.arr,at:-1,inDep:true}}}
     for(let x=0;x<r.length;x++){const k=r[x],dr=D[prev][k]/60,du=DUR[k];
       if(need&&!lunch){if(t>=c.lf)take(t,x);else if(t+dr+du>c.lt&&FIX[k]==null)take(c.lf,x)}
       let arr=t+dr;const f=FIX[k];if(f!=null){if(arr<f)arr=f;else if(arr>f+c.tol)bad=true}
       drive+=dr;const km=K[prev][k]/1000;dist+=km;st.push({k,dr,km,arr,end:arr+du,wait:arr-(t+dr)});t=arr+du+c.buf;prev=k}
     let home=day.from,drh=0,kmh=0;
-    if(r.length){drh=D[prev][0]/60;kmh=K[prev][0]/1000;if(need&&!lunch&&t+drh>c.lt)take(Math.max(t,c.lf),r.length);home=t+drh;drive+=drh;dist+=kmh}
-    const lim=c.homeIn?home:(st.length?st[st.length-1].end:day.from);
-    return{ok:!bad&&lim<=day.to+1e-6,st,lunch,home,drive,dist,drh,kmh}}
-  function cost(r){let s=0,p=0;for(const k of r){s+=D[p][k];p=k}return s+D[p][0]}
-  function improve(r,day,c){let b=r,bc=cost(r),imp=true,g=0;
+    if(r.length||day.dpos){
+      if(day.dpos==='end'&&DEPI){const dr=D[prev][DEPI]/60;if(need&&!lunch&&t+dr>c.lt)take(Math.max(t,c.lf),r.length);t+=dr;drive+=dr;const km=K[prev][DEPI]/1000;dist+=km;depE={dr,km,arr:t,end:t+day.ddur};t+=day.ddur;prev=DEPI;if(need&&!lunch)lunch={s:depE.arr,e:depE.arr,at:-1,inDep:true}}
+      drh=D[prev][0]/60;kmh=K[prev][0]/1000;if(need&&!lunch&&t+drh>c.lt)take(Math.max(t,c.lf),r.length);home=t+drh;drive+=drh;dist+=kmh}
+    const lim=c.homeIn?home:(depE?depE.end:(st.length?st[st.length-1].end:day.from));
+    if(lunch&&lunch.inDep)lunch=null;
+    return{ok:!bad&&lim<=day.to+1e-6,st,lunch,home,drive,dist,drh,kmh,depS,depE}}
+  function cost(r,day){const[S,E]=SE(day);let s=0,p=S;for(const k of r){s+=D[p][k];p=k}return s+D[p][E]}
+  function improve(r,day,c){let b=r,bc=cost(r,day),imp=true,g=0;
     while(imp&&g++<60){imp=false;const n=b.length;
-      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}
-      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const x=b.slice();const[k]=x.splice(i,1);x.splice(j,0,k);const xc=cost(x);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}}
+      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x,day);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const x=b.slice();const[k]=x.splice(i,1);x.splice(j,0,k);const xc=cost(x,day);if(xc<bc-1&&sim(x,day,c).ok){b=x;bc=xc;imp=true}}}
     return b}
   /* Aufträge im selben Ort bleiben zusammen: eine Ortsgruppe wird nur komplett
      in einen Tag gelegt – aufgeteilt wird nur, wenn der Ort mehr als einen Tag füllt. */
-  function costOnly(r){let b=r.slice(),bc=cost(b),imp=true,g=0;
+  function costOnly(r,day){let b=r.slice(),bc=cost(b,day),imp=true,g=0;
     while(imp&&g++<40){imp=false;const n=b.length;
-      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x);if(xc<bc-1){b=x;bc=xc;imp=true}}}
+      for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const x=b.slice(0,i).concat(b.slice(i,j+1).reverse(),b.slice(j+1));const xc=cost(x,day);if(xc<bc-1){b=x;bc=xc;imp=true}}}
     return b}
-  function buildDay(day,rem,c,anchors){let r=anchors.slice();const ok=x=>sim(x,day,c).ok;
-    const ins=(route,k)=>{let best=null;for(let p=0;p<=route.length;p++){const a=p?route[p-1]:0,b=p<route.length?route[p]:0;const d=D[a][k]+D[k][b]-D[a][b];if(!best||d<best[0])best=[d,p]}return best};
+  function buildDay(day,rem,c,anchors){let r=anchors.slice();const ok=x=>sim(x,day,c).ok;const[S,E]=SE(day);
+    const ins=(route,k)=>{let best=null;for(let p=0;p<=route.length;p++){const a=p?route[p-1]:S,b=p<route.length?route[p]:E;const d=D[a][k]+D[k][b]-D[a][b];if(!best||d<best[0])best=[d,p]}return best};
     const tryGroup=(route,mem)=>{let rr=route.slice();const left=mem.slice();
       while(left.length){let bi=0,bb=null;left.forEach((k,i)=>{const x=ins(rr,k);if(!bb||x[0]<bb[0]){bb=x;bi=i}});rr.splice(bb[1],0,left.splice(bi,1)[0])}
       if(ok(rr))return rr;
-      if(!anchors.length){const r2=costOnly(rr);if(ok(r2))return r2}
+      if(!anchors.length){const r2=costOnly(rr,day);if(ok(r2))return r2}
       return null};
     const fitsEmpty={};const oversized=(g,mem)=>{const key=g+':'+mem.length;if(fitsEmpty[key]==null)fitsEmpty[key]=!tryGroup([],mem)&&!anchors.length;return fitsEmpty[key]};
     const groupsOf=flt=>{const G=new Map();for(const k of rem){if(!flt(k))continue;const g=GID[k];if(!G.has(g))G.set(g,[]);G.get(g).push(k)}return G};
@@ -5465,7 +5473,7 @@ const TP = (() => {
     const parts=s.split(',').map(x=>x.trim()).filter(Boolean);return parts.length>=2?parts[parts.length-1].toLowerCase():''}
   function buildGroups(P){const n=P.length,par=Array.from({length:n},(_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[a]=b};
     const R=Math.PI/180,km=(a,b)=>{const h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 12742*Math.asin(Math.sqrt(h))};
-    const keys=P.map(p=>p.home?'':ortKey(p.a));
+    const keys=P.map(p=>p.a?ortKey(p.a):'');
     for(let i=1;i<n;i++)for(let j=i+1;j<n;j++){const d=km(P[i],P[j]);if(d<0.3||(keys[i]&&keys[i]===keys[j]&&d<8))u(i,j)}
     return P.map((_,i)=>f(i))}
 
@@ -5609,6 +5617,10 @@ const TP = (() => {
   #view-tour .tpSt.ok{background:var(--tb-green);color:#04140a;border-color:var(--tb-green)}
   #view-tour .tpSt.now{background:var(--tb-acc);color:var(--tb-on-acc);border-color:var(--tb-acc)}
   #view-tour .tpTl li.stop{cursor:pointer}
+  #view-tour .tpDepRow{display:flex;gap:8px;align-items:flex-end}
+  #view-tour .tpDepRow .igSecBtn{min-height:44px;margin-bottom:0}
+  #view-tour .tpDepDay{display:grid;grid-template-columns:minmax(0,1fr) 130px 76px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--tb-edge);font-size:14px}
+  #view-tour .tpDepDay .igIn{padding:7px 6px;min-height:38px;font-size:15px;text-align:center}
   #view-tour .abDays{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
   #view-tour .abDays::-webkit-scrollbar{display:none}
   #view-tour .abDay{flex:none;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);border-radius:12px;padding:7px 10px;font:inherit;font-size:13px;text-align:center;cursor:pointer;min-width:62px;line-height:1.25}
@@ -5678,6 +5690,14 @@ const TP = (() => {
         <label class="igFld">Hausnr.<input id="tpHnr" autocomplete="off"></label>
         <div class="tpHres full" id="tpHres"></div>
       </div>
+      <div class="igH2">Arbeitsort (Material holen)</div>
+      <div class="tpDepRow"><label class="igFld" style="flex:1">Adresse<input id="tpDepAdr" autocomplete="off" placeholder="z. B. Lager, Straße 1, 39104 Magdeburg"></label><button type="button" class="igSecBtn" id="tpDepFind">Suchen</button></div>
+      <div class="tpHres" id="tpDepRes"></div>
+      <div class="igGrid">
+        <label class="igFld">Standard<select id="tpDepPos" aria-label="Arbeitsort Standard"><option value="none">nicht anfahren</option><option value="start">jeden Tag zu Beginn</option><option value="end">jeden Tag am Ende</option></select></label>
+        <label class="igFld">Dauer dort (min)<input type="number" id="tpDepDur" min="0" step="15"></label>
+      </div>
+      <div id="tpDepDays"></div>
       <div class="igH2">Arbeitstage</div><div id="tpDaysCfg"></div>
       ${tgl('tpHomeIn','Heimfahrt innerhalb der Arbeitszeit')}${tgl('tpHol','Feiertage Sachsen-Anhalt auslassen')}${tgl('tpFill','Tage immer voll machen')}
       <div class="igH2">Planung</div>
@@ -5705,15 +5725,27 @@ const TP = (() => {
   }
 
   const FIELDS = [['tpPlz','plz'],['tpOrt','ort'],['tpStr','str'],['tpHnr','hnr'],['tpStart','start'],['tpBuf','buf'],['tpLf','lf'],['tpLt','lt'],['tpLd','ld'],['tpFen','fen'],
-    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpFill','fill'],['tpRange','range'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
+    ['tpHomeIn','homeIn'],['tpHol','hol'],['tpFill','fill'],['tpRange','range'],['tpDepAdr','depAdr'],['tpDepPos','depPos'],['tpDepDur','depDur'],['tpDet','det'],['tpTol','tol'],['tpMaxd','maxd'],['tpOsrm','osrm'],['tpKeep','keepTour'],['tpIcsFree','icsFree'],['tpIcsDrive','icsDrive'],['tpIcsLunch','icsLunch']];
   function fillForm(){
     const t=new Date();t.setHours(0,0,0,0);const nm=new Date(t);nm.setDate(t.getDate()+((8-t.getDay())%7||7));
     if(!C.start||new Date(C.start+'T00:00')<t)C.start=dkey(nm);
     FIELDS.forEach(([id,k])=>{const e=$(id);if(e.type==='checkbox')e.checked=!!C[k];else e.value=C[k]??''});
-    renderDaysCfg(); if(C.home&&C.home.key===homeKey()) hres(C.home.label||'Wohnort gespeichert','ok');
+    renderDaysCfg(); renderDepDays(); if(C.home&&C.home.key===homeKey()) hres(C.home.label||'Wohnort gespeichert','ok');
+    if(C.depot){const e=$('tpDepRes');e.textContent='Gefunden: '+C.depot.label;e.className='tpHres ok'}
   }
   function readForm(){FIELDS.forEach(([id,k])=>{const e=$(id);C[k]=e.type==='checkbox'?e.checked:(e.type==='number'?(+e.value||0):e.value.trim())});C.osrm=(C.osrm||DEF.osrm).replace(/\/+$/,'');saveCfg()}
   function renderDaysCfg(){$('tpDaysCfg').innerHTML=C.days.map((x,i)=>`<div class="tpWd ${x.on?'':'off'}"><span>${WDL[x.d]}</span><input class="igIn" type="time" data-di="${i}" data-k="from" value="${x.from}" aria-label="${WDL[x.d]} von"><input class="igIn" type="time" data-di="${i}" data-k="to" value="${x.to}" aria-label="${WDL[x.d]} bis"><label class="tgl"><input type="checkbox" data-di="${i}" data-k="on" ${x.on?'checked':''} aria-label="${WDL[x.d]} arbeiten"></label></div>`).join('')}
+
+  function renderDepDays(){const el=$('tpDepDays');if(!el)return;if(!C.depot){el.innerHTML='';return}
+    const t=new Date();t.setHours(0,0,0,0);const st=C.start&&new Date(C.start+'T00:00')>t?C.start:dkey(t);const save=DEPI;DEPI=0;
+    const days=genDays({start:st,maxd:10,hol:C.hol,range:'all'});DEPI=save;
+    el.innerHTML='<p class="igMut" style="margin:10px 0 4px">Abweichend für einzelne Tage:</p>'+days.map(d=>{const iso=dkey(d.date),o=(C.depDays||{})[iso]||{};
+      return`<div class="tpDepDay"><span>${WDS[d.date.getDay()]} ${ddm(d.date)}${iso===dkey(new Date())?' · heute':''}</span><select data-dep="${iso}" data-f="pos" aria-label="Arbeitsort am ${ddm(d.date)}"><option value="std" ${!o.pos||o.pos==='std'?'selected':''}>Standard</option><option value="none" ${o.pos==='none'?'selected':''}>nicht</option><option value="start" ${o.pos==='start'?'selected':''}>zu Beginn</option><option value="end" ${o.pos==='end'?'selected':''}>am Ende</option></select><input class="igIn" type="number" min="0" step="15" data-dep="${iso}" data-f="dur" value="${o.dur||''}" placeholder="${C.depDur||150}" aria-label="Minuten"></div>`}).join('')}
+  async function findDepot(){readForm();const e=$('tpDepRes');if(!C.depAdr){e.textContent='Bitte Adresse eintragen.';e.className='tpHres bad';return}
+    e.textContent='Adresse wird gesucht …';e.className='tpHres info';
+    try{const g=await geocodeFree(C.depAdr);if(!g){e.textContent='Nicht gefunden – Schreibweise prüfen (Straße Nr., PLZ Ort).';e.className='tpHres bad';return}
+      C.depot={lat:g.lat,lon:g.lon,label:C.depAdr};saveCfg();e.textContent='Gefunden: '+C.depAdr;e.className='tpHres ok';renderDepDays();renderSummary();T.mkey='';A.ready=false}
+    catch(err){e.textContent='Adresssuche nicht erreichbar.';e.className='tpHres bad'}}
 
   /* ---------- Datenquelle ---------- */
   function collect(){const s=new Set(C.status),tasks=[],fixed=[];
@@ -5730,7 +5762,7 @@ const TP = (() => {
     const row=(lb,val,sh,bad)=>`<div class="igRow" data-open="${sh}"><span>${lb}</span><b class="${bad?'bad':''}"><span>${esc(val)}</span>${IC.chev}</b></div>`;
     $('tpSum').innerHTML=row('Aufträge verteilen',`${tasks.length}${noPos?` · ${noPos} ohne Position`:''}`,'tpShSrc',!tasks.length)+row('Feste Termine',String(fixed.length),'tpShSrc')
       +row('Vorgangstypen',`${new Set(tasks.concat(fixed).map(typOf)).size} Typen`,'tpShTyp')+row('Wohnort',home||'noch nicht eingetragen','tpShSet',!home)
-      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')+row('Zeitraum',`ab ${C.start?fmtDateDe(C.start):'–'} · ${C.range==='all'?'bis alles verteilt':C.range==='1'?'1 Woche':C.range+' Wochen'}${C.fill?' · Tage voll':''}`,'tpShSet')}
+      +row('Arbeitszeit',workTxt(),'tpShSet',!C.days.some(d=>d.on))+row('Puffer · Pause',`${C.buf} min · ${C.ld} min ab ${C.lf}`,'tpShSet')+row('Arbeitsort',C.depot?`${C.depPos==='start'?'zu Beginn':C.depPos==='end'?'am Ende':'nur an gewählten Tagen'} · ${C.depDur} min`:'nicht eingetragen','tpShSet')+row('Zeitraum',`ab ${C.start?fmtDateDe(C.start):'–'} · ${C.range==='all'?'bis alles verteilt':C.range==='1'?'1 Woche':C.range+' Wochen'}${C.fill?' · Tage voll':''}`,'tpShSet')}
   function renderSource(){const cnt={};auftraege.forEach(a=>cnt[a.status]=(cnt[a.status]||0)+1);
     $('tpStatus').innerHTML=PLANSTATUS.map(s=>`<label class="tgl"><span>${esc(STATUS[s]?STATUS[s].label:s)}<small>${cnt[s]||0}</small></span><input type="checkbox" data-st="${s}" ${C.status.includes(s)?'checked':''}></label>`).join('');
     const {tasks,fixed}=collect();renderTypes(tasks.concat(fixed));renderSummary()}
@@ -5776,12 +5808,13 @@ const TP = (() => {
     const V=$('view-tour');
     V.addEventListener('change',e=>{const t=e.target;
       if(t.dataset.st){C.status=qa('#tpStatus input:checked').map(x=>x.dataset.st);saveCfg();renderSource();return}
+      if(t.dataset.dep){C.depDays=C.depDays||{};const o=C.depDays[t.dataset.dep]||{};o[t.dataset.f]=t.dataset.f==='dur'?(+t.value||0):t.value;C.depDays[t.dataset.dep]=o;saveCfg();A.ready=false;return}
       if(t.dataset.di!=null){const d=C.days[t.dataset.di];d[t.dataset.k]=t.dataset.k==='on'?t.checked:t.value;if(t.dataset.k==='on')t.closest('.tpWd').classList.toggle('off',!t.checked);saveCfg();renderSummary();return}
       if(t.dataset.t!=null){const o=typeCfg(t.dataset.t),k=t.dataset.k;if(k==='dur')o.dur=Math.max(1,+t.value||45);else if(k==='prio')o.prio=t.checked;else o.term=t.value==='1';saveCfg();return}
       if(t.dataset.ti){const a=auftraege.find(x=>x.id===t.dataset.ti);if(a){a.history.push({ts:nowIso(),field:'adresse',old:a.adresse||'',new:t.value.trim()});a.adresse=t.value.trim();a.tpFail=false;saveAuftraege()}return}
       if(t.dataset.w){qa(`#tpWeeks input[data-wk="${t.dataset.w}"]`).forEach(x=>x.checked=t.checked);calCount();return}
       if(t.dataset.wk){calSync(t.dataset.wk);calCount();return}
-      if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
+      if(t.id&&t.id.startsWith('tp')){readForm();if(t.id==='tpDepAdr'&&C.depot&&C.depot.label!==C.depAdr){C.depot=null;const e=$('tpDepRes');e.textContent='Adresse geändert – bitte „Suchen“ tippen.';e.className='tpHres info';renderDepDays()}if(t.id==='tpDepPos'||t.id==='tpDepDur')A.ready=false;if(t.id==='tpKeep'||t.id==='tpStart')renderSource();else renderSummary()}});
     V.addEventListener('click',e=>{const t=e.target;
       const ab=t.closest('[data-abs]');if(ab&&ab.closest('#tpAbs')){absAct(ab.dataset.abs,ab.dataset.k,ab.dataset.d);return}
       const ac=t.closest('[data-act]');if(ac&&ac.closest('#tpToday')){act(ac.dataset.act,ac.dataset.id);return}
@@ -5796,6 +5829,7 @@ const TP = (() => {
       const tr=t.closest('#tpDetail tr[data-d]');if(tr){T.sel=+tr.dataset.d;renderDays();renderDetail();drawMap();$('tpDays').querySelector('.sel')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return}
       const id=(t.closest('button')||{}).id;
       if(id==='tpStAbs'){absOpen();return}
+      if(id==='tpDepFind'){findDepot();return}
       if(id==='tpRun'||id==='tpStRun')run();else if(id==='tpStSrc')openSh('tpShSrc');else if(id==='tpStTyp')openSh('tpShTyp');else if(id==='tpStSet')openSh('tpShSet');
       else if(id==='tpStOut'){if(T.plan)openSh('tpShOut');else showToast('Erst den Tourenplan berechnen')}
       else if(id==='tpIcs')dlIcs(calSel());else if(id==='tpDayIcs')dlIcs([T.sel]);else if(id==='tpWrite')askWrite(calSel());else if(id==='tpXls')exportXls();
@@ -5829,17 +5863,18 @@ const TP = (() => {
       $('tpFails').innerHTML=fl.length?`<div class="igNote" style="margin-top:12px"><b>${fl.length} Aufträge ohne Position</b> – Adresse korrigieren (wird im Auftrag gespeichert) und neu berechnen.</div>${fl.map(a=>`<label class="igFld">${esc(nameOf(a))}<input data-ti="${esc(a.id)}" value="${esc(a.adresse||'')}"></label>`).join('')}`:'';
       const okT=tasks.filter(a=>a.koordinaten),okF=fixed.filter(a=>a.koordinaten);
       const P=[{lat:home.lat,lon:home.lon,home:true},...okT.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:false})),...okF.map(a=>({a,lat:a.koordinaten.lat,lon:a.koordinaten.lon,fixed:true}))];
+      DEPI=0;if(C.depot&&C.depot.lat){P.push({lat:C.depot.lat,lon:C.depot.lon,depot:true});DEPI=P.length-1}
       const mk=C.osrm+'|'+P.map(p=>p.lat.toFixed(5)+','+p.lon.toFixed(5)).join(';');
       if(mk!==T.mkey){log(`Fahrzeiten über das Straßennetz berechnen (${P.length}×${P.length}) …`);
         try{T.M=await osrmMatrix(P,C.osrm,f=>prog(.3+f*.5));T.src='osrm';T.mkey=mk}
         catch(e){T.M=estMatrix(P);T.src='est';T.mkey='';log('Routing-Server nicht erreichbar ('+e.message+') – Notlösung mit geschätzten Fahrzeiten. Bitte mit Internet neu berechnen.',1)}}
       T.P=P;D=T.M.D;K=T.M.K;T.geo={};A.ready=false;
       const c={fill:C.fill,range:C.range,start:C.start,maxd:C.maxd,hol:C.hol,lf:parseT(C.lf),lt:parseT(C.lt),ld:Math.max(0,C.ld),buf:Math.max(0,C.buf),homeIn:C.homeIn,det:C.det,tol:C.tol,fen:C.fen,osrm:C.osrm};
-      DUR=P.map(p=>p.home?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
-      PRIO=P.map(p=>!p.home&&!p.fixed&&typeCfg(typOf(p.a)).prio);
-      TERM=P.map(p=>!p.home&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
+      DUR=P.map(p=>(p.home||p.depot)?0:(p.fixed&&p.a.termin.duration?+p.a.termin.duration:typeCfg(typOf(p.a)).dur));
+      PRIO=P.map(p=>!(p.home||p.depot)&&!p.fixed&&typeCfg(typOf(p.a)).prio);
+      TERM=P.map(p=>!(p.home||p.depot)&&!(p.a.status==='ohne_termin'||isOhneTerminStandort(p.a.standort)||!typeCfg(typOf(p.a)).term));
       FIX=P.map(p=>p.fixed?parseT(p.a.termin.time):null);FIXD=P.map(p=>p.fixed?p.a.termin.dateIso:null);GID=buildGroups(P);
-      log('Touren optimieren …');const days=genDays(c),rem=new Set(),fx=new Set();P.forEach((p,k)=>{if(k)(p.fixed?fx:rem).add(k)});const out=[];
+      log('Touren optimieren …');const days=genDays(c),rem=new Set(),fx=new Set();P.forEach((p,k)=>{if(k&&!p.depot)(p.fixed?fx:rem).add(k)});const out=[];
       for(let i=0;i<days.length&&(rem.size||fx.size);i++){const dk=dkey(days[i].date),anc=[...fx].filter(k=>FIXD[k]===dk).sort((a,b)=>FIX[a]-FIX[b]);anc.forEach(k=>fx.delete(k));
         const r=buildDay(days[i],rem,c,anc);if(r.length)out.push({day:days[i],route:r,s:sim(r,days[i],c)});prog(.8+.2*(1-rem.size/Math.max(1,okT.length)));if(i%2===0)await sleep(0)}
       T.plan={days:out,unpl:[...rem],fxOut:[...fx],c};T.sel=out.length?0:-1;prog(1);
@@ -5862,7 +5897,7 @@ const TP = (() => {
   function renderDays(){const pl=T.plan;
     $('tpDays').innerHTML=`<button type="button" class="st tpDay ${T.sel<0?'sel':''}" data-d="-1" style="--c:var(--tb-acc);--p:100"><span class="ring"><span class="ico">${IC.all}</span></span><span class="lb">Alle</span></button>`+
       pl.days.map((d,i)=>`<button type="button" class="st tpDay ${T.sel===i?'sel':''} ${d.s.ok?'':'warn'}" data-d="${i}" style="--c:${col(i)};--p:${util(d)}"><span class="ring"><span class="ico">${WDS[d.day.date.getDay()]}<small>${ddm(d.day.date)}</small></span></span><span class="lb">${d.s.ok?'':'! '}${d.route.length} Stopps</span></button>`).join('')}
-  function gmaps(d){const P=T.P;return'https://www.google.com/maps/dir/'+[0,...d.route,0].map(k=>P[k].lat.toFixed(5)+','+P[k].lon.toFixed(5)).join('/')}
+  function gmaps(d){const P=T.P,[S,E]=SE(d.day);return'https://www.google.com/maps/dir/'+[0,...(S?[S]:[]),...d.route,...(E?[E]:[]),0].map(k=>P[k].lat.toFixed(5)+','+P[k].lon.toFixed(5)).join('/')}
   function renderDetail(){const pl=T.plan,P=T.P,c=pl.c,el=$('tpDetail');
     if(T.sel<0){el.innerHTML=`<h2 class="igH2">Alle Arbeitstage</h2><table class="tpOv"><tbody>${pl.days.map((d,i)=>{const pr=d.route.filter(k=>PRIO[k]).length,fx=d.route.filter(k=>FIX[k]!=null).length;
       return`<tr data-d="${i}"><td><b>${dshort(d.day.date)}</b>${d.s.ok?'':' <span style="color:var(--tb-red)">!</span>'}<div class="igMut" style="font-size:12px">${d.route.length} Stopps${pr?` · ${pr} Vorrang`:''}${fx?` · ${fx} fest`:''}</div><div class="ut"><i style="width:${util(d)}%;background:${col(i)}"></i></div></td><td class="r">${fmt(d.day.from)}–${fmt(d.s.home)}<div style="font-size:12px">${hm(d.s.drive)} · ${Math.round(d.s.dist)} km</div></td></tr>`}).join('')}</tbody></table>`;return}
@@ -5873,11 +5908,14 @@ const TP = (() => {
       <div class="tpActs"><a class="igSecBtn" href="${gmaps(d)}" target="_blank" rel="noopener">${IC.nav}Route</a><button type="button" class="igSecBtn" id="tpDayIcs">${IC.cal}In Kalender</button></div><ol class="tpTl">`;
     const lun=()=>`<li class="lun"><time>${fmt(s.lunch.s)}</time><div><span class="nm">Mittagspause</span><small>bis ${fmt(s.lunch.e)}</small></div></li>`;
     h+=`<li class="home"><time>${fmt(d.day.from)}</time><div><b>Abfahrt Wohnort</b></div></li>`;
+    const depLi=x=>`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km</li><li class="lun"><time>${fmt(x.arr)}</time><div><span class="nm">Arbeitsort</span><small>bis ${fmt(x.end)} · ${esc(C.depot&&C.depot.label||'Material holen')}</small></div></li>`;
+    if(s.depS)h+=depLi(s.depS);
     s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)h+=lun();
       const tags=[PRIO[x.k]?'<span class="pill prio">Vorrang</span>':'',FIX[x.k]!=null?`<span class="pill fix">fest ${esc(a.termin.time)}</span>`:'',TERM[x.k]?'<span class="pill term">Termin</span>':'<span class="pill">ohne Termin</span>'].join('');
       const info=[`${DUR[x.k]} min bis ${fmt(x.end)}`,TERM[x.k]&&FIX[x.k]==null&&c.fen?`Fenster ${fenster(x,d.day.from)}`:'',a.telefonnummer?`Tel. ${esc(a.telefonnummer)}`:''].filter(Boolean).join(' · ');
       h+=`<li class="drv">${Math.round(x.dr)} min · ${de(x.km)} km${x.wait>1?` · ${Math.round(x.wait)} min warten`:''}</li><li class="stop ${isDone(a)?'ok':''}" data-stop="${esc(a.id)}"><time>${fmt(x.arr)}</time><div><div class="nm">${j+1}. ${esc(typOf(a))}</div><div class="ad">${esc(nameOf(a))} · ${esc(a.adresse||'')}</div><small>${info}</small><div class="tags">${tags}</div></div></li>`});
     if(s.lunch&&s.lunch.at===s.st.length)h+=lun();
+    if(s.depE)h+=depLi(s.depE);
     h+=`<li class="drv">${Math.round(s.drh)} min · ${de(s.kmh)} km</li><li class="home"><time>${fmt(s.home)}</time><div><b>Ankunft Wohnort</b><small>${s.home<=d.day.to?`${Math.round(d.day.to-s.home)} min Reserve bis ${fmt(d.day.to)}`:''}</small></div></li></ol>`;
     el.innerHTML=h}
   function drawMap(){const el=$('tpMap');if(typeof L==='undefined'){el.innerHTML='<p class="igMut" style="padding:14px">Karte nicht verfügbar (offline).</p>';return}
@@ -5889,8 +5927,9 @@ const TP = (() => {
       else L.circleMarker(ll,{radius:PRIO[k]?8:6,color:PRIO[k]?'#ff9f0a':(FIX[k]!=null?'#bf8cff':'#fff'),weight:2,fillColor:col(i),fillOpacity:.95}).bindTooltip(tip(k,i,x)).addTo(T.lay)})});
     if(T.sel<0)pl.unpl.concat(pl.fxOut).forEach(k=>L.circleMarker([P[k].lat,P[k].lon],{radius:6,color:'#000',weight:1,fillColor:'#999',fillOpacity:.9}).bindTooltip('Nicht im Plan<br>'+tip(k,-1)).addTo(T.lay));
     L.marker(pts[0],{icon:L.divIcon({className:'tp-hm',html:IC.home,iconSize:[28,28],iconAnchor:[14,14]})}).bindTooltip('Wohnort').addTo(T.lay);
+    if(DEPI&&P[DEPI]&&P[DEPI].depot){L.marker([P[DEPI].lat,P[DEPI].lon],{icon:L.divIcon({className:'tp-hm',html:SV('<path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/>'),iconSize:[28,28],iconAnchor:[14,14]})}).bindTooltip('Arbeitsort').addTo(T.lay);pts.push([P[DEPI].lat,P[DEPI].lon])}
     T.map.fitBounds(pts,{padding:[30,30],maxZoom:14});if(T.sel>=0)drawRoute(T.sel)}
-  async function drawRoute(i){const d=T.plan.days[i],P=T.P,ids=[0,...d.route,0];let ll=T.geo[i];
+  async function drawRoute(i){const d=T.plan.days[i],P=T.P,[S,E]=SE(d.day),ids=[0,...(S?[S]:[]),...d.route,...(E?[E]:[]),0];let ll=T.geo[i];
     if(!ll&&T.src==='osrm'){try{const r=await fetch(`${T.plan.c.osrm}/route/v1/driving/${ids.map(k=>P[k].lon.toFixed(5)+','+P[k].lat.toFixed(5)).join(';')}?overview=full&geometries=geojson`);const j=await r.json();if(j.code==='Ok'){ll=j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);T.geo[i]=ll}}catch(e){}}
     if(T.sel!==i)return;L.polyline(ll||ids.map(k=>[P[k].lat,P[k].lon]),{color:col(i),weight:5,opacity:.9,dashArray:ll?null:'6 8'}).addTo(T.lay)}
 
@@ -5913,11 +5952,13 @@ const TP = (() => {
     const ev=(d,s,e,uid,sum,loc,desc,tr)=>{Lx.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Berlin:'+dt(d,s),'DTEND;TZID=Europe/Berlin:'+dt(d,Math.max(e,s+1)),'SUMMARY:'+icsEscape(sum));if(loc)Lx.push('LOCATION:'+icsEscape(loc));if(desc)Lx.push('DESCRIPTION:'+icsEscape(desc));Lx.push('TRANSP:'+(tr?'TRANSPARENT':'OPAQUE'),'END:VEVENT')};
     for(const i of sel){const d=pl.days[i],s=d.s,D0=d.day.date,dk=dkey(D0).replace(/-/g,'');
       const lunch=()=>{if(C.icsLunch&&s.lunch)ev(D0,s.lunch.s,s.lunch.e,`tp-${dk}-pause@auftragsmappe`,'Mittagspause','','',false)};
+      const dep=(x,n)=>{if(x)ev(D0,x.arr,x.end,`tp-${dk}-ao${n}@auftragsmappe`,'Arbeitsort – Material holen',C.depot&&C.depot.label||'','',false)};dep(s.depS,1);
       s.st.forEach((x,j)=>{const a=P[x.k].a;if(s.lunch&&s.lunch.at===j)lunch();
         if(C.icsDrive)ev(D0,x.arr-x.wait-x.dr,x.arr-x.wait,`tp-${dk}-f${j}@auftragsmappe`,`Fahrt (${Math.round(x.dr)} min)`,'','',true);
         const desc=[a.kundenname&&'Kunde: '+a.kundenname,a.telefonnummer&&'Telefon: '+a.telefonnummer,'Vorgang: '+typOf(a),a.zaehlerplatzId&&'Zählerplatz: '+a.zaehlerplatzId,a.zaehler&&'Zähler: '+a.zaehler,a.auftragsnummer&&'Auftrag: '+a.auftragsnummer,'Kundentermin: '+(TERM[x.k]?'ja':'nein'),TERM[x.k]&&FIX[x.k]==null&&pl.c.fen?'Zeitfenster Kunde: '+fenster(x,d.day.from):'',a.kommentar&&'Notiz: '+a.kommentar,`Navigation: https://www.google.com/maps/dir/?api=1&destination=${P[x.k].lat.toFixed(5)},${P[x.k].lon.toFixed(5)}`].filter(Boolean).join('\n');
         ev(D0,x.arr,x.end,uidOf(a),`${j+1}. ${typOf(a)} – ${nameOf(a)}${TERM[x.k]?'':' (ohne Termin)'}`,a.adresse||'',desc,C.icsFree&&!TERM[x.k])});
       if(s.lunch&&s.lunch.at===s.st.length)lunch();
+      dep(s.depE,2);
       if(C.icsDrive)ev(D0,s.home-s.drh,s.home,`tp-${dk}-heim@auftragsmappe`,`Heimfahrt (${Math.round(s.drh)} min)`,'','',true)}
     Lx.push('END:VCALENDAR');return Lx.map(fold).join('\r\n')+'\r\n'}
   function dlIcs(sel){if(!sel.length||sel[0]<0)return;const pl=T.plan,a=dkey(pl.days[sel[0]].day.date),b=dkey(pl.days[sel[sel.length-1]].day.date);
@@ -6031,13 +6072,14 @@ const TP = (() => {
       const okC = cands.filter(a => a.koordinaten), okP = pool.filter(a => a.koordinaten);
       if(!okC.length) throw new Error('Keine offenen Aufträge mit Kundentermin zum Absprechen.');
       const P = [{ lat:home.lat, lon:home.lon, home:true }, ...okC.map(a => ({ a, lat:a.koordinaten.lat, lon:a.koordinaten.lon })), ...okP.map(a => ({ a, lat:a.koordinaten.lat, lon:a.koordinaten.lon, fixed:true }))];
+      DEPI = 0; if(C.depot && C.depot.lat){ P.push({ lat:C.depot.lat, lon:C.depot.lon, depot:true }); DEPI = P.length - 1; }
       absMsg('Fahrzeiten über das Straßennetz berechnen …');
       const mk = C.osrm + '|' + P.map(p => p.lat.toFixed(5) + ',' + p.lon.toFixed(5)).join(';');
       if(mk !== T.mkey){ try{ T.M = await osrmMatrix(P, C.osrm, () => {}); T.src = 'osrm'; T.mkey = mk; }catch(e){ T.M = estMatrix(P); T.src = 'est'; T.mkey = ''; } }
       D = T.M.D; K = T.M.K;
-      DUR = P.map(p => p.home ? 0 : (p.fixed && p.a.termin.duration ? +p.a.termin.duration : typeCfg(typOf(p.a)).dur));
-      PRIO = P.map(p => !p.home && !p.fixed && typeCfg(typOf(p.a)).prio);
-      TERM = P.map(p => !p.home && needsTermin(p.a));
+      DUR = P.map(p => (p.home||p.depot) ? 0 : (p.fixed && p.a.termin.duration ? +p.a.termin.duration : typeCfg(typOf(p.a)).dur));
+      PRIO = P.map(p => !(p.home||p.depot) && !p.fixed && typeCfg(typOf(p.a)).prio);
+      TERM = P.map(p => !(p.home||p.depot) && needsTermin(p.a));
       FIX = P.map(p => p.fixed ? parseT(p.a.termin.time) : null); FIXD = P.map(p => p.fixed ? p.a.termin.dateIso : null);
       GID = buildGroups(P);
       const t = new Date(); t.setDate(t.getDate() + 1);
@@ -6048,14 +6090,14 @@ const TP = (() => {
     } finally { A.busy = false; }
   }
   const absC = () => ({ lf:parseT(C.lf), lt:parseT(C.lt), ld:Math.max(0,C.ld), buf:Math.max(0,C.buf), homeIn:C.homeIn, tol:C.tol, det:C.det, fill:true });
-  function absRoute(di){ const dk = dkey(A.days[di].date); const r = []; A.P.forEach((p,k) => { if(k && FIX[k] != null && FIXD[k] === dk) r.push(k); }); return r.sort((a,b) => FIX[a] - FIX[b]); }
+  function absRoute(di){ const dk = dkey(A.days[di].date); const r = []; A.P.forEach((p,k) => { if(k && !p.depot && FIX[k] != null && FIXD[k] === dk) r.push(k); }); return r.sort((a,b) => FIX[a] - FIX[b]); }
   function absBest(di, k){ // beste Einfügestelle für Kandidat k an Tag di
-    const day = A.days[di], c = absC(), base = absRoute(di); let best = null;
-    for(let p = 0; p <= base.length; p++){ const a = p ? base[p-1] : 0, b = p < base.length ? base[p] : 0; const d = D[a][k] + D[k][b] - D[a][b];
+    const day = A.days[di], c = absC(), base = absRoute(di); let best = null; const [S,E] = SE(day);
+    for(let p = 0; p <= base.length; p++){ const a = p ? base[p-1] : S, b = p < base.length ? base[p] : E; const d = D[a][k] + D[k][b] - D[a][b];
       if(best && d >= best.d) continue; const r = base.slice(); r.splice(p, 0, k); const s = sim(r, day, c); if(s.ok){ const st = s.st.find(x => x.k === k); best = { d, arr:st.arr, r }; } }
     return best;
   }
-  function absCands(){ return A.P.map((p,k) => k).filter(k => k && FIX[k] == null && !A.booked.has(k)); }
+  function absCands(){ return A.P.map((p,k) => k).filter(k => k && !A.P[k].depot && FIX[k] == null && !A.booked.has(k)); }
   function absSuggest(di){
     const list = [];
     for(const k of absCands()){ if(A.skip.has(k)) continue; const b = absBest(di, k); if(b) list.push({ k, ...b }); }
