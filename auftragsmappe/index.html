@@ -3071,6 +3071,16 @@ function renderEinstellungen(){
   return `
     <div class="stories am-set-stories" style="--st-n:3"><button type="button" class="st" onclick="openScanner()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg></span></span><span class="lb">Scannen</span></button><button type="button" class="st" onclick="startImport(false)"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Import</span></button><button type="button" class="st" onclick="exportBackup()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span></span><span class="lb">Backup</span></button></div>
     <div class="settings-section">
+      <h4>Anrufen</h4>
+      <p class="hint">Welche App beim Tippen auf „Anrufen“ öffnet (Android). Auf dem iPhone öffnet immer die Telefon-App.</p>
+      <select aria-label="Anrufen mit" onchange="settings.dialer=this.value;saveSettings();showToast('Gespeichert')">
+        <option value="phone" ${(settings.dialer||'phone')==='phone'?'selected':''}>Telefon-App des Handys (empfohlen)</option>
+        <option value="samsung" ${settings.dialer==='samsung'?'selected':''}>Samsung Telefon</option>
+        <option value="google" ${settings.dialer==='google'?'selected':''}>Google Telefon (Pixel, Xiaomi, Motorola …)</option>
+        <option value="tel" ${settings.dialer==='tel'?'selected':''}>Systemstandard (kann Teams sein)</option>
+      </select>
+    </div>
+    <div class="settings-section">
       <h4>Daten importieren</h4>
       <div class="settings-row">
         <button class="btn primary" onclick="startImport(false)">Datei importieren (CSV/Excel)</button>
@@ -4117,8 +4127,15 @@ function searchPhoneForAdr(id){
   if(!e) return;
   window.open(phoneSearchUrl(e.kundenname || e.kundencode, e.adresse), '_blank');
 }
+/* Anrufen: auf Android gezielt die Telefon-App öffnen (nicht Teams o. ä.,
+   das sich für tel:-Links als Standard eintragen kann). iPhone: immer Telefon-App. */
+const DIALER_PKG = { samsung:'com.samsung.android.dialer', google:'com.google.android.dialer' };
 function telHref(number){
-  return 'tel:' + (number||'').toString().replace(/[^0-9+]/g,'');
+  const n = (number||'').toString().replace(/[^0-9+]/g,'');
+  const mode = settings.dialer || 'phone';
+  if(!/Android/i.test(navigator.userAgent) || mode === 'tel' || !n) return 'tel:' + n;
+  const pkg = DIALER_PKG[mode] ? ';package=' + DIALER_PKG[mode] : '';
+  return `intent:${n}#Intent;scheme=tel;action=android.intent.action.DIAL${pkg};end`;
 }
 async function copyPhoneNumber(number){
   try{
