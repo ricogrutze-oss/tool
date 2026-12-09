@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T08:58:42Z",
+ "generated": "2026-12-09T09:02:56Z",
  "count": 17,
  "tools": [
   {
@@ -77,7 +77,7 @@
   {
    "folder": "standortfoto",
    "title": "Standortfoto",
-   "description": "Zählerstandort als Kartenbild (JPEG) mit Koordinaten, Genauigkeit und Maßstab – per GPS oder selbst gesetzt",
+   "description": "Zählerstandort als Kartenbild (JPEG) mit Koordinaten, Genauigkeit und Maßstab – per GPS oder auf der Karte gewählt",
    "icon": "icon.svg"
   },
   {
