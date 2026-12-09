@@ -22,13 +22,13 @@ button{font:inherit;cursor:pointer}
 .big.sec{background:var(--tb-panel2);color:var(--text)}
 .bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:14px}
 .bar>div{height:100%;width:0;background:var(--tb-acc);transition:width .2s linear}
-#status{margin-top:10px;color:var(--muted);min-height:1.4em;font-size:14px}
+#status{overflow-wrap:anywhere;margin-top:10px;color:var(--muted);min-height:1.4em;font-size:14px}
 #status.ok{color:var(--ok);font-weight:600}
 #preview{width:100%;border-radius:12px;border:1px solid var(--border);margin-top:12px;display:block}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 .row{display:flex;gap:10px}
 label{flex:1;font-size:12px;color:var(--muted)}
-input[type=number],input[type=text]{width:100%;margin-top:5px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:15px;min-height:42px}
+input[type=number],input[type=text],input[type=datetime-local]{width:100%;margin-top:5px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:15px;min-height:42px}
 .check{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text)}
 .check input{-webkit-appearance:none;appearance:none;width:44px;height:26px;flex:0 0 44px;border-radius:99px;background:var(--tb-toggle);position:relative;margin:0;cursor:pointer;transition:background .2s}
 .check input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
@@ -160,16 +160,35 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   <button class="igBtn" id="btnSet" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main class="igMain">
-  <div class="stories" style="--st-n:5">
+  <div class="stories" style="--st-n:4">
     <button class="st" id="stStart" onclick="document.getElementById('start').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span></span><span class="lb">Erfassen</span></button>
     <button class="st" id="stSave" disabled onclick="document.getElementById('save').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span></span><span class="lb">Sichern</span></button>
     <button class="st" onclick="document.getElementById('btnSet').click()"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></span><span class="lb">Einstellung</span></button>
+    <button class="st" id="stManuell"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg></span></span><span class="lb">Koordinaten</span></button>
   </div>
 
   <section class="igSec">
     <button id="start" class="big">Standort erfassen</button>
     <div class="bar"><div id="fill"></div></div>
     <div id="status">Bereit.</div>
+  </section>
+
+  <section class="igSec" id="manSec">
+    <h2>Standort selbst setzen</h2>
+    <div class="igMut" style="margin-bottom:10px">Wenn du das Erfassen vergessen hast: Koordinaten oder Adresse eintragen und das Bild nachträglich erstellen.</div>
+    <label style="display:block">Adresse suchen
+      <input id="adrSuche" type="text" placeholder="z. B. Hauptstraße 1, Magdeburg" autocomplete="off">
+    </label>
+    <button id="suche" class="big sec" style="margin-top:10px">Adresse suchen</button>
+    <div class="row" style="margin-top:12px">
+      <label>Breitengrad<input id="mlat" type="text" inputmode="decimal" placeholder="52.130000"></label>
+      <label>Längengrad<input id="mlon" type="text" inputmode="decimal" placeholder="11.620000"></label>
+    </div>
+    <label style="display:block;margin-top:12px">Datum/Uhrzeit (leer = jetzt)
+      <input id="mzeit" type="datetime-local">
+    </label>
+    <button id="setzen" class="big" style="margin-top:12px">Bild mit diesen Koordinaten erstellen</button>
+    <div class="hint">Koordinaten z. B. aus Google Maps kopieren und in ein Feld einfügen („52.1301, 11.6201“) – sie werden automatisch auf beide Felder verteilt.</div>
   </section>
 
   <section class="igSec" id="saveCard" hidden>
@@ -186,6 +205,11 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
       <label>Messdauer (s)<input id="dauer" type="number" inputmode="numeric" min="3" max="60" value="10"></label>
       <label>Zoomstufen<input id="zooms" type="text" value="16,19"></label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <label>Nächste Nummer<input id="nummer" type="number" inputmode="numeric" min="1" max="9999" value="1"></label>
+      <label style="visibility:hidden">–<input type="text" tabindex="-1"></label>
+    </div>
+    <div class="hint">Dateiname: Zählerstandort_001_Adresse.jpg – die Nummer zählt bei jedem Bild von selbst weiter.</div>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="auto" checked> Beim Öffnen sofort messen</label>
     <label class="check"><input type="checkbox" id="autosave" checked> Danach automatisch speichern</label>
     <div class="hint">Zoom 19 ist die höchste OSM-Stufe (Gebäude, Zäune, Hausnummern). Karte © OpenStreetMap-Mitwirkende, Adresse über Nominatim.</div>
@@ -222,16 +246,17 @@ function ladeEinst() {
     if (s.zooms) $('zooms').value = s.zooms;
     if (typeof s.auto === 'boolean') $('auto').checked = s.auto;
     if (typeof s.autosave === 'boolean') $('autosave').checked = s.autosave;
+    if (s.nummer) $('nummer').value = s.nummer;
   } catch (e) {}
 }
 function merke() {
   try {
     localStorage.setItem('standortfoto', JSON.stringify({
-      dauer: $('dauer').value, zooms: $('zooms').value, auto: $('auto').checked, autosave: $('autosave').checked
+      dauer: $('dauer').value, zooms: $('zooms').value, auto: $('auto').checked, autosave: $('autosave').checked, nummer: $('nummer').value
     }));
   } catch (e) {}
 }
-['dauer', 'zooms', 'auto', 'autosave'].forEach(id => $(id).addEventListener('change', merke));
+['dauer', 'zooms', 'auto', 'autosave', 'nummer'].forEach(id => $(id).addEventListener('change', merke));
 
 function parseZooms(t) {
   const z = String(t).split(/[,; ]+/).map(s => parseInt(s)).filter(n => n >= 3 && n <= 19);
@@ -364,10 +389,13 @@ async function karte(lat, lon, acc, zoom) {
 
   // Genauigkeitskreis
   const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / 2 ** zoom;
-  const r = Math.max(acc / mpp, 8), mx = MW / 2, my = MH / 2;
-  k.beginPath(); k.arc(mx, my, r, 0, 2 * Math.PI);
-  k.fillStyle = 'rgba(30,120,255,.18)'; k.fill();
-  k.lineWidth = 4; k.strokeStyle = 'rgba(30,120,255,.85)'; k.stroke();
+  const mx = MW / 2, my = MH / 2;
+  if (acc != null) {
+    const r = Math.max(acc / mpp, 8);
+    k.beginPath(); k.arc(mx, my, r, 0, 2 * Math.PI);
+    k.fillStyle = 'rgba(30,120,255,.18)'; k.fill();
+    k.lineWidth = 4; k.strokeStyle = 'rgba(30,120,255,.85)'; k.stroke();
+  }
 
   // Marker: Zählerschild auf Stiel, roter Punkt genau auf dem Messpunkt
   linie(k, mx, my, mx, my - 46, 7, DUNKEL);
@@ -426,8 +454,8 @@ async function erzeugeBild(lat, lon, acc, zooms, adr, zeit) {
   ctx.fillText(`${lat.toFixed(6)}, ${lon.toFixed(6)}`, RAND, y + 40);
   y += 92;
 
-  const stufe = acc <= 10 ? ['#1a8f3a', '#e3f4e7'] : acc <= 30 ? ['#b86e00', '#fdf0dc'] : ['#c0021b', '#fde3e6'];
-  const plText = `±${Math.round(acc)} m Genauigkeit`;
+  const stufe = acc == null ? ['#0a5fd6', '#e3edfb'] : acc <= 10 ? ['#1a8f3a', '#e3f4e7'] : acc <= 30 ? ['#b86e00', '#fdf0dc'] : ['#c0021b', '#fde3e6'];
+  const plText = acc == null ? 'Manuell gesetzt' : `±${Math.round(acc)} m Genauigkeit`;
   ctx.font = `bold 36px ${FONT}`;
   const plW = ctx.measureText(plText).width + 44;
   rundRechteck(ctx, RAND, y, plW, 60, 30, stufe[1]);
@@ -442,6 +470,15 @@ async function erzeugeBild(lat, lon, acc, zooms, adr, zeit) {
   ctx.font = `32px ${FONT}`; ctx.fillStyle = '#6b7280';
   ctx.fillText(fmtDatum(zeit), RAND, y + 22);
   return c;
+}
+
+// ---------- Dateiname: Zählerstandort_001_Adresse.jpg ----------
+function dateiAdresse(adr) {
+  return String(adr || '').replace(/[\\/:*?"<>|#%&{}$!'@+`=\n\r\t]/g, '').replace(/,/g, '').replace(/\s+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
+}
+function dateiName(nr, adr) {
+  const a = dateiAdresse(adr);
+  return `Zählerstandort_${String(nr).padStart(3, '0')}${a ? '_' + a : ''}.jpg`;
 }
 
 // ---------- Speichern ----------
@@ -469,57 +506,119 @@ $('save').onclick = async () => {
 
 // ---------- Ablauf ----------
 let laeuft = false;
-async function los() {
-  if (laeuft) return;
-  laeuft = true;
+
+// Gemeinsam für GPS-Messung und manuell gesetzte Koordinaten (acc = null -> manuell)
+async function fertig(lat, lon, acc, zeit) {
+  const zooms = parseZooms($('zooms').value);
+  $('status').textContent = 'Lade Karte und Adresse …';
+  const adr = await holeAdresse(lat, lon);
+  const c = await erzeugeBild(lat, lon, acc, zooms, adr, zeit);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  const nr = Math.max(1, parseInt($('nummer').value) || 1);
+  ergebnis = { blob, name: dateiName(nr, adr), url: URL.createObjectURL(blob) };
+  $('nummer').value = nr + 1; merke();
+  $('preview').src = ergebnis.url;
+  $('saveCard').hidden = false;
+  const genau = acc == null ? 'manuell gesetzt' : `±${Math.round(acc)} m`;
+
+  if ($('autosave').checked) {
+    // Direkt als Datei in "Downloads" (iOS: Safari fragt einmal "Laden?")
+    herunterladen();
+    $('status').textContent = `Gespeichert: ${ergebnis.name} (Downloads) · ${genau}`;
+    $('status').className = 'ok';
+    if (IOS) {
+      $('save').textContent = 'Zusätzlich in Fotos sichern';
+      $('saveHint').textContent = 'Das Bild liegt in Dateien → Downloads. Für die Fotos-App hier tippen und „Bild sichern“ wählen.';
+    } else {
+      $('save').textContent = 'Nochmal speichern / teilen';
+      $('saveHint').textContent = 'Das Bild liegt im Ordner Downloads und in der Galerie unter „Downloads“.';
+    }
+  } else {
+    $('status').textContent = `Fertig · ${genau}`;
+    $('save').textContent = 'Bild sichern';
+    $('saveHint').textContent = IOS
+      ? 'Tippen, dann im Teilen-Menü „Bild sichern“ wählen. Ohne Zwischenschritt geht es am iPhone nur mit dem Scriptable-Kurzbefehl.'
+      : 'Tippen, um das Bild zu speichern.';
+  }
+}
+
+function vorbereiten() {
   merke();
-  $('start').disabled = true;
+  $('start').disabled = true; $('setzen').disabled = true;
   $('saveCard').hidden = true;
   $('status').className = '';
   if (ergebnis) URL.revokeObjectURL(ergebnis.url);
   ergebnis = null;
   $('fill').style.width = '0';
-  try {
-    const sek = Math.min(60, Math.max(3, parseInt($('dauer').value) || 10));
-    const zooms = parseZooms($('zooms').value);
-    $('status').textContent = 'Suche Standort …';
-    const p = await messen(sek);
-    const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
-    const zeit = new Date();
-    $('status').textContent = 'Lade Karte und Adresse …';
-    const adr = await holeAdresse(lat, lon);
-    const c = await erzeugeBild(lat, lon, acc, zooms, adr, zeit);
-    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
-    ergebnis = { blob, name: `standort_${fmtDatei(zeit)}.jpg`, url: URL.createObjectURL(blob) };
-    $('preview').src = ergebnis.url;
-    $('saveCard').hidden = false;
-
-    if ($('autosave').checked) {
-      // Direkt als Datei in "Downloads" (iOS: Safari fragt einmal "Laden?")
-      herunterladen();
-      $('status').textContent = `Gespeichert: ${ergebnis.name} (Downloads) · ±${Math.round(acc)} m`;
-      $('status').className = 'ok';
-      if (IOS) {
-        $('save').textContent = 'Zusätzlich in Fotos sichern';
-        $('saveHint').textContent = 'Das Bild liegt in Dateien → Downloads. Für die Fotos-App hier tippen und „Bild sichern“ wählen.';
-      } else {
-        $('save').textContent = 'Nochmal speichern / teilen';
-        $('saveHint').textContent = 'Das Bild liegt im Ordner Downloads und in der Galerie unter „Downloads“.';
-      }
-    } else {
-      $('status').textContent = `Fertig · ±${Math.round(acc)} m`;
-      $('save').textContent = 'Bild sichern';
-      $('saveHint').textContent = IOS
-        ? 'Tippen, dann im Teilen-Menü „Bild sichern“ wählen. Ohne Zwischenschritt geht es am iPhone nur mit dem Scriptable-Kurzbefehl.'
-        : 'Tippen, um das Bild zu speichern.';
-    }
-  } catch (e) {
-    $('status').textContent = 'Fehler: ' + e.message;
-  }
-  $('start').disabled = false;
+}
+function nachher() {
+  $('start').disabled = false; $('setzen').disabled = false;
   $('start').textContent = 'Nochmal messen';
   laeuft = false;
 }
+
+async function los() {
+  if (laeuft) return;
+  laeuft = true;
+  vorbereiten();
+  try {
+    const sek = Math.min(60, Math.max(3, parseInt($('dauer').value) || 10));
+    $('status').textContent = 'Suche Standort …';
+    const p = await messen(sek);
+    const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
+    await fertig(lat, lon, acc, new Date());
+  } catch (e) {
+    $('status').textContent = 'Fehler: ' + e.message;
+  }
+  nachher();
+}
+
+// ---------- Standort selbst setzen ----------
+const zahl = t => parseFloat(String(t).trim().replace(',', '.'));
+function paarEinfuegen(e) {
+  const t = (e.clipboardData || window.clipboardData).getData('text');
+  const m = t.match(/(-?\d{1,3}[.,]\d+)\s*[;,\s]\s*(-?\d{1,3}[.,]\d+)/);
+  if (m) {
+    e.preventDefault();
+    $('mlat').value = m[1].replace(',', '.');
+    $('mlon').value = m[2].replace(',', '.');
+  }
+}
+$('mlat').addEventListener('paste', paarEinfuegen);
+$('mlon').addEventListener('paste', paarEinfuegen);
+
+$('suche').onclick = async () => {
+  const q = $('adrSuche').value.trim();
+  if (!q) { $('status').className = ''; $('status').textContent = 'Bitte eine Adresse eingeben.'; return; }
+  $('status').className = '';
+  $('status').textContent = 'Suche Adresse …';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(q)}`);
+    const j = await r.json();
+    if (!j.length) { $('status').textContent = 'Adresse nicht gefunden.'; return; }
+    $('mlat').value = (+j[0].lat).toFixed(6);
+    $('mlon').value = (+j[0].lon).toFixed(6);
+    $('status').textContent = 'Gefunden: ' + j[0].display_name;
+  } catch (e) { $('status').textContent = 'Suche fehlgeschlagen (Internet?)'; }
+};
+
+$('setzen').onclick = async () => {
+  if (laeuft) return;
+  const lat = zahl($('mlat').value), lon = zahl($('mlon').value);
+  if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) {
+    $('status').className = '';
+    $('status').textContent = 'Koordinaten ungültig – bitte Breite und Länge prüfen.';
+    return;
+  }
+  const zeit = $('mzeit').value ? new Date($('mzeit').value) : new Date();
+  laeuft = true;
+  vorbereiten();
+  try { await fertig(lat, lon, null, zeit); }
+  catch (e) { $('status').textContent = 'Fehler: ' + e.message; }
+  nachher();
+};
+$('stManuell').onclick = () => { $('manSec').scrollIntoView({ behavior: 'smooth' }); $('adrSuche').focus({ preventScroll: true }); };
+
 $('start').onclick = los;
 
 ladeEinst();

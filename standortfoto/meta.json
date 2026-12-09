@@ -1,5 +1,5 @@
 {
   "title": "Standortfoto",
-  "description": "Zählerstandort als Kartenbild (JPEG) mit Koordinaten, Genauigkeit und Maßstab",
+  "description": "Zählerstandort als Kartenbild (JPEG) mit Koordinaten, Genauigkeit und Maßstab – per GPS oder selbst gesetzt",
   "icon": "icon.svg"
 }
