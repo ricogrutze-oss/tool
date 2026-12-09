@@ -656,7 +656,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
   </div>
   <div class="card" id="mdmCard" hidden>
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Modem-Empfang</h2><span id="mdmTime" class="mut"></span></div>
-    <div class="row" style="margin-bottom:6px"><button id="btnMdmPng" class="pri">📷 Als Bild speichern (PNG)</button></div>
+    <div class="row" style="margin-bottom:6px"><button id="btnMdmPng" class="pri">📷 Als Bild speichern (JPEG)</button></div>
     <div id="mdmBars"></div>
     <div class="scroll"><table id="mdmTable"></table></div>
   </div>
@@ -680,7 +680,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <button id="phFs" title="Nur Zeigerdiagramm, Prüfung und Werte anzeigen">⛶ Vollbild</button>
     <button id="phMeasure" title="Momentanwerte neu messen">↻ Messen</button>
     <button id="phLoop" title="Laufend wiederholen">∞ laufend</button>
-    <button id="phImg" title="Zeigerbild mit Werten und Prüfung als PNG speichern">🖼 Bild</button>
+    <button id="phImg" title="Zeigerbild mit Werten und Prüfung als JPEG speichern">🖼 Bild</button>
     <div id="phStatus" class="status mut"></div>
   </div>
   <div class="card">
@@ -784,8 +784,8 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <label>Lastgang beim Ausbau lesen (nur nötig, wenn er ins Protokoll soll)<select id="sWLg"><option value="0">nicht lesen</option><option value="1">letzter Tag</option><option value="7">letzte 7 Tage</option><option value="14">letzte 14 Tage</option><option value="30">letzte 30 Tage</option></select></label>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="sWPw"> Mit Passwort lesen (Standard: öffentliche Schnittstelle ohne Passwort, schneller)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWQ4"> Q4-Dateien beim Auslesen speichern (Einbau: <span class="mono">.RAW</span>, Ausbau: <span class="mono">.txt</span>, <span class="mono">.VL</span>, <span class="mono">.LP</span>)</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWPng"> Einbau: zusätzlich Empfangs-Bild mit Karte (PNG) speichern</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sProto"> Zusätzlich Checkliste als Bild (PNG) speichern</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWPng"> Einbau: zusätzlich Empfangs-Bild mit Karte (JPEG) speichern</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sProto"> Zusätzlich Checkliste als Bild (JPEG) speichern</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinGeo"> Standort automatisch per GPS holen, wenn beim ersten Auslesen noch keiner da ist</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinMdm"> Beim Einbau Empfangstest (5 Messungen)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinConn"> Momentanwerte und Zeigerdiagramm lesen, Anschlusscheck (Drehfeld, Richtung, Zuordnung)</label>
@@ -1499,7 +1499,7 @@ $('#phMeasure').onclick=()=>$('#btnQuick').click();
 $('#phLoop').onclick=()=>{S.oLoop=!S.oLoop;$('#oLoop').checked=!!S.oLoop;saveS();syncPhLoop();};
 $('#oLoop').addEventListener('change',syncPhLoop);syncPhLoop();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('phFull'))phFull(false);});
-/* Zeigerbild (PNG) in der aktuellen Ansicht: Diagramm, Kennwerte, Prüfung */
+/* Zeigerbild (JPEG) in der aktuellen Ansicht: Diagramm, Kennwerte, Prüfung */
 async function phImage(){
   const d=getPh();if(!d.some(x=>isFinite(x.U)||isFinite(x.I))){status('Noch keine Zeigerwerte – erst „Messen“.','warn');return null;}
   analyse(d);
@@ -1548,9 +1548,9 @@ async function phImage(){
       y+=14+Math.max(1,ls.length)*22+10;c.strokeStyle=LN;c.lineWidth=1;c.beginPath();c.moveTo(40,y);c.lineTo(W-40,y);c.stroke();y+=4;}}
   y+=26;c.fillStyle=MUT;c.font=`13px ${F}`;c.fillText(`Zählerauslesung · Zeigerdiagramm · erstellt ${new Date().toLocaleString('de-DE')}`,40,y);y+=24;
   const H=Math.min(HMAX,Math.ceil(y)),o=document.createElement('canvas');o.width=W*dpr;o.height=H*dpr;o.getContext('2d').drawImage(cv,0,0,W*dpr,H*dpr,0,0,W*dpr,H*dpr);
-  const blob=await new Promise(r=>o.toBlob(r,'image/png'));return [...new Uint8Array(await blob.arrayBuffer())];}
+  const blob=await new Promise(r=>o.toBlob(r,'image/jpeg',0.92));return [...new Uint8Array(await blob.arrayBuffer())];}
 $('#phImg').onclick=async()=>{try{status('Bild wird erstellt …');const png=await phImage();if(!png)return;
-  await saveFiles([[`zeiger_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.png`,png]],true);}catch(e){log('ERR','Zeigerbild: '+e.message);status('Bild: '+e.message,'err');}};
+  await saveFiles([[`zeiger_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,png]],true);}catch(e){log('ERR','Zeigerbild: '+e.message);status('Bild: '+e.message,'err');}};
 
 const CK={ok:'✓',warn:'⚠',err:'✗',info:'ℹ'};
 const worst=L=>L.some(x=>x.l==='err')?'err':L.some(x=>x.l==='warn')?'warn':'ok';
@@ -2198,8 +2198,8 @@ async function mdmPng(geo,title){const m=MDM,hasM=m.rsrp!=null||!!m.imei,rows=ha
     const ytab=y;rowsDraw(gr,qr?W-60-210:W-60);y+=10;
     if(qr){const s=Math.min(170,y-ytab+10);c.drawImage(qr,W-40-s,ytab-6,s,s);c.fillStyle=GRAY;c.font=`12px ${F}`;c.textAlign='center';c.fillText('QR scannen → Navigation',W-40-s/2,ytab+s+10);c.textAlign='left';}}
   c.fillStyle=GRAY;c.font=`13px ${F}`;c.fillText('Zählerauslesung · '+TT,40,H-22);
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return [...new Uint8Array(await blob.arrayBuffer())];}
-$('#btnMdmPng').onclick=async()=>{if(MDM.rsrp==null&&!MDM.imei)return;await saveFiles([[mdmName('png'),await mdmPng()]],true);};
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));return [...new Uint8Array(await blob.arrayBuffer())];}
+$('#btnMdmPng').onclick=async()=>{if(MDM.rsrp==null&&!MDM.imei)return;await saveFiles([[mdmName('jpg'),await mdmPng()]],true);};
 let mdmRun=false;
 /* externes Modem (EMH-Protokoll) oder Modem im L+G-Zähler (DLMS) – zuletzt erfolgreiche Art zuerst */
 async function opModem(count){showTab('werte');for(const k in MDM)delete MDM[k];renderMdm();
@@ -2271,7 +2271,7 @@ async function extModem(count){
 $('#btnModem').onclick=()=>{if(mdmRun){mdmRun=false;stopReq=true;$('#btnModem').textContent='stoppt …';return;}const g=S.einGeo!==false?geoStart():null;run('Modem-Empfang',async()=>{const r=await opModem();
   let geo=null;if(g){status('Standort wird ermittelt …');geo=await g;}
   if(MDM.rsrp==null)return r;status('Bericht wird erstellt …');const png=await mdmPng(geo,'Empfangstest');
-  const m=await saveFiles([[mdmName('png'),png]]);return `${r} · Bericht: ${m}${geo?'':' (ohne Standort)'}`;});};
+  const m=await saveFiles([[mdmName('jpg'),png]]);return `${r} · Bericht: ${m}${geo?'':' (ohne Standort)'}`;});};
 $('#btnCfg').onclick=$('#connPill').onclick=()=>{showTab('mehr');};
 const PWKEY='zaehlerauslesung.pw';
 function pwStore(){try{$('#pwKeep').checked?localStorage.setItem(PWKEY,$('#pw').value):localStorage.removeItem(PWKEY);}catch{}}
@@ -2344,7 +2344,7 @@ const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('zaehlerauslesung
   async set(k,v){try{const d=await this.db();await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok;});}catch{}}};
 let DIR=null,PENDING=null;
 const canDir='showDirectoryPicker' in window;
-const fileObjs=list=>list.map(([n,b])=>new File([Uint8Array.from(b)],n,{type:/\.png$/i.test(n)?'image/png':/\.pdf$/i.test(n)?'application/pdf':'text/plain'}));
+const fileObjs=list=>list.map(([n,b])=>new File([Uint8Array.from(b)],n,{type:/\.jpe?g$/i.test(n)?'image/jpeg':/\.png$/i.test(n)?'image/png':/\.pdf$/i.test(n)?'application/pdf':'text/plain'}));
 const canShareFiles=list=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:fileObjs(list)}));}catch{return false;}};
 const fmtList=list=>`${list.length} Datei${list.length>1?'en':''}`;
 async function dirWrite(list){for(const [n,b] of list){const fh=await DIR.getFileHandle(n,{create:true});const w=await fh.createWritable();await w.write(Uint8Array.from(b));await w.close();
@@ -2424,6 +2424,7 @@ function buildChk(kind,c){const aus=kind==='aus',I=[],add=(l,t,d='')=>I.push({l,
   return I;}
 /* Inhalt jeder Datei vor dem Speichern prüfen */
 function checkFile(n,b){try{if(!b||!b.length)return{ok:false,msg:'Datei leer'};
+    if(/\.jpe?g$/i.test(n))return b[0]===0xff&&b[1]===0xd8&&b[b.length-2]===0xff&&b[b.length-1]===0xd9&&b.length>2000?{ok:true,msg:`Bild ${Math.round(b.length/1024)} kB`}:{ok:false,msg:'Bild fehlerhaft'};
     if(/\.png$/i.test(n))return b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b.length>2000?{ok:true,msg:`Bild ${Math.round(b.length/1024)} kB`}:{ok:false,msg:'Bild fehlerhaft'};
     const s=dec(b);
     if(/\.(raw|txt)$/i.test(n)){const i=b.indexOf(STX),j=b.indexOf(ETX,i);if(i<0||j<0)return{ok:false,msg:'STX/ETX fehlt'};
@@ -2479,7 +2480,7 @@ async function protoPng(kind,items,files,geo){const aus=kind==='aus',W=900,dpr=2
   if(geo){sec('Standort');const addr=await withTimeout(geoAddress(geo),5000);list([{l:'info',t:addr||'Koordinaten',d:`${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} (± ${geo.acc} m) · ${navUrl(geo)}`}]);}
   y+=30;c.fillStyle=GRAY;c.font=`13px ${F}`;c.fillText(`Zählerauslesung · ${aus?'Ausbau':'Einbau'}protokoll · erstellt ${new Date().toLocaleString('de-DE')}`,40,y);y+=24;
   const H=Math.min(HMAX,Math.ceil(y)),o=document.createElement('canvas');o.width=W*dpr;o.height=H*dpr;o.getContext('2d').drawImage(cv,0,0,W*dpr,H*dpr,0,0,W*dpr,H*dpr);
-  const blob=await new Promise(r=>o.toBlob(r,'image/png'));return [...new Uint8Array(await blob.arrayBuffer())];}
+  const blob=await new Promise(r=>o.toBlob(r,'image/jpeg',0.92));return [...new Uint8Array(await blob.arrayBuffer())];}
 /* Uhrzeit-Abweichung aus der öffentlichen Auslesung (0.9.2 Datum JJMMTT, 0.9.1 Zeit hhmmss) – nur dokumentieren */
 function clkFromVals(){try{const d=ST.vals.get('0.9.2'),t=ST.vals.get('0.9.1');if(!d||!t)return null;
   const dd=String(d.raw||d.value).replace(/\D/g,''),tt=String(t.raw||t.value).replace(/\D/g,'');if(dd.length<6||tt.length<6)return null;
@@ -2502,11 +2503,11 @@ async function ioRun(kind,geoP){const aus=kind==='aus';
       try{await opModem(5);mOk=true;extra=` · Empfang ${MDM.rsrp} dBm (${rateSig(MDM.rsrp)[0]})`;}
       catch(e){log('WARN','Empfangstest: '+e.message);warn='⚠ '+warn+'Empfangstest: Modem antwortet nicht · ';for(const k in MDM)delete MDM[k];}}
     if(mOk&&S.wPng){let geo=null;if(geoP){status('Standort wird ermittelt …');geo=await geoP;}status('Bild wird erstellt …');
-      names.push([`einbau_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.png`,await mdmPng(geo)]);}
+      names.push([`einbau_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,await mdmPng(geo)]);}
     ctx.mdmTried=S.einMdm!==false;ctx.mdmOk=mOk;}
   /* Checkliste, Dateiprüfung und – wenn gewünscht – Protokoll als Bild */
   const items=buildChk(kind,ctx);let files=names.map(([n,b])=>({n,...checkFile(n,b)}));
-  if(S.proto===true){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.png`,pb=await protoPng(kind,items,files,null);
+  if(S.proto===true){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,pb=await protoPng(kind,items,files,null);
     names.push([pn,pb]);files.push({n:pn,...checkFile(pn,pb)});}catch(e){log('ERR','Protokoll: '+e.message);}}
   ST.chk={kind,items,files,list:names,t:Date.now()};SAVEST=null;renderChk();
   const m=names.length?await saveFiles(names):'';
@@ -2521,7 +2522,7 @@ $('#btnPngProf').onclick=async()=>{NOWF=true;drawProfile();const cv=$('#lgCanvas
   c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--fg');c.font=`${14*(window.devicePixelRatio||1)}px system-ui`;
   const ch=[...lgSel].map(i=>`${p.channels[i].key} [${p.channels[i].unit}]`).join(', ');
   const tt=`Zähler ${meterNo()} · ${fmtDT(p.rows[0].t)} – ${fmtDT(p.rows[p.rows.length-1].t)} · ${ch}`;let fs=14*(window.devicePixelRatio||1);while(fs>6&&(c.font=`${fs}px system-ui`,c.measureText(tt).width>o.width-20))fs-=0.5;c.fillText(tt,10,pad*0.6);c.drawImage(cv,0,pad);
-  NOWF=false;drawProfile();const bl=await new Promise(r=>o.toBlob(r,'image/png'));await saveFiles([[`lastgang_${meterNo()||'zaehler'}_${stamp()}.png`,[...new Uint8Array(await bl.arrayBuffer())]]],true);};
+  NOWF=false;drawProfile();const bl=await new Promise(r=>o.toBlob(r,'image/jpeg',0.92));await saveFiles([[`lastgang_${meterNo()||'zaehler'}_${stamp()}.jpg`,[...new Uint8Array(await bl.arrayBuffer())]]],true);};
 $('#btnExportAll').onclick=()=>download(`zaehlerauslesung_verlauf_${stamp()}.json`,JSON.stringify(hist(),null,1),'application/json');
 
 /* ---------- Import ---------- */
@@ -2755,7 +2756,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.1',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.2',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
