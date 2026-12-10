@@ -1124,10 +1124,10 @@ class Link{
     if(S.swPar&&this.t instanceof BleT&&false)out=arr.map(b=>{b&=0x7f;let p=0;for(let i=0;i<7;i++)p^=(b>>i)&1;return p?b|0x80:b;});
     await this.t.write(new Uint8Array(out));}
   clear(){this.buf.length=0;}
-  async wait(fn,timeout=5000,idle=0,onTick){const start=Date.now();let lt=0;
+  async wait(fn,timeout=5000,idle=0,onTick,first=0){const start=Date.now();let lt=0;
     for(;;){const r=fn(this.buf);if(r!=null)return r;const now=Date.now();
       if(onTick&&now-lt>300){lt=now;try{onTick(this.buf)}catch(e){console.warn(e)}}
-      if(idle?now-Math.max(start,this.lastRx)>idle:now-start>timeout)throw new Error('Zeitüberschreitung – keine vollständige Antwort vom Zähler');
+      if(idle?now-Math.max(start,this.lastRx)>((first&&this.lastRx<=start)?first:idle):now-start>timeout){const e=new Error('Zeitüberschreitung – keine vollständige Antwort vom Zähler');e.silent=this.lastRx<=start;e.waited=now-start;throw e;}
       await sleep(15);}}
 }
 
@@ -1170,7 +1170,7 @@ class IEC{
   async option(mode){const z=this.pickBaud();await this.l.send([ACK,...enc(`0${z}${mode}\r\n`)]);
     await sleep(this.l.t instanceof DemoT?20:this.l.t instanceof BleT?230:350);
     if(z!=='0'){await this.l.t.setBaud(BAUD[z]);}this.baud=BAUD[z];log('INFO',`Baudrate ${this.baud}`);}
-  readFrame(idle=6000,onPart){
+  readFrame(idle=6000,onPart,first=0){
     const tick=onPart?b=>{const s=b.indexOf(STX);if(s>=0)onPart(dec(b.slice(s+1)));}:undefined;
     return this.l.wait(b=>{
       const s=b.findIndex(x=>x===SOH||x===STX||x===ACK||x===NAK);if(s<0)return null;
@@ -1181,7 +1181,7 @@ class IEC{
         const head=all[0]===SOH?dec(all.slice(1,st<0?all.length-2:st)):'';
         const body=dec(all.slice(st<0?1:st+1,-2));
         return{type:'FRAME',head,body,ok,eot:all[all.length-2]===EOT};}
-      return null;},0,idle,tick);
+      return null;},0,idle,tick,first);
   }
   async readout(onPart,pre){if(pre){this.ident=pre;this.onIdent?.(pre);}else await this.handshake();await this.option('0');const f=await this.readFrame(8000,onPart);
     if(f.type!=='FRAME')throw new Error('Unerwartete Antwort: '+f.type);if(!f.ok)log('WARN','Prüfsumme (BCC) der Datenauslesung falsch');return {ident:this.ident,text:f.body,ok:f.ok};}
@@ -1199,8 +1199,8 @@ class IEC{
       log('WARN',`Passwort ${i+1} abgelehnt`);if(r.type!=='FRAME'||!/^B0/.test(r.head))await this.bye();
       if(i===list.length-1)throw new Error(list.length>1?`Alle ${list.length} Passwörter abgelehnt`:'Passwort abgelehnt');}}
   async cmdRW(cmd,data,idle=5000){await this.l.send(frame(cmd,data));const f=await this.readFrame(idle);return f;}
-  async read(data,idle=8000,onPart){await this.l.send(frame(S.rcmd||'R5',data));let out='';
-    for(;;){const f=await this.readFrame(idle,onPart?p=>onPart(out+p):undefined);if(f.type==='NAK')throw new Error('NAK auf '+data);if(f.type==='ACK')continue;
+  async read(data,idle=8000,onPart,first=0){await this.l.send(frame(S.rcmd||'R5',data));let out='',fst=first;
+    for(;;){const f=await this.readFrame(idle,onPart?p=>onPart(out+p):undefined,fst);fst=0;if(f.type==='NAK')throw new Error('NAK auf '+data);if(f.type==='ACK')continue;
       out+=f.body;if(!f.ok)log('WARN','BCC-Fehler in Antwort');if(f.eot){await this.l.send([ACK]);continue;}break;}
     return out;}
   async bye(){try{await this.l.send([SOH,...enc('B0'),ETX,bcc([...enc('B0'),ETX])]);await sleep(200);}catch{}}
@@ -1689,12 +1689,20 @@ const PFKEY='zaehlerauslesung.lgfmt';
 function lgPref(set){let all={};try{all=JSON.parse(localStorage.getItem(PFKEY))||{}}catch{}const t=meterType();if(set){all[t]={...(all[t]||{}),...set};try{localStorage.setItem(PFKEY,JSON.stringify(all))}catch{};return;}return all[t]||{};}
 const isErr=t=>/^\(?ERROR/i.test(String(t).trim())||/^\(\)$/.test(String(t).trim());
 /* probiert der Reihe nach, bis der Zähler Daten liefert; Treffer wird je Zählertyp gemerkt */
-async function readTry(kind,cands,mk,onPart,okFn){const seen=new Set(),list=cands.filter(c=>{const k=JSON.stringify(c);if(seen.has(k))return false;seen.add(k);return true;});
-  let empty=null,last='';for(const [i,c] of list.entries()){if(stopReq)break;if(i)log('INFO',`${kind}: nächster Versuch ${c.p||''} ${c.f}`);
-    let txt;try{txt=await IECP.read(mk(c),15000,onPart);}catch(e){last=e.message;log('WARN',`${kind} ${c.p||''} ${c.f}: ${e.message}`);continue;}
-    if(isErr(txt)){last='ERROR';log('WARN',`${kind} ${c.p||''} ${c.f}: ERROR`);continue;}
-    if(okFn(txt)){lgPref(kind==='Lastgang'?{p:c.p,f:c.f}:{lf:c.f});return{txt,c};}if(!empty)empty={txt,c};}
-  if(empty)return{txt:empty.txt,c:empty.c,empty:true};return{err:last||'ERROR'};}
+async function readTry(kind,cands,mk,onPart,okFn,longWait=0){const seen=new Set(),list=cands.filter(c=>{const k=JSON.stringify(c);if(seen.has(k))return false;seen.add(k);return true;});
+  let empty=null,last='',silent=0,tried=0,waited=0;
+  const one=async(c,first)=>{let txt;try{txt=await IECP.read(mk(c),15000,onPart,first);}catch(e){last=e.message;if(e.silent){silent++;waited+=e.waited||0;}log('WARN',`${kind} ${c.p||''} ${c.f}: ${e.message}${e.silent?` (gar keine Antwort, ${Math.round((e.waited||0)/1000)} s gewartet)`:''}`);return null;}
+    if(isErr(txt)){last='ERROR';log('WARN',`${kind} ${c.p||''} ${c.f}: ERROR`);return null;}
+    if(okFn(txt)){lgPref(kind==='Lastgang'?{p:c.p,f:c.f}:{lf:c.f});return{txt,c};}if(!empty)empty={txt,c};return null;};
+  for(const [i,c] of list.entries()){if(stopReq)break;if(i)log('INFO',`${kind}: nächster Versuch ${c.p||''} ${c.f}`);tried++;
+    const ok=await one(c,0);if(ok)return ok;}
+  /* Der Zähler hat auf KEINE Variante auch nur ein Byte gesendet: kein „abgelehnt“, sondern „braucht länger“ (z. B. Elster A1500 sucht den
+     Zeitraum im Speicher). Letzter Versuch mit der bevorzugten Variante und langer Wartezeit bis zur ersten Antwort. */
+  if(!empty&&longWait&&!stopReq&&tried&&silent===tried){const c=list[0];log('INFO',`${kind}: Zähler schweigt – letzter Versuch ${c.p||''} ${c.f} mit ${Math.round(longWait/1000)} s Wartezeit`);
+    try{await IECP.bye();}catch{}await sleep(1500);
+    try{await IECP.login(PWV());}catch(e){log('WARN',`${kind}: erneute Anmeldung: ${e.message}`);}
+    const ok=await one(c,longWait);if(ok)return ok;}
+  if(empty)return{txt:empty.txt,c:empty.c,empty:true};return{err:last||'ERROR',silent:tried>0&&silent>=tried,waited};}
 function autoSave(){if(!S.auto||!ST.vals.size)return;const h=hist();h.unshift(snapshot());while(h.length>60)h.pop();saveHist(h);}
 const Q_UI=['32.7.0','52.7.0','72.7.0','31.7.0','51.7.0','71.7.0'],Q_ANG=[['81.7.10','81.7.1'],['81.7.20','81.7.2'],['81.7.40','81.7.4'],['81.7.51','81.7.15'],['81.7.62','81.7.26']],Q_PQ=[['21.7.0','23.7.0'],['41.7.0','43.7.0'],['61.7.0','63.7.0']];
 let NOSUP=new Set(),stopReq=false,quickRun=false;
@@ -1757,12 +1765,13 @@ async function readExtras(ex,pre,notes){
     if(ex.includes('clk')){status(pre+'Uhrzeit wird geprüft …');prog('ind');await clkCheck(meterTime,writeClockAny,true);}
     if(ex.includes('prof')){showTab('lastgang');
       const a=$('#lgFrom').value,b=$('#lgTo').value;const exp=Math.max(1,Math.round((new Date(b)-new Date(a))/9e5));
-      status(pre+'Lastgang wird angefordert …');prog(0);
+      status(pre+'Lastgang wird angefordert …');prog(0);const lgT0=Date.now();
+      const lgIv=setInterval(()=>{if(!ST.profile?.rows?.length)status(`${pre}Lastgang wird angefordert … ${Math.round((Date.now()-lgT0)/1000)} s (der Zähler sucht die Daten, das kann dauern)`);},1000);
       const pr0=lgPref();const cands=[];if(pr0.p)cands.push({p:pr0.p,f:pr0.f});cands.push({p:S.prof,f:S.profFmt});
       for(const p of ['P.01','P.02'])for(const f of ['season','plain'])cands.push({p,f});cands.push({p:'P.01',f:'all'});
       const r=await readTry('Lastgang',cands,c=>c.p+rangeArg(a,b,c.f),p=>{const pr=parseProfile(cutLines(p));ST.profile=pr;renderProfile();const n=pr.rows.length;
-          prog(n/exp*100);status(`${pre}Lastgang … ${n} von ca. ${exp} Werten (${Math.min(100,Math.round(n/exp*100))} %)`);},t=>parseProfile(t).rows.length>0);
-      if(r.err)notes.push(`Lastgang: Zähler lehnt alle Varianten ab (${r.err}) – Passwort mit Leserecht nötig?`);
+          prog(n/exp*100);status(`${pre}Lastgang … ${n} von ca. ${exp} Werten (${Math.min(100,Math.round(n/exp*100))} %)`);},t=>parseProfile(t).rows.length>0,120000).finally(()=>clearInterval(lgIv));
+      if(r.err)notes.push(r.silent?`Lastgang: Zähler antwortet nicht auf den Lesebefehl (Zeitüberschreitung nach ${Math.round((Date.now()-lgT0)/1000)} s) – Log kopieren und mir schicken`:`Lastgang: Zähler lehnt alle Varianten ab (${r.err}) – Passwort mit Leserecht nötig?`);
       else{ST.profileRaw=r.txt;ST.profile=parseProfile(r.txt);ST.lgUsed=r.c;renderProfile();if(r.empty)notes.push('Lastgang ohne Werte');log('INFO',`Lastgang gelesen mit ${r.c.p} ${r.c.f}`);}}
     if(ex.includes('log')){showTab('logbuch');status(pre+'Logbuch wird angefordert …');prog('ind');
       const to=new Date(),from=new Date(to-90*864e5);const dl=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
@@ -2756,7 +2765,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.2',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.3',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});

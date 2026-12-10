@@ -2,5 +2,5 @@
   "name": "Zählerwechsel",
   "description": "Zählerwechsel-Protokoll: Wechsel / Einbau / Ausbau, Schritt-Kreise mit grünem Fortschritt, nur 1 Foto je Gerät Pflicht (2. optional), RLM automatisch erkannt (Zeigerdiagramm, Prüfungen, PWS), Karte oben rechts im PDF (antippbar), PDF per Mail versenden, Historie fertiger Protokolle (PDF öffnen, erneut senden, bearbeiten), Auslesung ohne Passwort",
   "icon": "icon.svg",
-  "version": "1.6.2"
+  "version": "1.6.3"
 }
