@@ -723,10 +723,10 @@ function writeImage(K){
   const def=hexToBytes(RPT_600); img.set(def,0x600); img[0x7fd]=img[0x7fe]=img[0x7ff]=0xFF;
   return img;
 }
-/* Beschriftung der Datensätze wie in RPT01 „Anwendungskombination senden (FTY263) – Sachsen-Anhalt_20080306“ */
+/* Beschriftung der Datensätze wie in RPT01 „Anwendungskombination senden (FTY263) – Sachsen-Anhalt_20080306“, geprüft gegen FTY_E_ON Avacon032008.mdb (Tabelle Datensatz) */
 const DS_NAME={
   'FCB8.0001':'8+0 ohne thermische Abschaltung','FCB8.0002':'8+0','FCB8.0003':'8+2 - nicht anwenden!','FCB8.0004':'Amado mit 8+3 - gemeinsame Messung',
-  'FCB8.0005':'Amado mit 8+4 - getrennte Messung','FCB8.0006':'UW-Heizung','FCB8.0007':'Alpha mit Schwachlast - für Altanlagen bis 31.12.2007',
+  'FCB8.0005':'Amado mit 8+4 - getrennte Messung','FCB8.0006':'UW- Heizung','FCB8.0007':'Alpha mit Schwachlast - für Altanlagen bis 31.12.2007',
   'FCB8.0008':'Wärmepumpe Plus','FCB8.0009':'Alpha mit Wärmepumpe - für Altanlagen bis 31.12.2007','FCB8.0010':'Preisregelung Doppeltarif / Agro',
   'FCB8.0011':'8+2 - fixe Nachladung','FCB8.0012':'8+4 - fixe Nachladung','FCB8.9999':'Sendeausfallüberwachung','FCB6.5147':'Import des Datensatzes'};
 function dsName(ds){ return ds?DS_NAME[String(ds).toUpperCase()]||'':''; }
