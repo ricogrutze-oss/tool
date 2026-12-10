@@ -1191,13 +1191,21 @@ class IEC{
     const pref=pwPref();if(pref&&list.includes(pref))list.sort((a,b)=>(b===pref)-(a===pref));
     if(!list.length)list.push('');
     for(let i=0;i<list.length;i++){
-      if(!(pre&&i===0))await this.handshake();await this.option('1');const f=await this.readFrame(5000);
+      if(!(pre&&i===0))await (i>0?this.handshakePatient():this.handshake());await this.option('1');const f=await this.readFrame(5000);
       if(f.type!=='FRAME'||!/^P0/.test(f.head))throw new Error('Kein Programmiermodus angeboten ('+(f.head||f.type)+')');
       if(!list[i]){log('INFO','Ohne Passwort weiter');return;}
       await this.l.send(frame('P1',`(${list[i]})`));const r=await this.readFrame(5000);
       if(r.type==='ACK'){log('INFO',`Login OK${list.length>1?` (Passwort ${i+1} von ${list.length})`:''}`);pwPref(list[i]);return;}
       log('WARN',`Passwort ${i+1} abgelehnt`);if(r.type!=='FRAME'||!/^B0/.test(r.head))await this.bye();
-      if(i===list.length-1)throw new Error(list.length>1?`Alle ${list.length} Passwörter abgelehnt`:'Passwort abgelehnt');}}
+      if(i===list.length-1)throw new Error(list.length>1?`Alle ${list.length} Passwörter abgelehnt`:'Passwort abgelehnt – Passwort für diesen Zähler prüfen');
+      await this.coolDown(i+1,list.length);}}
+  /* Viele Zähler (z. B. Elster A1500) antworten nach einem abgelehnten Passwort einige Sekunden gar nicht mehr auf /?! (Log 10.12.: nach 13 s noch
+     stumm, nach ~40 s wieder da). Statt sofort weiterzuhämmern: Pause, dann alle paar Sekunden vorsichtig anfragen – erst dann das nächste Passwort. */
+  async coolDown(n,total){this.coolMs??=20000;if(this.l.t instanceof DemoT&&!this.coolMs)return;const t0=Date.now();log('INFO',`Passwort ${n} von ${total} abgelehnt – Pause ${Math.round(this.coolMs/1000)} s, dann nächstes Passwort`);
+    while(Date.now()-t0<this.coolMs){status(`Passwort ${n} von ${total} abgelehnt – der Zähler macht eine Pause … noch ${Math.ceil((this.coolMs-(Date.now()-t0))/1000)} s`);await sleep(Math.min(500,this.coolMs));}}
+  async handshakePatient(maxMs=70000){const t0=Date.now();for(;;){try{return await this.handshake(5000);}catch(e){if(Date.now()-t0>maxMs)throw new Error('Zähler antwortet nach dem abgelehnten Passwort nicht mehr – bitte ca. 1 Minute warten und neu starten');
+      log('INFO','Zähler antwortet noch nicht – warte');status(`Zähler macht noch Pause … (${Math.round((Date.now()-t0)/1000)} s)`);await sleep(3000);}}}
+
   async cmdRW(cmd,data,idle=5000){await this.l.send(frame(cmd,data));const f=await this.readFrame(idle);return f;}
   async read(data,idle=8000,onPart,first=0){await this.l.send(frame(S.rcmd||'R5',data));let out='',fst=first;
     for(;;){const f=await this.readFrame(idle,onPart?p=>onPart(out+p):undefined,fst);fst=0;if(f.type==='NAK')throw new Error('NAK auf '+data);if(f.type==='ACK')continue;
@@ -2765,7 +2773,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.3',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.4',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
