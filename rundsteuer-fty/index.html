@@ -630,7 +630,7 @@ function renderTest(){
   for(let i=0;i<8;i++){const t=new Date(z.getFullYear(),z.getMonth(),z.getDate()+i);days.push(pad(t.getDate())+'.'+pad(t.getMonth()+1));}
   const rom=(R.ident||'').match(/(\d)\s*$/);
   const WDN=['','Mo','Di','Mi','Do','Fr','Sa','So','S1','S2'];
-  const kv=[['Identifikation',S.datensatz],['ROM-Nr.',rom?rom[1]:'–'],['Geräteadresse',S.adresse!=null?fmtAddr(S.adresse):'–'],['Anzahl SPUs',S.spu??'–'],
+  const kv=[['Identifikation',dsLabel(S.datensatz)],['ROM-Nr.',rom?rom[1]:'–'],['Geräteadresse',S.adresse!=null?fmtAddr(S.adresse):'–'],['Anzahl SPUs',S.spu??'–'],
     ['Uhrzeit',pad(z.getHours())+':'+pad(z.getMinutes())],['Datum',pad(z.getDate())+'.'+pad(z.getMonth()+1)+'.'+String(z.getFullYear()).slice(2)],['Natürlicher Wochentag',WDN[S.wdNat]||S.wdNat]];
   const grid=(rows,val)=>'<div class="scroll"><table class="grid"><tr><th></th>'+days.map(d=>'<th>'+d+'</th>').join('')+'</tr>'+rows.map(([lbl,k])=>'<tr><td>'+lbl+'</td>'+val.map(v=>'<td>'+(v===k?'<span class="mk"></span>':'')+'</td>').join('')+'</tr>').join('')+'</table></div>';
   card('cTest','Empfänger-Test','<div class="kv">'+kv.map(r=>'<div>'+esc(r[0])+'</div><div>'+esc(r[1])+'</div>').join('')+'</div>'
@@ -650,7 +650,7 @@ function renderGeraet(){
   if(R.ident)rows.push(['Kennung',R.ident]);
   if(R.typ)rows.push(['Typ',R.typ]);
   const adr=R.adresse??R.param?.adresse??R.status?.adresse; if(adr!=null)rows.push(['Geräteadresse',fmtAddr(adr)]);
-  const ds=R.param?.datensatz||R.status?.datensatz; if(ds)rows.push(['Datensatz',ds]);
+  const ds=R.param?.datensatz||R.status?.datensatz; if(ds)rows.push(['Datensatz',dsLabel(ds)]);
   if(R.param)rows.push(['Anwenderadresse',R.param.anwender]);
   if(R.status)rows.push(['Gerätezeit',R.status.zeit.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})]);
   if(R.quelle)rows.push(['Quelle',R.quelle]);
@@ -723,6 +723,14 @@ function writeImage(K){
   const def=hexToBytes(RPT_600); img.set(def,0x600); img[0x7fd]=img[0x7fe]=img[0x7ff]=0xFF;
   return img;
 }
+/* Beschriftung der Datensätze wie in RPT01 „Anwendungskombination senden (FTY263) – Sachsen-Anhalt_20080306“ */
+const DS_NAME={
+  'FCB8.0001':'8+0 ohne thermische Abschaltung','FCB8.0002':'8+0','FCB8.0003':'8+2 - nicht anwenden!','FCB8.0004':'Amado mit 8+3 - gemeinsame Messung',
+  'FCB8.0005':'Amado mit 8+4 - getrennte Messung','FCB8.0006':'UW-Heizung','FCB8.0007':'Alpha mit Schwachlast - für Altanlagen bis 31.12.2007',
+  'FCB8.0008':'Wärmepumpe Plus','FCB8.0009':'Alpha mit Wärmepumpe - für Altanlagen bis 31.12.2007','FCB8.0010':'Preisregelung Doppeltarif / Agro',
+  'FCB8.0011':'8+2 - fixe Nachladung','FCB8.0012':'8+4 - fixe Nachladung','FCB8.9999':'Sendeausfallüberwachung','FCB6.5147':'Import des Datensatzes'};
+function dsName(ds){ return ds?DS_NAME[String(ds).toUpperCase()]||'':''; }
+function dsLabel(ds){ const n=dsName(ds); return ds?(n?ds+' – '+n:ds):''; }
 function rsWeekdays(date,P){   // Rundsteuer-Wochentag je Tag: 1–7 = Mo–So, Feiertag aus Datensatz: SO=7, S1=8, S2=9
   const art={SO:7,S1:8,S2:9}, out=[];
   for(let i=0;i<8;i++){ const t=new Date(date.getFullYear(),date.getMonth(),date.getDate()+i), tag=pad(t.getDate())+'.'+pad(t.getMonth()+1);
@@ -741,7 +749,7 @@ async function writeDataset(tpl,onStep){
   const id=ident.trim(); if(tpl.ident&&id&&tpl.ident.trim()!==id)throw new Error('Gerätetyp passt nicht: Vorlage '+tpl.ident+', Gerät '+id+'. Schreiben abgebrochen.');
   let zielAdr=null; try{ zielAdr=decodeAddr(await command('O')); }catch(e){}
   const img=writeImage(K); const sum=img.reduce((a,b)=>(a+b)&0xFF,0);
-  log('in','Schreibe '+P.datensatz+' ('+img.length+' Byte) auf '+(zielAdr!=null?fmtAddr(zielAdr):'?'));
+  log('in','Schreibe '+dsLabel(P.datensatz)+' ('+img.length+' Byte) auf '+(zielAdr!=null?fmtAddr(zielAdr):'?'));
   // 2) G → Neustart
   onStep('Empfänger vorbereiten'); await enq(); await ackCmd(frame('G'),'G'); await relogin(3500);
   // 3) G + Datenblöcke + Prüfsumme (vorher wie RPT01 Kennung lesen)
@@ -769,14 +777,14 @@ function renderWrite(){
   const L=libLoad(); const cur=R.kBytes&&R.param;
   let h='<div class="note err">Achtung: Schreiben ersetzt die komplette Parametrierung des Empfängers (Programme, Zeitzeilen, Feiertage). Der Ereignisspeicher wird dabei geleert. Geräteadresse bleibt erhalten. Erst an einem Testgerät ausprobieren!</div>';
   h+='<div class="lbl2">Vorlagen auf diesem Handy</div>';
-  h+=L.length?L.map((t,i)=>'<label class="chk" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="radio" name="tpl" value="'+i+'"><span><b>'+esc(t.name)+'</b><br><span class="small">'+esc(t.ds)+' · '+esc(t.ident||'')+' · gespeichert '+new Date(t.saved).toLocaleDateString('de-DE')+'</span></span></label>').join(''):'<p class="small">Noch keine Vorlage gespeichert.</p>';
+  h+=L.length?L.map((t,i)=>'<label class="chk" style="padding:6px 0;border-bottom:1px solid var(--line)"><input type="radio" name="tpl" value="'+i+'"><span><b>'+esc(t.name)+'</b><br><span class="small">'+esc(dsLabel(t.ds))+' · '+esc(t.ident||'')+' · gespeichert '+new Date(t.saved).toLocaleDateString('de-DE')+'</span></span></label>').join(''):'<p class="small">Noch keine Vorlage gespeichert.</p>';
   h+='<div class="row" style="margin-top:8px">'+(cur?'<button class="sec" id="wrSave">Gelesenen Datensatz als Vorlage speichern</button>':'')+'<button class="sec" id="wrImp">Vorlage aus Datei</button><button class="sec" id="wrExp">Vorlage als Datei</button><button class="ghost" id="wrDel">Löschen</button><input type="file" id="wrFile" accept=".json,application/json" style="display:none"></div>';
   if(!cur)h+='<p class="small">Tipp: Erst an einem richtig parametrierten FTY „Lesen“, dann hier als Vorlage speichern.</p>';
   h+='<label class="chk" style="margin-top:12px"><input type="checkbox" id="wrOk"><span>Ich habe die Vorlage geprüft und will sie auf <b>dieses</b> Gerät schreiben.</span></label>';
   h+='<div class="row" style="margin-top:8px"><button id="wrGo">Jetzt schreiben</button></div><div id="wrRes"></div>';
   const el=card('cWr','Datensatz schreiben',h); el.scrollIntoView({behavior:'smooth',block:'start'});
   const sel=()=>{ const r=el.querySelector('input[name=tpl]:checked'); return r?+r.value:-1; };
-  const sv=el.querySelector('#wrSave'); if(sv)sv.onclick=()=>{ const name=prompt('Name der Vorlage:',R.param.datensatz+' ('+(R.ident||'FTY')+')'); if(!name)return;
+  const sv=el.querySelector('#wrSave'); if(sv)sv.onclick=()=>{ const name=prompt('Name der Vorlage:',(dsName(R.param.datensatz)||R.param.datensatz)+' ('+(R.ident||'FTY')+')'); if(!name)return;
     const l=libLoad(); l.push({name,ds:R.param.datensatz,ident:R.ident||'',saved:Date.now(),K:bytesToHex(R.kBytes),T:R.tBytes?bytesToHex(R.tBytes):''}); if(libSave(l))renderWrite(); };
   el.querySelector('#wrDel').onclick=()=>{ const i=sel(); if(i<0)return showMsg('Bitte erst eine Vorlage auswählen.','err'); const l=libLoad(); if(!confirm('Vorlage „'+l[i].name+'“ löschen?'))return; l.splice(i,1); libSave(l); renderWrite(); };
   el.querySelector('#wrExp').onclick=()=>{ const i=sel(); if(i<0)return showMsg('Bitte erst eine Vorlage auswählen.','err'); const t=libLoad()[i]; download('Vorlage_'+t.ds.replace('.','_')+'.json',JSON.stringify({rseVorlage:1,...t},null,1),'application/json'); };
@@ -788,9 +796,9 @@ function renderWrite(){
       const P=decodeParam(kb); const l=libLoad(); l.push({name:j.name||(P.datensatz+' (Datei)'),ds:P.datensatz,ident,saved:Date.now(),K:bytesToHex(kb),T}); if(libSave(l)){renderWrite(); showMsg('Vorlage '+esc(P.datensatz)+' übernommen.','ok');}
     }catch(err){ showMsg('Datei nicht lesbar: '+esc(err.message),'err'); } };
   el.querySelector('#wrGo').onclick=()=>{ const i=sel(); if(i<0)return showMsg('Bitte eine Vorlage auswählen.','err'); if(!el.querySelector('#wrOk').checked)return showMsg('Bitte die Prüfung bestätigen (Häkchen).','err');
-    const t=libLoad()[i]; if(!confirm('Datensatz '+t.ds+' jetzt auf das verbundene Gerät schreiben?'))return;
+    const t=libLoad()[i]; if(!confirm('Datensatz '+dsLabel(t.ds)+' jetzt auf das verbundene Gerät schreiben?'))return;
     run('Schreiben',async()=>{ const r=await writeDataset(t,st=>setStatus(st+' …','busy'));
-      el.querySelector('#wrRes').innerHTML=r.ok?'<div class="note ok">Fertig: '+esc(r.ds)+' geschrieben auf '+(r.adr!=null?fmtAddr(r.adr):'Gerät')+'. Kontrolle: zurückgelesen, alle '+r.len+' Byte stimmen.</div>'
+      el.querySelector('#wrRes').innerHTML=r.ok?'<div class="note ok">Fertig: '+esc(dsLabel(r.ds))+' geschrieben auf '+(r.adr!=null?fmtAddr(r.adr):'Gerät')+'. Kontrolle: zurückgelesen, alle '+r.len+' Byte stimmen.</div>'
         :'<div class="note err">Achtung: Nach dem Schreiben weichen '+r.diff.length+' Byte ab (z. B. 0x'+r.diff.slice(0,5).map(x=>x.toString(16)).join(', 0x')+'). Bitte erneut schreiben oder mit RPT01 prüfen.</div>';
       renderGeraet(); renderTest(); renderParam(); }); };
 }
@@ -983,7 +991,7 @@ function buildReport(P){
   const a=R.adresse??R.param?.adresse??R.status?.adresse, ds=R.param?.datensatz||R.status?.datensatz;
   P.h1('Rundsteuerempfänger – Auslesung');
   P.line('Erstellt am '+new Date().toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+(R.quelle==='Live'?'':' · Quelle: '+(R.quelle||'')),{sz:9,col:'0.42 0.42 0.44'});
-  const kv=[]; if(R.ident)kv.push(['Kennung',R.ident+(R.typ?'  ('+R.typ+')':'')]); if(a!=null)kv.push(['Geräteadresse',fmtAddr(a)]); if(ds)kv.push(['Datensatz',ds]);
+  const kv=[]; if(R.ident)kv.push(['Kennung',R.ident+(R.typ?'  ('+R.typ+')':'')]); if(a!=null)kv.push(['Geräteadresse',fmtAddr(a)]); if(ds)kv.push(['Datensatz',dsLabel(ds)]);
   if(R.param)kv.push(['Anwenderadresse',R.param.anwender]); if(R.status)kv.push(['Gerätezeit',R.status.zeit.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})]);
   if(kv.length){ P.h2('Gerät'); P.kv(kv); }
   if(R.status){ const S=R.status,z=S.zeit,WDN=['','Mo','Di','Mi','Do','Fr','Sa','So','S1','S2']; const days=[];
@@ -1023,7 +1031,7 @@ $('#expTxt').onclick=()=>{
   L.push('Rundsteuerempfänger – Auslesung '+new Date().toLocaleString('de-DE'));
   if(R.ident)L.push('Kennung: '+R.ident+(R.typ?' ('+R.typ+')':''));
   if(a!=null)L.push('Geräteadresse: '+fmtAddr(a));
-  const ds=R.param?.datensatz||R.status?.datensatz; if(ds)L.push('Datensatz: '+ds);
+  const ds=R.param?.datensatz||R.status?.datensatz; if(ds)L.push('Datensatz: '+dsLabel(ds));
   if(R.param)L.push('Anwenderadresse: '+R.param.anwender);
   if(R.status)L.push('Gerätezeit: '+R.status.zeit.toLocaleString('de-DE'));
   if(R.empfang){const e=R.empfang;L.push('','EMPFANGSQUALITÄT              Zähler 1   Zähler 2');
