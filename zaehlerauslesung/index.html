@@ -289,6 +289,7 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
       <label>Geräteadresse (optional)<input id="addr" placeholder="leer = alle"></label>
       <label>Passwort P1 (mehrere mit Komma – werden durchprobiert)<input id="pw" type="password" autocomplete="off"></label>
       <label class="chk" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pwKeep"> Passwort auf diesem Gerät merken</label>
+      <label class="chk" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pwShow"> Passwörter anzeigen</label>
     </div>
     <div class="row" id="dirRow"><button id="btnDir">📁 Speicherort wählen</button><span id="dirInfo" class="mut"></span></div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button><span class="mut">Weitere Einstellungen unter „Mehr“.</span></div>
@@ -1969,6 +1970,7 @@ $('#btnCfg').onclick=$('#connPill').onclick=()=>{$('#cfgBox').hidden=!$('#cfgBox
 const PWKEY='zaehlerauslesung.pw';
 function pwStore(){try{$('#pwKeep').checked?localStorage.setItem(PWKEY,$('#pw').value):localStorage.removeItem(PWKEY);}catch{}}
 $('#pw').oninput=pwStore;$('#pwKeep').onchange=pwStore;
+$('#pwShow').onchange=()=>{$('#pw').type=$('#pwShow').checked?'text':'password';};
 const dlv=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 $$('#rangeChips button[data-r]').forEach(b=>b.onclick=()=>{const t=new Date();t.setHours(0,0,0,0);const n=+b.dataset.r;
   if(n===0){$('#lgFrom').value=dlv(t);$('#lgTo').value=dlv(new Date());}else{$('#lgFrom').value=dlv(new Date(+t-n*864e5));$('#lgTo').value=dlv(t);}estimate();});

@@ -757,6 +757,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
       <label>Geräteadresse (optional)<input id="addr" placeholder="leer = alle"></label>
       <label>Passwort P1 (mehrere mit Komma – werden durchprobiert)<input id="pw" type="password" autocomplete="off"></label>
       <label class="chk" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pwKeep"> Passwort auf diesem Gerät merken</label>
+      <label class="chk" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pwShow"> Passwörter anzeigen</label>
     </div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button></div>
   </div>
@@ -2293,6 +2294,7 @@ $('#btnCfg').onclick=$('#connPill').onclick=()=>{showTab('mehr');};
 const PWKEY='zaehlerauslesung.pw';
 function pwStore(){try{$('#pwKeep').checked?localStorage.setItem(PWKEY,$('#pw').value):localStorage.removeItem(PWKEY);}catch{}}
 $('#pw').oninput=pwStore;$('#pwKeep').onchange=pwStore;
+$('#pwShow').onchange=()=>{$('#pw').type=$('#pwShow').checked?'text':'password';};
 const dlv=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 $$('#rangeChips button[data-r]').forEach(b=>b.onclick=()=>{const t=new Date();t.setHours(0,0,0,0);const n=+b.dataset.r;
   if(n===0){$('#lgFrom').value=dlv(t);$('#lgTo').value=dlv(new Date());}else{$('#lgFrom').value=dlv(new Date(+t-n*864e5));$('#lgTo').value=dlv(t);}estimate();});
@@ -2773,7 +2775,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.4',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.5',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
