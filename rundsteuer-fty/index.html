@@ -655,9 +655,17 @@ function renderGeraet(){
   if(R.quelle)rows.push(['Quelle',R.quelle]);
   card('cGer','Gerät','<div class="kv">'+rows.map(r=>'<div>'+esc(r[0])+'</div><div>'+esc(r[1])+'</div>').join('')+'</div>');
 }
+/* Empfang in %: korrekte Telegramme / (korrekte + fehlerhafte) */
+function rxPct(z){ const n=z.korrekt+z.fehler; return n?Math.round(z.korrekt*1000/n)/10:null; }
+function rxBars(e){
+  return [['Zähler 1',e.z1],['Zähler 2',e.z2]].map(([t,z])=>{ const p=rxPct(z), n=z.korrekt+z.fehler;
+    const col=p==null?'var(--line)':p>=90?'var(--ok)':p>=70?'var(--warn)':'var(--err)';
+    return '<div style="margin:2px 0 12px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="small">Empfang '+t+' · '+n+' Telegramme</span><b style="font-size:20px">'+(p==null?'–':String(p).replace('.',',')+' %')+'</b></div>'
+      +'<div style="height:10px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+(p||0)+'%;background:'+col+';border-radius:99px"></div></div></div>'; }).join('');
+}
 function renderEmpfang(){
   const e=R.empfang; const L=[['Korrekte Telegramme','korrekt'],['Fehlerhafte Telegramme','fehler'],['Telegramme mit gültiger Anwender-Adresse','adresse'],['DK/EK-Interpreterprogramme-Aufrufe','dkek'],['Dauer der Aktivität des Zählers in Stunden','stunden']];
-  card('cRx','Empfangsqualität','<div class="scroll"><table><tr><th></th><th class="n">Zähler 1</th><th class="n">Zähler 2</th></tr>'+L.map(([t,k])=>'<tr><td>'+t+'</td><td class="n">'+e.z1[k]+'</td><td class="n">'+e.z2[k]+'</td></tr>').join('')+'</table></div>');
+  card('cRx','Empfangsqualität',rxBars(e)+'<div class="scroll"><table><tr><th></th><th class="n">Zähler 1</th><th class="n">Zähler 2</th></tr>'+L.map(([t,k])=>'<tr><td>'+t+'</td><td class="n">'+e.z1[k]+'</td><td class="n">'+e.z2[k]+'</td></tr>').join('')+'</table></div>');
 }
 function dayLabel(x){
   let wd=WD[x.wd]||'', extra='';
@@ -1014,6 +1022,7 @@ function buildReport(P){
     P.line('RS-Tag '+S.wdRs.map(v=>(WDN[v]||'?').padStart(6)).join(''),{f:'F3',sz:8.5});
     P.line('TP     '+S.tp.map(v=>('T'+(v-1)).padStart(6)).join(''),{f:'F3',sz:8.5}); }
   if(R.empfang){ const e=R.empfang; P.h2('Empfangsqualität');
+    P.kv([['Empfang Zähler 1',rxPct(e.z1)==null?'–':String(rxPct(e.z1)).replace('.',',')+' % korrekt'],['Empfang Zähler 2',rxPct(e.z2)==null?'–':String(rxPct(e.z2)).replace('.',',')+' % korrekt']]); P.gap(4);
     P.line(''.padEnd(46)+'Zähler 1'.padStart(10)+'Zähler 2'.padStart(10),{f:'F3',sz:9});
     [['Korrekte Telegramme','korrekt'],['Fehlerhafte Telegramme','fehler'],['Telegramme mit gültiger Anwender-Adresse','adresse'],['DK/EK-Interpreterprogramm-Aufrufe','dkek'],['Aktivität des Zählers (Stunden)','stunden']]
       .forEach(([t,k])=>P.line(t.padEnd(46)+String(e.z1[k]).padStart(10)+String(e.z2[k]).padStart(10),{f:'F3',sz:9})); }
@@ -1047,6 +1056,7 @@ $('#expTxt').onclick=()=>{
   if(R.param)L.push('Anwenderadresse: '+R.param.anwender);
   if(R.status)L.push('Gerätezeit: '+R.status.zeit.toLocaleString('de-DE'));
   if(R.empfang){const e=R.empfang;L.push('','EMPFANGSQUALITÄT              Zähler 1   Zähler 2');
+    L.push('Empfang (korrekt in %)'.padEnd(30)+String(rxPct(e.z1)??'–').replace('.',',').padStart(8)+String(rxPct(e.z2)??'–').replace('.',',').padStart(11));
     [['Korrekte Telegramme','korrekt'],['Fehlerhafte Telegramme','fehler'],['Gültige Anwender-Adresse','adresse'],['DK/EK-Programmaufrufe','dkek'],['Aktivität (Stunden)','stunden']].forEach(([t,k])=>L.push(t.padEnd(30)+String(e.z1[k]).padStart(8)+String(e.z2[k]).padStart(11)));}
   if(R.param){const P=R.param;L.push('','ZEITZEILEN','ID   Prog  Zeit   Befehl  Wochentage');P.zz.forEach(z=>L.push(String(z.id).padEnd(5)+String(z.prog).padEnd(6)+z.zeit.padEnd(7)+(z.bit?'Ein':'Aus').padEnd(8)+z.wt));
     L.push('','SOMMERZEIT');P.sz.forEach(s=>L.push(s.jahr+'   '+s.von+'..'+s.bis));
