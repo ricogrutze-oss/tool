@@ -263,6 +263,8 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
 .connRow{display:flex;margin:0 0 12px}
 .connRow .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex}
 @media(max-width:400px){header{padding-left:14px;padding-right:6px}header h1{font-size:20px}}
+@media(max-width:380px){.tabs button[data-tab="mehr"] span{font-size:9.5px;letter-spacing:-.1px}}
+#connPill,.wxConn{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 /* ---- Zählerwechsel 1.3 ---- */
 /* Kopfzeile entfällt: Verbindung, Hell/Dunkel und Einstellungen liegen unter „Mehr“ */
 header{display:none!important}
@@ -442,7 +444,6 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
   <h1>Zählerwechsel</h1>
   <a id="directLink" href="#" target="_blank" rel="noopener" hidden title="Tool außerhalb der Toolbox öffnen (z. B. für Bluefy am iPhone/iPad)">↗ direkt</a>
   <button id="btnTheme" class="icon themeBtn" title="Ansicht wechseln"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
-  <button id="btnCfg" class="icon" title="Verbindung einstellen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main>
 <div class="wxBar" id="wxBar"><div class="stories" id="wxStories"><button id="wxStStart" type="button" class="st wxStep " data-step="start" title="Start: Adresse und Name" aria-label="Start: Adresse und Name"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Start<small>&nbsp;</small></span></button><button id="btnAus" type="button" class="st wxStep " data-step="aus" title="Ausbauzähler: auslesen und fotografieren" aria-label="Ausbauzähler: auslesen und fotografieren"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 18v2h16v-2"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Ausbau<small>&nbsp;</small></span></button><button id="btnEin" type="button" class="st wxStep " data-step="ein" title="Einbauzähler: auslesen und fotografieren" aria-label="Einbauzähler: auslesen und fotografieren"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v2h16v-2"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Einbau<small>&nbsp;</small></span></button><button id="wxStMEin" type="button" class="st wxStep wxOpt" data-step="mein" title="Modem einbauen" aria-label="Modem einbauen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0"/><path d="M8 12.5a6 6 0 0 1 8 0"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M12 17.5V21"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Modem<small>Einbau</small></span></button><button id="wxStMAus" type="button" class="st wxStep wxOpt" data-step="maus" title="Modem ausbauen" aria-label="Modem ausbauen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0"/><path d="M8 12.5a6 6 0 0 1 8 0"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/><path d="M12 17.5V21"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Modem<small>Ausbau</small></span></button><button id="wxStWAus" type="button" class="st wxStep wxOpt" data-step="waus" title="Wandler ausbauen" aria-label="Wandler ausbauen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Wandler<small>Ausbau</small></span></button><button id="wxStWEin" type="button" class="st wxStep wxOpt" data-step="wein" title="Wandler einbauen" aria-label="Wandler einbauen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Wandler<small>Einbau</small></span></button><button id="wxStAbs" type="button" class="st wxStep " data-step="abs" title="Abschluss: weitere Fotos und Protokoll" aria-label="Abschluss: weitere Fotos und Protokoll"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="badge" aria-hidden="true"></span></span><span class="lb">Abschluss<small>&nbsp;</small></span></button></div></div>
@@ -451,6 +452,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
 <div id="iosNote" class="note" hidden style="margin:0 0 12px">Am iPhone/iPad kann nur die App <b>Bluefy</b> Bluetooth. Link kopieren und in Bluefy öffnen: <button id="btnCopyLink" style="margin-top:6px">Link kopieren</button></div>
 <section class="card ctl">
   
+
     <div id="wxLegacy" hidden>
 <button id="btnQuick" class=" st" title="Momentanwerte: Leistung und Zeigerdiagramm in einem Durchgang"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg></span></span><span class="lb">Momentan</span></button><button id="btnLg" class="op2 st" title="Lastgang lesen – Zeitraum wählen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg></span></span><span class="lb">Lastgang</span></button><button id="btnLog" class="op2 st" title="Logbuch der letzten 90 Tage lesen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 15.5h6"/></svg></span></span><span class="lb">Logbuch</span></button><button id="btnClk" class="op2 st" title="Datum/Uhrzeit des Zählers prüfen und auf Handyzeit stellen"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></span></span><span class="lb">Uhrzeit</span></button><button id="btnModem" class="op2 st" title="Empfang des Modems messen – danach Bericht als Bild mit Standort"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-3M10 20v-6M15 20V9M20 20V4"/></svg></span></span><span class="lb">Empfang</span></button>
   <label class="chk loopRow"><input type="checkbox" id="oLoop"> Momentanwerte laufend wiederholen</label>
@@ -486,7 +488,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
   <button data-tab="zeiger"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l5 2.8M12 12l-5 2.8"/></svg><span>Zeiger</span></button>
   <button data-tab="lastgang" data-m="elec"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5l5-6 3.5 3 4-7 4.5 5"/><path d="M3.5 21h17"/></svg><span>Lastgang</span></button>
   <button data-tab="historie"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.5 4v4.2h4.2"/><path d="M12 7.6V12l3 2"/></svg><span>Historie</span></button>
-  <button data-tab="mehr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>Mehr</span></button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><span>Einstellungen</span></button>
 </nav>
 
 <!-- ZÄHLERWECHSEL -->
@@ -535,7 +537,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Ausbauzähler</h2><span class="chip" id="wxChipaus">offen</span></div>
     <div id="wxInfoaus" class="mut" style="margin:4px 0 8px"></div>
     <div class="wxRlmRow"><label>Messart<select data-w="aus.rlm" id="wxRlmSelaus"><option value="">Automatisch</option><option value="ja">RLM</option><option value="nein">kein RLM</option></select></label><span class="mut" id="wxRlmWhyaus"></span></div>
-    <div class="row"><button id="wxReadAus" class="pri">Kopf auslesen</button><span class="pill wxConn" role="button" tabindex="0" title="Verbindung einstellen"></span></div>
+    <div class="row"><button id="wxReadAus" class="pri">Kopf auslesen</button><span class="pill wxConn" role="button" tabindex="0" title="Tippen: verbinden / trennen · lange drücken oder doppelt tippen: anderen Kopf wählen"></span></div>
   </div>
   <div class="card">
     <div id="wxDevaus"></div>
@@ -574,7 +576,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Einbauzähler</h2><span class="chip" id="wxChipein">offen</span></div>
     <div id="wxInfoein" class="mut" style="margin:4px 0 8px"></div>
     <div class="wxRlmRow"><label>Messart<select data-w="ein.rlm" id="wxRlmSelein"><option value="">Automatisch</option><option value="ja">RLM</option><option value="nein">kein RLM</option></select></label><span class="mut" id="wxRlmWhyein"></span></div>
-    <div class="row"><button id="wxReadEin" class="pri">Kopf auslesen</button><span class="pill wxConn" role="button" tabindex="0" title="Verbindung einstellen"></span></div>
+    <div class="row"><button id="wxReadEin" class="pri">Kopf auslesen</button><span class="pill wxConn" role="button" tabindex="0" title="Tippen: verbinden / trennen · lange drücken oder doppelt tippen: anderen Kopf wählen"></span></div>
   </div>
   <div class="card">
     <div id="wxDevein"></div>
@@ -761,6 +763,7 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     </div>
     <div class="row"><button id="btnDisconnect" disabled>Trennen</button></div>
   </div>
+    <div class="mut" id="connHint" style="margin-top:8px">Auf die Verbindungsanzeige („verbunden / getrennt“) tippen: verbinden bzw. trennen. Lange drücken oder doppelt tippen: anderen Bluetooth-Kopf wählen. Der zuletzt benutzte Kopf wird gemerkt, solange die App offen ist – nach einem Neustart nur, wenn der Browser das zulässt, sonst kommt die Auswahl neu.</div>
     <div class="row" style="margin-top:12px"><button id="wxTheme" type="button">🌓 Hell / Dunkel umschalten</button></div>
   </div>
 <!-- REGISTER -->
@@ -768,14 +771,14 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <h2>Einzelne Register lesen</h2>
     <label>Kennzahlen (durch Komma oder Zeilen getrennt)<textarea id="regList" rows="3">1.8.0, 2.8.0, 0.9.1, 0.9.2, C.1.0</textarea></label>
     <div class="row" style="margin-top:10px"><button data-op="registers" class="op pri">Lesen</button></div>
-    <div class="mut" style="margin-top:6px">Passwort unter „Mehr“ → Verbindung. Gesendet wird nur der Lesebefehl (R5/R1), Schreibbefehle sind nicht eingebaut.</div>
+    <div class="mut" style="margin-top:6px">Passwort unter Einstellungen → Verbindung. Gesendet wird nur der Lesebefehl (R5/R1), Schreibbefehle sind nicht eingebaut.</div>
   </div>
   <div class="card scroll"><table id="regTable"><thead><tr><th>Anfrage</th><th>Antwort</th></tr></thead><tbody></tbody></table></div>
 
 <!-- UHRZEIT -->
   <div class="card">
     <h2>Uhrzeit</h2>
-    <div class="mut">Liest Datum/Uhrzeit und stellt sie auf die Handyzeit. Landis+Gyr und Metcom über C003 (wie Q4 bzw. Metcom-Software), EMH und andere über 0.9.2/0.9.1 (wie EMH-Software). Passwort unter „Mehr“ → Verbindung.</div>
+    <div class="mut">Liest Datum/Uhrzeit und stellt sie auf die Handyzeit. Landis+Gyr und Metcom über C003 (wie Q4 bzw. Metcom-Software), EMH und andere über 0.9.2/0.9.1 (wie EMH-Software). Passwort unter Einstellungen → Verbindung.</div>
     <div class="kpi" id="clkBox"></div>
     <div class="row"><button id="btnClkRead" class="op2">Zeit prüfen</button><button id="btnClkSet" class="op2 pri">Zeit stellen …</button></div>
   </div>
@@ -1660,7 +1663,7 @@ let HEAD=null;
 function battPct(mv){const T=[[4200,100],[4150,95],[4110,90],[4080,85],[4020,80],[3980,75],[3950,70],[3910,65],[3870,60],[3850,55],[3840,50],[3820,45],[3800,40],[3790,35],[3770,30],[3750,25],[3730,20],[3710,15],[3690,10],[3610,5],[3270,0]];
   if(!(mv>0))return NaN;if(mv>=T[0][0])return 100;if(mv<=T[T.length-1][0])return 0;
   for(let i=1;i<T.length;i++)if(mv>=T[i][0]){const [v1,p1]=T[i-1],[v0,p0]=T[i];return Math.round(p0+(p1-p0)*(mv-v0)/(v1-v0));}return NaN;}
-function setConn(on){const bp=on&&HEAD?.mv&&S.transport==='ble'?battPct(HEAD.mv):NaN;$('#connPill').textContent=on?'verbunden · '+(TNAME[S.transport]||'')+(isFinite(bp)?` · 🔋 ${bp} %`:''):'getrennt';$('#connPill').title=isFinite(bp)?`Akku des Lesekopfs: ${bp} % (${fmtN(HEAD.mv/1000,2)} V, geschätzt)`:'';if(!on)HEAD=null;$('#connPill').classList.toggle('on',on);
+function setConn(on){const bp=on&&HEAD?.mv&&S.transport==='ble'?battPct(HEAD.mv):NaN;$('#connPill').textContent=on?'verbunden · '+(TNAME[S.transport]||'')+(isFinite(bp)?` · 🔋 ${bp} %`:''):'getrennt';$('#connPill').title=(isFinite(bp)?`Akku des Lesekopfs: ${bp} % (${fmtN(HEAD.mv/1000,2)} V, geschätzt)\n`:'')+'Tippen: verbinden / trennen · lange drücken oder doppelt tippen: anderen Kopf wählen';if(!on)HEAD=null;$('#connPill').classList.toggle('on',on);
   $('#btnDisconnect').disabled=!on;if(!on){T=null;LINK=null;IECP=null;}}
 /* Kreis-Knopf, der gerade arbeitet (bekommt den laufenden Ring) */
 var lastOp=null;
@@ -1689,14 +1692,14 @@ async function connect(){
     return !!IECP;
   }catch(e){log('ERR',e.name+': '+e.message);status(e.name==='NotFoundError'?'Kein Gerät ausgewählt.':e.message,'err');try{await T?.close()}catch{}setConn(false);return false;}
   finally{connecting=false;}}
-$('#btnDisconnect').onclick=async()=>{try{await T?.close()}catch{}window._lastBle=null;setConn(false);status('Getrennt – beim nächsten Mal wird der Kopf neu ausgewählt.');};
+$('#btnDisconnect').onclick=()=>connToggle();
 
-const errMsg=e=>(!IECP||/null is not an object|Cannot read prop|undefined is not an object/.test(e?.message||''))?'Bluetooth-Verbindung unterbrochen – Kopf schütteln und erneut tippen (Details: Mehr → Protokoll)':e.message;
+const errMsg=e=>(!IECP||/null is not an object|Cannot read prop|undefined is not an object/.test(e?.message||''))?'Bluetooth-Verbindung unterbrochen – Kopf schütteln und erneut tippen (Details: Einstellungen → Kommunikation)':e.message;
 async function run(label,fn){if(busy)return;
   if(!IECP){const ok=await connect();
     if(!ok){if(connecting)return;
       if(window._lastBle&&S.transport==='ble'){log('WARN','Verbindung direkt nach dem Aufbau verloren – zweiter Versuch');status('Verbindung abgebrochen – neuer Versuch …','warn');await sleep(800);
-        if(!(await connect())){status('Bluetooth-Verbindung bricht sofort wieder ab. Kopf schütteln und erneut tippen. Details unter Mehr → Protokoll.','err');return;}}
+        if(!(await connect())){status('Bluetooth-Verbindung bricht sofort wieder ab. Kopf schütteln und erneut tippen. Details unter Einstellungen → Kommunikation.','err');return;}}
       else{if(!/Kein Gerät|nicht erreichbar/.test($('#status').textContent))status('Keine Verbindung – bitte erneut tippen.','err');return;}}}
   setBusy(true);hideSaveBar();status(label+' – warte auf Zähler …');prog('ind');const t0=Date.now();ST.t0=t0;
   try{const msg=await fn()||label+' fertig';const w=msg.startsWith('⚠');status(msg+` (${Math.round((Date.now()-t0)/1000)} s)`,w?'warn':'ok');}
@@ -1773,7 +1776,7 @@ async function readExtras(ex,pre,notes){
   if(isLGE(IECP.ident)&&ex.includes('inst')){const wI=true,wC=false;let fb=false;
     status(pre+(wI?'Momentanwerte':'Uhrzeit')+' per DLMS …');
     try{await dlmsRun({client:pwList().length?32:16,servers:[1,17]},async d=>{
-      if(wI){const v=await dlmsValues(d,await dlmsInstList(d));if(!v.length)notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Mehr → „Mit Passwort lesen“)':'keine Momentanwerte');else{setVals(v,false);fillPhInputs();}}
+      if(wI){const v=await dlmsValues(d,await dlmsInstList(d));if(!v.length)notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Einstellungen → „Mit Passwort lesen“)':'keine Momentanwerte');else{setVals(v,false);fillPhInputs();}}
       if(wC){status(pre+'Uhrzeit wird geprüft …');let c=null;
         await clkCheck(async()=>{if(!c){c=await dlmsClock(d);if(c.t)return c.t;}const [t]=await d.read([c.b+8]);const m=t.ok?dtDec(t.v):null;if(!m)throw new Error('Zählerzeit nicht lesbar');return m;},
           async()=>{await sleep(1000-new Date().getMilliseconds());const code=await d.write(c.b+8,dtEnc(new Date()));if(code!==0)throw new Error(`Zähler lehnt ab (DLMS-Fehler ${code})`);},d.client===32);}});}
@@ -1782,7 +1785,7 @@ async function readExtras(ex,pre,notes){
   status(pre+'Programmiermodus'+(PWV()?' mit Passwort':'')+' …');prog('ind');
   await IECP.login(PWV());loadNosup();
   try{
-    if(ex.includes('inst')){if(!(await readInstant(pre)))notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Mehr → „Mit Passwort lesen“)':'keine Momentanwerte');else saveNosup();}
+    if(ex.includes('inst')){if(!(await readInstant(pre)))notes.push(PUB()?'keine Momentanwerte über die öffentliche Schnittstelle (Einstellungen → „Mit Passwort lesen“)':'keine Momentanwerte');else saveNosup();}
     if(ex.includes('clk')){status(pre+'Uhrzeit wird geprüft …');prog('ind');await clkCheck(meterTime,writeClockAny,true);}
     if(ex.includes('prof')){showTab('lastgang');
       const a=$('#lgFrom').value,b=$('#lgTo').value;const exp=Math.max(1,Math.round((new Date(b)-new Date(a))/9e5));
@@ -1822,7 +1825,7 @@ async function quickLoop(mode){
       if(!got)break;saveNosup();renderPower();}while(S.oLoop&&!stopReq);}
     finally{await IECP.bye();}}
   finally{quickRun=false;}
-  if(!got)return mode==='pow'?'⚠ Keine Leistung erhalten – Passwort nötig? (unter „Mehr“ → Verbindung eintragen)':'⚠ Keine Momentanwerte – Passwort nötig? (unter „Mehr“ → Verbindung eintragen)';
+  if(!got)return mode==='pow'?'⚠ Keine Leistung erhalten – Passwort nötig? (unter Einstellungen → Verbindung eintragen)':'⚠ Keine Momentanwerte – Passwort nötig? (unter Einstellungen → Verbindung eintragen)';
   autoSave();return `${mode==='pow'?'Leistung':'Momentanwerte (Leistung + Zeiger)'} gelesen${round>1?` (${round} Runden)`:''}`;}
 /* L+G C003: JJMMTThhmmss + Hundertstel + Wochentag(1=Mo…7=So) + Sommerzeit(1/0) */
 function lgTime(d){const wd=d.getDay()||7,jan=new Date(d.getFullYear(),0,1).getTimezoneOffset(),dst=d.getTimezoneOffset()<jan?1:0;
@@ -2025,8 +2028,8 @@ async function dlmsRun(opt,fn){
       if(ok&&s2!=null){srv=s2;opt.client=cl;chosen=cl;if(pr[key]!==s2)dlPref({[key]:s2});if(cls.length>1&&pr.cl!==cl)dlPref({cl});}
       else log('INFO',`DLMS: Client ${cl} verbindet (Server ${s2??'?'}), aber Anmeldung nicht möglich`+(cl!==16&&si<svs.length?' – nächste Server-Adresse':ci<cls.length-1?' – nächster Client':''));}}
     if(chosen==null){
-      if(!hdlcOk)throw Object.assign(new Error(cls.length>1&&!pwList().length?'Zähler antwortet nicht auf die öffentliche Verbindung – bitte Zählerpasswort unter „Mehr“ → Verbindung eintragen und nochmal versuchen.':'Zähler antwortet nicht im HDLC-Modus (Mode E). Kopf richtig aufgesetzt? Details unter Mehr → Protokoll.'),{noHdlc:true});
-      throw new Error((pwList().length?'DLMS: Anmeldung von allen Clients abgelehnt/unbeantwortet – Passwort unter „Mehr“ → Verbindung prüfen':(PUB()?'DLMS: Zähler lässt die öffentliche Verbindung (ohne Passwort) nicht zu – unter Mehr „Mit Passwort lesen“ einschalten':'DLMS: Zähler verlangt ein Passwort – unter „Mehr“ → Verbindung eintragen'))+(d.ble?'. Über Bluetooth beantwortet der Kopf nicht jeden DLMS-Rahmen – Protokoll (Mehr → Protokoll) bitte schicken; am PC über USB/COM läuft es wie bei Q4.':''));}
+      if(!hdlcOk)throw Object.assign(new Error(cls.length>1&&!pwList().length?'Zähler antwortet nicht auf die öffentliche Verbindung – bitte Zählerpasswort unter Einstellungen → Verbindung eintragen und nochmal versuchen.':'Zähler antwortet nicht im HDLC-Modus (Mode E). Kopf richtig aufgesetzt? Details unter Einstellungen → Kommunikation.'),{noHdlc:true});
+      throw new Error((pwList().length?'DLMS: Anmeldung von allen Clients abgelehnt/unbeantwortet – Passwort unter Einstellungen → Verbindung prüfen':(PUB()?'DLMS: Zähler lässt die öffentliche Verbindung (ohne Passwort) nicht zu – unter Einstellungen „Mit Passwort lesen“ einschalten':'DLMS: Zähler verlangt ein Passwort – unter Einstellungen → Verbindung eintragen'))+(d.ble?'. Über Bluetooth beantwortet der Kopf nicht jeden DLMS-Rahmen – Protokoll (Einstellungen → Kommunikation) bitte schicken; am PC über USB/COM läuft es wie bei Q4.':''));}
     return await fn(d);
   }finally{await d.close();await IECP.endE();}}
 /* Objektliste (Association SN, Attribut 2) – einmal je Zählertyp lesen und merken */
@@ -2079,7 +2082,7 @@ async function dlmsClock(d){const r=await d.read([0x2bc0,0x2bc8]);if(r[0].ok&&ob
   log('INFO','DLMS: Uhr nicht auf 0x2BC0 – suche in der Objektliste');const o=await dlmsObjects(d);const e=o.find(x=>x[1]===8&&x[2]==='0-0:1.0.0*255');
   if(!e)throw new Error('Uhr-Objekt (0.0.1.0.0.255) nicht gefunden');const [t]=await d.read([e[0]+8]);return{b:e[0],t:t.ok?dtDec(t.v):null};}
 async function dlmsClockOp(write){const pw=pwList();
-  if(write&&!pw.length)throw new Error('Zum Stellen ist das Zählerpasswort nötig (unter „Mehr“ → Verbindung eintragen).');
+  if(write&&!pw.length)throw new Error('Zum Stellen ist das Zählerpasswort nötig (unter Einstellungen → Verbindung eintragen).');
   return dlmsRun({client:pw.length?32:16,servers:[1,17],pre:true},async d=>{
     const c=await dlmsClock(d);if(!c.t)log('WARN','Zählerzeit nicht lesbar (Leserecht?)');const df=c.t?clkShow(c.t):NaN;
     if(!write){status(c.t?`Zählerzeit gelesen – Abweichung ${fmtN(df,0)} s.`:'Zählerzeit nicht lesbar.',!c.t||Math.abs(df)>CLK_TOL?'warn':'ok');return;}
@@ -2108,7 +2111,7 @@ async function lgModem(count,preId){let found=false;
     const res=await dlmsRun(opt,async d=>{
       try{const r=await d.read([0xfd08,0x3848]);if(r[0].ok)MDM.dev=dlStr(r[0].v);if(r[1].ok)MDM.fw=dlStr(r[1].v);}catch(e){log('WARN',e.message);}
       try{const [ip]=await d.read([0x7d08]);const a=ip.ok?ipOf(ip.v):null;if(a)MDM.ip=a;else log('INFO',`IP (0x7D08) mit Client ${opt.client} nicht lesbar (Fehler ${ip.err??'?'})`);}catch(e){log('WARN','IP: '+e.message);}
-      const rd=async()=>{const q=await d.read([0x3c38,0x3c40,0x3c48,0x3c50]);if(!q[1].ok&&!q[0].ok)throw new Error('Zähler liefert keine Modemwerte (0x3C38 …) – anderer Typ? Protokoll (Mehr → Protokoll) bitte schicken.');lgMdmDecode(q);renderMdm();};
+      const rd=async()=>{const q=await d.read([0x3c38,0x3c40,0x3c48,0x3c50]);if(!q[1].ok&&!q[0].ok)throw new Error('Zähler liefert keine Modemwerte (0x3C38 …) – anderer Typ? Protokoll (Einstellungen → Kommunikation) bitte schicken.');lgMdmDecode(q);renderMdm();};
       await rd();if(MDM.rsrp==null)throw new Error('Zähler meldet keinen Empfangswert (Modem aus/ohne Netz?)');
       prog(null);let n=1;if(!count){mdmRun=true;$('#btnModem').textContent='■ Stopp';$('#btnModem').disabled=false;}
       try{while(count?n<count&&!stopReq:(mdmRun&&!stopReq)){await sleep(1500);await rd();n++;
@@ -2243,7 +2246,7 @@ async function opModem(count){showTab('werte');for(const k in MDM)delete MDM[k];
   const order=isLGE(ST.ident)?[lgModem,extModem]:/^\/EMH/.test(ST.ident||'')?[extModem,lgModem]:S.mdmKind==='lg'?[lgModem,extModem]:[extModem,lgModem];
   try{for(const f of order){try{const r=await f(count,f===lgModem&&isLGE(ST.ident)?preId:null);preId=null;const k=f===lgModem?'lg':'ext';if(S.mdmKind!==k){S.mdmKind=k;saveS();}return r;}
       catch(e){preId=null;if(e.final||stopReq)throw e;log('WARN',e.message);for(const k in MDM)delete MDM[k];renderMdm();}}
-    throw new Error(`Kein Modem gefunden. Den Empfang über den Zähler gibt es bisher bei EMH (XC mit Variomod-Modem) und L+G${ST.ident?` (hier: ${ST.ident.slice(0,18)})`:''}; ein eigenständiges Modem antwortet nur, wenn der Kopf direkt am Modem sitzt. Metcom folgt. Protokoll (Mehr → Protokoll) bitte schicken.`);}
+    throw new Error(`Kein Modem gefunden. Den Empfang über den Zähler gibt es bisher bei EMH (XC mit Variomod-Modem) und L+G${ST.ident?` (hier: ${ST.ident.slice(0,18)})`:''}; ein eigenständiges Modem antwortet nur, wenn der Kopf direkt am Modem sitzt. Metcom folgt. Protokoll (Einstellungen → Kommunikation) bitte schicken.`);}
   finally{stopReq=false;}}
 /* EMH-XC-Zähler mit Variomod-Modem (Mitschnitt Variomod Manager, COM8): das Modem hängt am Zähler und antwortet erst im „Konfigurationsmodus“:
    300 Bd 7E1: Weckfolge 01 02 04 08 10 20 40, „/?!“ → Kennung „/EMH5\@01LZQJ…“ · ACK 0 5 9 (Modus 9) → 9600 Bd 8N1: „EMH“ → „EMH configuration mode …“
@@ -2302,7 +2305,33 @@ $('#btnModem').onclick=()=>{if(mdmRun){mdmRun=false;stopReq=true;$('#btnModem').
   let geo=null;if(g){status('Standort wird ermittelt …');geo=await g;}
   if(MDM.rsrp==null)return r;status('Bericht wird erstellt …');const png=await mdmPng(geo,'Empfangstest');
   const m=await saveFiles([[mdmName('jpg'),png]]);return `${r} · Bericht: ${m}${geo?'':' (ohne Standort)'}`;});};
-$('#btnCfg').onclick=$('#connPill').onclick=()=>{showTab('mehr');};
+/* Verbindungsanzeige oben: Tippen = verbinden bzw. trennen (der Kopf wird gemerkt), lange drücken oder doppelt tippen = anderen Kopf wählen */
+async function connToggle(){
+  if(connecting)return;
+  if(busy){status('Gerade läuft eine Auslesung – erst abwarten oder stoppen, dann trennen.','warn');return;}
+  if(T||IECP){try{await T?.close()}catch{}setConn(false);status('Getrennt'+(S.transport==='ble'&&window._lastBle?.dev?' – Antippen verbindet wieder mit demselben Kopf.':'.'));return;}
+  await connect();}
+async function connPick(){
+  if(connecting)return;
+  if(busy){status('Gerade läuft eine Auslesung – erst abwarten oder stoppen.','warn');return;}
+  try{await T?.close()}catch{}setConn(false);
+  const prev=window._lastBle;window._lastBle=null;
+  status('Geräteauswahl …');const ok=await connect();
+  if(!ok&&!window._lastBle)window._lastBle=prev;   // Auswahl abgebrochen: bisherigen Kopf behalten
+  $('#bleInfo').textContent=S.bleName?'gespeichert: '+S.bleName:'';}
+(function(){let tm=null,lp=false,one=null;const SEL='#connPill,.wxConn';
+  const clr=()=>{clearTimeout(tm);tm=null;};
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el||e.button>0)return;lp=false;clr();
+    tm=setTimeout(()=>{tm=null;lp=true;try{navigator.vibrate&&navigator.vibrate(30)}catch{}connPick();},650);},true);
+  ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,clr,true));
+  document.addEventListener('pointermove',e=>{if(tm&&!(e.target.closest&&e.target.closest(SEL)))clr();},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault();},true);
+  document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(SEL);if(!el)return;e.stopPropagation();
+    if(lp){lp=false;return;}
+    if(one){clearTimeout(one);one=null;connPick();return;}
+    one=setTimeout(()=>{one=null;connToggle();},300);},true);
+  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches(SEL)){e.preventDefault();connToggle();}});
+  const p=$('#connPill');p.setAttribute('role','button');p.tabIndex=0;})();
 const PWKEY='zaehlerauslesung.pw';
 function pwStore(){try{$('#pwKeep').checked?localStorage.setItem(PWKEY,$('#pw').value):localStorage.removeItem(PWKEY);}catch{}}
 $('#pw').oninput=pwStore;$('#pwKeep').onchange=pwStore;
@@ -2787,7 +2816,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.6',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.7',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});
@@ -3192,7 +3221,6 @@ for(const id of ['#wxFileCam','#wxFileGal'])$(id).onchange=async e=>{const fs=[.
 /* ---------- Bedienung (Ereignis-Delegation) ---------- */
 document.addEventListener('click',e=>{
   const st=e.target.closest('.wxStep');if(st){wxGoStep(st.dataset.step);return;}
-  const cn=e.target.closest('.wxConn');if(cn){showTab('mehr');return;}
   if(!e.target.closest('#tab-wechsel'))return;
   const sg=e.target.closest('[data-seg] button');if(sg){const k=sg.closest('[data-seg]').dataset.seg;W[k]=sg.dataset.v;wxOnMode();return;}
   const tg=e.target.closest('[data-tog]');if(tg){wxOnTog(tg.dataset.tog);return;}
