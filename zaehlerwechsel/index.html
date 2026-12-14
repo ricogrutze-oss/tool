@@ -784,9 +784,17 @@ html[data-theme=light] .chk input[type=checkbox]:checked{background:var(--acc)}
     <h2>Zählerwechsel</h2>
     <label>Lastgang beim Ausbau lesen (nur nötig, wenn er ins Protokoll soll)<select id="sWLg"><option value="0">nicht lesen</option><option value="1">letzter Tag</option><option value="7">letzte 7 Tage</option><option value="14">letzte 14 Tage</option><option value="30">letzte 30 Tage</option></select></label>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="sWPw"> Mit Passwort lesen (Standard: öffentliche Schnittstelle ohne Passwort, schneller)</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWQ4"> Q4-Dateien beim Auslesen speichern (Einbau: <span class="mono">.RAW</span>, Ausbau: <span class="mono">.txt</span>, <span class="mono">.VL</span>, <span class="mono">.LP</span>)</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sWPng"> Einbau: zusätzlich Empfangs-Bild mit Karte (JPEG) speichern</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sProto"> Zusätzlich Checkliste als Bild (JPEG) speichern</label>
+    <div style="margin-top:14px;font-weight:600">Welche Dateien speichern?</div>
+    <div class="mut" style="margin-top:4px">Einbau</div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="sFRaw"> Q4-Datei <span class="mono">Billing_Data_-_…_001_1.RAW</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFImg"> Empfangs-Bild mit Karte (JPEG) <span class="mono">einbau_….jpg</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFProE"> Checkliste als Bild (JPEG) <span class="mono">einbau_protokoll_….jpg</span></label>
+    <div class="mut" style="margin-top:10px">Ausbau</div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="sFTxt"> Textdatei <span class="mono">…_001_1.txt</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFVl"> VL-Datei <span class="mono">…_STD_.VL</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFLp"> LP-Datei mit Lastgang <span class="mono">…_LPR_.LP</span> (nur wenn oben ein Lastgang gelesen wird)</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFProA"> Checkliste als Bild (JPEG) <span class="mono">ausbau_protokoll_….jpg</span></label>
+    <div class="mut" style="margin-top:6px">Das Empfangs-Bild entsteht nur, wenn der Empfangstest geklappt hat.</div>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinGeo"> Standort automatisch per GPS holen, wenn beim ersten Auslesen noch keiner da ist</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinMdm"> Beim Einbau Empfangstest (5 Messungen)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinConn"> Momentanwerte und Zeigerdiagramm lesen, Anschlusscheck (Drehfeld, Richtung, Zuordnung)</label>
@@ -893,8 +901,12 @@ const fmtDT=d=>d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} 
 /* ---------- Einstellungen ---------- */
 const SKEY='zaehlerwechsel.settings';
 const S=Object.assign({transport:'ble',kind:'auto',oInst:false,oProf:false,oLog:false,addr:'',prof:'P.01',auto:false,oLoop:false,ctP:'',ctS:'5',vtP:'',baud:'auto',rcmd:'R5',profFmt:'season',hs:5000,cw:false,bleS:'',bleW:'',bleN:'',swPar:true,fD:'D014',einMdm:true,einGeo:true,einConn:true,einClk:true,proto:false,wQ4:true,wPng:false,wLg:'0',wPw:false,fZ:'ZFA',fSw:'Q4Module-UWP 22.10.161.0'},(()=>{try{let t=localStorage.getItem(SKEY);if(t)return JSON.parse(t)||{};t=localStorage.getItem('zaehlerauslesung.settings');if(t){const o=JSON.parse(t)||{};delete o.proto;delete o.auto;return o;}}catch{}return{}})());
-const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['proto','#sProto'],['wQ4','#sWQ4'],['wPng','#sWPng'],['wLg','#sWLg'],['wPw','#sWPw'],['fZ','#sFZ'],['fSw','#sFSw']];
+const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['fRaw','#sFRaw'],['fImg','#sFImg'],['fProE','#sFProE'],['fTxt','#sFTxt'],['fVl','#sFVl'],['fLp','#sFLp'],['fProA','#sFProA'],['wLg','#sWLg'],['wPw','#sWPw'],['fZ','#sFZ'],['fSw','#sFSw']];
 if(S.transport==='demoheat')S.transport='demo';S.kind='auto';
+/* Einzelschalter je Datei; Startwerte aus den früheren Sammel-Schaltern (proto, wQ4, wPng), damit sich für bestehende Nutzer nichts ändert */
+S.fRaw??=S.wQ4!==false;S.fTxt??=S.wQ4!==false;S.fVl??=S.wQ4!==false;S.fLp??=S.wQ4!==false;
+S.fImg??=S.wPng===undefined?true:!!S.wPng;S.fProE??=S.proto!==false;S.fProA??=S.proto!==false;
+function fileOn(n){return /\.RAW$/i.test(n)?S.fRaw!==false:/\.txt$/i.test(n)?S.fTxt!==false:/\.VL$/i.test(n)?S.fVl!==false:/\.LP$/i.test(n)?S.fLp!==false:true;}
 if(!S._v17){S.kind='auto';S._v17=1;}
 const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch{}};
 for(const [k,sel] of bindS){const el=$(sel);if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
@@ -2517,16 +2529,16 @@ async function ioRun(kind,geoP){const aus=kind==='aus';
   if(PUB()&&S.einClk!==false&&!ST.clk)ST.clk=clkFromVals();
   const iec=!!ST.rawReadout&&ST.ident!=='SML';
   const names=[];let warn=r&&r.startsWith('⚠')?r+' · ':'',extra='';const ctx={clk:iec&&S.einClk!==false,conn:S.einConn!==false};
-  if(iec&&S.wQ4!==false)names.push(...(aus?ausFiles():einFiles()));
+  if(iec)names.push(...(aus?ausFiles():einFiles()).filter(([n])=>fileOn(n)));
   if(!aus){let mOk=false;if(S.einMdm!==false){await sleep(LINK.t instanceof DemoT?0:500);
       try{await opModem(5);mOk=true;extra=` · Empfang ${MDM.rsrp} dBm (${rateSig(MDM.rsrp)[0]})`;}
       catch(e){log('WARN','Empfangstest: '+e.message);warn='⚠ '+warn+'Empfangstest: Modem antwortet nicht · ';for(const k in MDM)delete MDM[k];}}
-    if(mOk&&S.wPng){let geo=null;if(geoP){status('Standort wird ermittelt …');geo=await geoP;}status('Bild wird erstellt …');
+    if(mOk&&S.fImg!==false){let geo=null;if(geoP){status('Standort wird ermittelt …');geo=await geoP;}status('Bild wird erstellt …');
       names.push([`einbau_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,await mdmPng(geo)]);}
     ctx.mdmTried=S.einMdm!==false;ctx.mdmOk=mOk;}
   /* Checkliste, Dateiprüfung und – wenn gewünscht – Protokoll als Bild */
   const items=buildChk(kind,ctx);let files=names.map(([n,b])=>({n,...checkFile(n,b)}));
-  if(S.proto===true){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,pb=await protoPng(kind,items,files,null);
+  if(aus?S.fProA!==false:S.fProE!==false){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,pb=await protoPng(kind,items,files,null);
     names.push([pn,pb]);files.push({n:pn,...checkFile(pn,pb)});}catch(e){log('ERR','Protokoll: '+e.message);}}
   ST.chk={kind,items,files,list:names,t:Date.now()};SAVEST=null;renderChk();
   const m=names.length?await saveFiles(names):'';
@@ -2775,7 +2787,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.5',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.6',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});

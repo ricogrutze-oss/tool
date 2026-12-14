@@ -463,8 +463,17 @@ header .icon{flex:0 0 auto;width:40px;height:40px}
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinGeo"> Beim Einbau Standort mit Karte und Navigationslink ins Bild (GPS)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinConn"> Beim Einbau Anschlusscheck (Momentanwerte lesen, Drehfeld, Richtung, Zuordnung)</label>
     <label class="chk" style="margin-top:6px"><input type="checkbox" id="sEinClk"> Beim Einbau Uhrzeit prüfen – bei mehr als 10 s Abweichung Stellen anbieten</label>
-    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sProto"> Zusätzlich Protokoll als Bild speichern (Checkliste, Zeigerbild, Zählerstände)</label>
-    <div class="mut" style="margin-top:6px">Die bisherigen Dateien (.RAW bzw. .txt/.VL/.LP und Einbau-Bild) bleiben unverändert – das Protokoll kommt nur dazu.</div>
+    <div style="margin-top:14px;font-weight:600">Welche Dateien speichern?</div>
+    <div class="mut" style="margin-top:4px">Einbau</div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="sFRaw"> Q4-Datei <span class="mono">Billing_Data_-_…_001_1.RAW</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFImg"> Empfangs-Bild mit Karte (JPEG) <span class="mono">einbau_….jpg</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFProE"> Protokoll als Bild (JPEG) <span class="mono">einbau_protokoll_….jpg</span></label>
+    <div class="mut" style="margin-top:10px">Ausbau</div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="sFTxt"> Textdatei <span class="mono">…_001_1.txt</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFVl"> VL-Datei <span class="mono">…_STD_.VL</span></label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFLp"> LP-Datei mit Lastgang <span class="mono">…_LPR_.LP</span> (nur wenn der Lastgang mitgelesen wird)</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="sFProA"> Protokoll als Bild (JPEG) <span class="mono">ausbau_protokoll_….jpg</span></label>
+    <div class="mut" style="margin-top:8px">Die Dateien selbst bleiben im bisherigen Format – hier wird nur gewählt, welche gespeichert werden. Das Empfangs-Bild entsteht nur, wenn der Empfangstest geklappt hat oder ein Standort da ist.</div>
   </div>
 <!-- PC-SKRIPT -->
   <div class="card">
@@ -570,8 +579,12 @@ const fmtDT=d=>d?`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} 
 /* ---------- Einstellungen ---------- */
 const SKEY='zaehlerauslesung.settings';
 const S=Object.assign({transport:'ble',kind:'auto',oInst:false,oProf:false,oLog:false,addr:'',prof:'P.01',auto:true,oLoop:false,ctP:'',ctS:'5',vtP:'',baud:'auto',rcmd:'R5',profFmt:'season',hs:5000,cw:false,bleS:'',bleW:'',bleN:'',swPar:true,fD:'D014',einMdm:true,einGeo:true,einConn:true,einClk:true,proto:true,fZ:'ZFA',fSw:'Q4Module-UWP 22.10.161.0'},(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch{return{}}})());
-const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['proto','#sProto'],['fZ','#sFZ'],['fSw','#sFSw']];
+const bindS=[['transport','#transport'],['baud','#sBaud'],['rcmd','#sRcmd'],['profFmt','#sProfFmt'],['hs','#sHs'],['cw','#sCw'],['bleS','#sBleS'],['bleW','#sBleW'],['bleN','#sBleN'],['oInst','#oInst'],['oProf','#oProf'],['oLog','#oLog'],['addr','#addr'],['prof','#lgProf'],['auto','#sAuto'],['oLoop','#oLoop'],['bleAll','#sBleAll'],['ctP','#ctP'],['ctS','#ctS'],['vtP','#vtP'],['fD','#sFD'],['einMdm','#sEinMdm'],['einGeo','#sEinGeo'],['einConn','#sEinConn'],['einClk','#sEinClk'],['fRaw','#sFRaw'],['fImg','#sFImg'],['fProE','#sFProE'],['fTxt','#sFTxt'],['fVl','#sFVl'],['fLp','#sFLp'],['fProA','#sFProA'],['fZ','#sFZ'],['fSw','#sFSw']];
 if(S.transport==='demoheat')S.transport='demo';S.kind='auto';
+/* Einzelschalter je Datei; Startwerte aus den früheren Sammel-Schaltern (proto, wQ4, wPng), damit sich für bestehende Nutzer nichts ändert */
+S.fRaw??=S.wQ4!==false;S.fTxt??=S.wQ4!==false;S.fVl??=S.wQ4!==false;S.fLp??=S.wQ4!==false;
+S.fImg??=S.wPng===undefined?true:!!S.wPng;S.fProE??=S.proto!==false;S.fProA??=S.proto!==false;
+function fileOn(n){return /\.RAW$/i.test(n)?S.fRaw!==false:/\.txt$/i.test(n)?S.fTxt!==false:/\.VL$/i.test(n)?S.fVl!==false:/\.LP$/i.test(n)?S.fLp!==false:true;}
 if(!S._v17){S.kind='auto';S._v17=1;}
 const saveS=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch{}};
 for(const [k,sel] of bindS){const el=$(sel);if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
@@ -2184,19 +2197,19 @@ async function ioRun(kind,geoP){const aus=kind==='aus';
   FORCE={ex:aus?['prof','log','clk']:[S.einConn!==false&&'inst',S.einClk!==false&&'clk'].filter(Boolean),setClk:!aus};let r;
   try{r=await OPS.auto();}finally{FORCE=null;}
   if(!ST.rawReadout||ST.ident==='SML')throw new Error('Keine IEC-Auslesung – Dateien nur für Zähler mit Datenauslesung (nicht SML).');
-  const names=aus?ausFiles():einFiles();let warn=r&&r.startsWith('⚠')?r+' · ':'',extra='';const ctx={clk:aus||S.einClk!==false,conn:!aus&&S.einConn!==false};
+  const names=(aus?ausFiles():einFiles()).filter(([n])=>fileOn(n));let warn=r&&r.startsWith('⚠')?r+' · ':'',extra='';const ctx={clk:aus||S.einClk!==false,conn:!aus&&S.einConn!==false};
   if(!aus){let mOk=false;if(S.einMdm!==false){await sleep(LINK.t instanceof DemoT?0:500);
       try{await opModem(5);mOk=true;extra=` · Empfang ${MDM.rsrp} dBm (${rateSig(MDM.rsrp)[0]})`;}
       catch(e){log('WARN','Empfangstest: '+e.message);warn='⚠ '+warn+'Empfangstest: Modem antwortet nicht · ';for(const k in MDM)delete MDM[k];}}
     let geo=null;if(geoP){status('Standort wird ermittelt …');geo=await geoP;if(!geo)warn=(warn.startsWith('⚠')?warn:'⚠ '+warn)+'kein Standort (GPS erlaubt?) · ';else extra+=` · Standort ± ${geo.acc} m`;}
-    if(mOk||geo){status('Bild wird erstellt …');names.push([`einbau_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,await mdmPng(geo)]);}
+    if((mOk||geo)&&S.fImg!==false){status('Bild wird erstellt …');names.push([`einbau_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,await mdmPng(geo)]);}
     ctx.mdmTried=S.einMdm!==false;ctx.mdmOk=mOk;ctx.geoTried=!!geoP;ctx.geo=geo;}
   /* Checkliste, Dateiprüfung und Protokoll – die bisherigen Dateien bleiben unverändert */
   const items=buildChk(kind,ctx);let files=names.map(([n,b])=>({n,...checkFile(n,b)}));
-  if(S.proto!==false){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,pb=await protoPng(kind,items,files,ctx.geo);
+  if(aus?S.fProA!==false:S.fProE!==false){status('Protokoll wird erstellt …');try{const pn=`${aus?'ausbau':'einbau'}_protokoll_${(meterNo()||'zaehler').replace(/[^\w-]/g,'')}_${stamp()}.jpg`,pb=await protoPng(kind,items,files,ctx.geo);
     names.push([pn,pb]);files.push({n:pn,...checkFile(pn,pb)});}catch(e){log('ERR','Protokoll: '+e.message);}}
   ST.chk={kind,items,files,list:names,t:Date.now()};SAVEST=null;renderChk();
-  const m=await saveFiles(names);showTab('werte');
+  const m=names.length?await saveFiles(names):'keine Datei gespeichert (in den Einstellungen abgewählt)';showTab('werte');
   const all=[...items,...files.map(f=>({l:f.ok?'ok':'err'}))],nb=all.filter(x=>x.l==='err'||x.l==='warn').length;
   return (nb?'⚠ ':'')+warn.replace(/^⚠ /,'')+`${aus?'Ausbau':'Einbau'}: ${m}${extra} · ${nb?`Checkliste: ${nb} Punkt${nb>1?'e':''} prüfen`:'Checkliste ✓'}`;}
 $('#btnEin').onclick=()=>{const g=S.einGeo!==false?geoStart():null;run('Einbau',()=>ioRun('ein',g));};
