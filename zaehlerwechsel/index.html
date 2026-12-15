@@ -1911,6 +1911,8 @@ const OPS_AUTO=async()=>{
       return null;},ble?4500:5000);}catch(e){return null;}};
   let id=await tryId();
   if(!id&&await IECP.clearHdlc()){await IECP.reset300();LINK.clear();id=await tryId();}   /* Zähler hing noch in HDLC → beenden und nochmal fragen */
+  /* Erster Versuch oft ohne Antwort (Kopf/Zähler noch nicht „wach“), zweiter klappt: deshalb nach kurzer Pause einmal automatisch wiederholen */
+  if(!id){log('INFO','Keine Kennung – automatischer zweiter Versuch');status('Keine Antwort – zweiter Versuch …');await sleep(t instanceof DemoT?0:1500);if(ble)await t.prep();await sleep(t instanceof DemoT?0:300);LINK.clear();id=await tryId();}
   const tag=(x,r)=>r&&r.startsWith('⚠')?r:`${x} · ${r}`;
   if(id){ST.detected='Stromzähler (IEC)';log('INFO','Erkannt: Stromzähler '+id.id);return tag('Stromzähler '+id.id.slice(1,4),await OPS.all(id.id));}
   log('INFO','Keine Antwort auf /?! – prüfe auf SML');status('Keine Antwort auf Anfrage – prüfe SML …');
@@ -2575,6 +2577,42 @@ async function ioRun(kind,geoP){const aus=kind==='aus';
   return (nb?'⚠ ':'')+warn.replace(/^⚠ /,'')+`${aus?'Ausbau':'Einbau'} ausgelesen${m?': '+m:''}${extra} · ${nb?`Checkliste: ${nb} Punkt${nb>1?'e':''} prüfen`:'Checkliste ✓'}`;}
 
 
+/* ---------- Auslesemodus für das Vor-/Inbetriebnahme-Protokoll (?fuer=protokoll) ----------
+   Gleiche Auslesung wie „Einbau“ (Zähler erkennen, Werte, Zeiger, Uhr, Anschlusscheck, Modem-Empfang), aber ohne Dateien/Bilder.
+   Das Ergebnis liegt in localStorage „vibn_readout“; das Protokoll übernimmt es beim Zurückkehren. */
+const FUER_PROT=/[?&]fuer=protokoll/.test(location.search);
+async function protRead(){
+  FORCE={ex:[S.einConn!==false&&'inst',PUB()?null:(S.einClk!==false&&'clk')].filter(Boolean),setClk:false};let r;
+  try{r=await OPS.auto();}finally{FORCE=null;}
+  if(!ST.vals.size)throw new Error('Keine Werte erhalten.');
+  if(PUB()&&S.einClk!==false&&!ST.clk)ST.clk=clkFromVals();
+  const iec=!!ST.rawReadout&&ST.ident!=='SML';
+  const ctx={clk:iec&&S.einClk!==false,conn:S.einConn!==false};
+  if(S.einMdm!==false){let mOk=false;await sleep(LINK.t instanceof DemoT?0:500);
+    try{await opModem(5);mOk=true;}catch(e){log('WARN','Empfangstest: '+e.message);for(const k in MDM)delete MDM[k];}
+    ctx.mdmTried=true;ctx.mdmOk=mOk;}
+  const items=buildChk('ein',ctx);
+  ST.chk={kind:'ein',items,files:[],list:[],t:Date.now()};
+  const snap=wxSnapshot('ein');
+  const vals={};for(const k of ['1.8.0','2.8.0','3.8.0','4.8.0']){const e=ST.vals.get(k)||ST.vals.get(k+'.0');if(e&&e.value!=null&&e.value!=='')vals[k]={v:String(e.value),u:e.unit||''};}
+  const mdm=(MDM.rsrp!=null)?{rsrp:MDM.rsrp,sig:sigL(),rate:rateSig(MDM.rsrp)[0],reg:MDM.reg!=null?(REG[MDM.reg]||String(MDM.reg)):'',net:MDM.plmn?(MDM.plmn+(MNO[MDM.plmn]?' '+MNO[MDM.plmn]:'')):'',ip:MDM.ip||''}:null;
+  return{t:Date.now(),meter:meterNo(),ident:ST.ident,vals,ph:snap.ph,wf:snap.wf,mdm,items:items.map(x=>({l:x.l,t:x.t,d:x.d||''})),hint:r&&r.startsWith('⚠')?r:''};}
+if(FUER_PROT){(()=>{
+  const bar=document.createElement('div');bar.id='fuerProt';
+  bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9999;background:#0b5fff;color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:600 14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+  bar.innerHTML='<span id="fpTxt" style="flex:1;min-width:150px">Auslesen für das Protokoll</span><button id="fpGo" style="padding:9px 14px;border:0;border-radius:10px;background:#fff;color:#0b5fff;font:700 14px system-ui">Kopf auslesen</button><button id="fpBack" style="padding:9px 12px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font:600 14px system-ui">Zurück</button>';
+  document.body.appendChild(bar);document.body.style.paddingTop='64px';
+  const back=()=>{try{window.close();}catch{}setTimeout(()=>{location.href='../vorinbetriebnahme-protokoll/';},300);};
+  $('#fpBack').onclick=back;
+  $('#fpGo').onclick=()=>{if(busy)return;run('Auslesen',async()=>{
+    $('#fpTxt').textContent='Liest aus … Kopf aufgesetzt lassen';
+    const o=await protRead();
+    try{localStorage.setItem('vibn_readout',JSON.stringify(o));}catch(e){throw new Error('Ergebnis konnte nicht gespeichert werden: '+e.message);}
+    $('#fpTxt').textContent='✓ Fertig – Werte sind für das Protokoll bereit';$('#fpGo').textContent='Nochmal';$('#fpBack').textContent='Zurück zum Protokoll';$('#fpBack').style.background='#fff';$('#fpBack').style.color='#0b5fff';
+    setTimeout(()=>{try{window.close();}catch{}},1200);
+    return (o.hint?o.hint+' · ':'')+'Auslesung fürs Protokoll gespeichert';});};
+})();}
+
 $('#btnCsvVals').onclick=()=>download(`werte_${meterNo()||'zaehler'}_${stamp()}.csv`,'Kennzahl;Bedeutung;Wert;Einheit;Zusatz\n'+[...ST.vals.values()].map(e=>[e.obis,describe(e.key),e.value.replace('.',','),e.unit,e.extra].map(csvQ).join(';')).join('\n'));
 $('#btnCsvProf').onclick=()=>{const p=ST.profile;download(`lastgang_${meterNo()||'zaehler'}_${stamp()}.csv`,['Zeit',...p.channels.map(c=>`${c.key} [${c.unit}]`),'Status'].join(';')+'\n'+p.rows.map(r=>[fmtDT(r.t),...r.v.map(v=>isFinite(v)?String(v).replace('.',','):''),r.st].join(';')).join('\n'));};
 $('#btnPngProf').onclick=async()=>{NOWF=true;drawProfile();const cv=$('#lgCanvas'),p=ST.profile;const o=document.createElement('canvas');const pad=40*(window.devicePixelRatio||1);
@@ -2816,7 +2854,7 @@ const BCX=(()=>{
    Aufbauend auf der Auslese-Logik der Zählerauslesung (gleiche Verbindung, öffentliche Schnittstelle ohne Passwort).
    ==================================================================================================== */
 'use strict';
-const WVER='1.6.7',WKEY='wechsel',WMAXFREE=24;
+const WVER='1.6.8',WKEY='wechsel',WMAXFREE=24;
 const wxEmptyM=()=>({man:{nr:'',typ:'',bezug:'',einsp:'',bar:''},snap:null,rlm:'',pws:{err:'',lim:'',none:false}});
 const wxEmptyL=()=>({L1:'',L2:'',L3:''});
 const wxEmptyWs=()=>({i:wxEmptyL(),u:wxEmptyL()});

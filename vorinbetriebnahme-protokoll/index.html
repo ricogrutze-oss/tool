@@ -468,7 +468,8 @@ header>div:first-child{max-width:calc(100% - 170px)}
 
       <h3>Auslesen mit Tastkopf</h3>
       <div class="hint" id="z_readHint" style="margin:0 0 8px;"></div>
-      <button class="btn btn-primary btn-block" onclick="zConnectBle()">Tastkopf verbinden (Bluetooth)</button>
+      <button class="btn btn-primary btn-block" id="zReadBtn" onclick="zOpenReader()">Zähler auslesen (über Zählerwechsel)</button>
+      <div class="hint" style="margin:6px 0 0;">Öffnet den Zählerwechsel im Auslesemodus. Danach kommen Zählerstände, Zeigerdiagramm, Prüfungen und Modem-Empfang automatisch hierher zurück.</div>
       <div class="status-line" id="z_status"></div>
       <div class="chips" id="z_chips"></div>
       <details class="more">
@@ -484,7 +485,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
           <option value="0">0 – 300 Baud</option><option value="1">1 – 600</option><option value="2">2 – 1200</option>
           <option value="3">3 – 2400</option><option value="4">4 – 4800</option><option value="5" selected>5 – 9600</option><option value="6">6 – 19200</option>
         </select>
-        <div class="hint">Die Bluetooth-Anbindung des Tastkopfs ist noch ungetestet. Läuft sie nicht, den Datensatz mit der Q4-Software auslesen und hier als Text einfügen.</div>
+        <div class="hint">Alternativ den Datensatz mit der Q4-Software auslesen und hier als Text einfügen.</div>
         <pre class="log" id="z_log" style="display:none;"></pre>
       </details>
     </div>
@@ -495,8 +496,14 @@ header>div:first-child{max-width:calc(100% - 170px)}
         <div><label>Bezug 1.8.0 (kWh)</label><input type="text" id="zs_ap" inputmode="decimal"></div>
         <div><label>Einspeisung 2.8.0 (kWh)</label><input type="text" id="zs_am" inputmode="decimal"></div>
       </div>
+      <div class="row" id="zs_blind">
+        <div><label>Blind 3.8.0 (kvarh)</label><input type="text" id="zs_rp" inputmode="decimal"></div>
+        <div><label>Blind 4.8.0 (kvarh)</label><input type="text" id="zs_rm" inputmode="decimal"></div>
+      </div>
       <div class="status-line" id="zs_info"></div>
     </div>
+
+    <div class="card" id="zChkCard" style="display:none"><h2>Auslesung – Prüfungen</h2><div id="zChkBox"></div></div>
 
     <div class="card" id="zeigerCard" data-nrkey="§mw">
       <h2>Zeigerdiagramm (Wirkdiagramm)</h2>
@@ -521,6 +528,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
         <button class="btn btn-sm" onclick="startBarcodeScan('modem_sim','status-modem-serial')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scan</button>
       </div>
       <div class="status-line" id="status-modem-serial"></div>
+      <div class="status-line" id="modem_empfang" style="display:none"></div>
       <label>Verbindungstest</label>
       <select id="modem_verbindungstest">
         <option value="">– wählen –</option>
@@ -724,7 +732,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 65<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 61</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 66<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 61</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -1426,6 +1434,7 @@ function hydrateForm(){
   document.getElementById('modem_sim').value = state.modem.sim||'';
   document.getElementById('modem_verbindungstest').value = state.modem.verbindungstest||'';
   document.getElementById('modem_notizen').value = state.modem.notizen||'';
+  try{ renderModemEmpfang(); renderReadoutChk(); }catch(e){}
 
   document.getElementById('maengelText').value = state.abschluss.maengel||'';
   document.getElementById('bemerkungText').value = state.abschluss.bemerkung||'';
@@ -2852,6 +2861,78 @@ function applyReadout(text){
 function normDeg(a){ a = ((a+180)%360+360)%360-180; return a; }
 function norm360(a){ return ((a%360)+360)%360; }
 
+
+/* ---------------- AUSLESUNG ÜBER DEN ZÄHLERWECHSEL ---------------- */
+function zOpenReader(){
+  try{ flushDraft(); }catch(e){}
+  const url = new URL('../zaehlerwechsel/?fuer=protokoll', location.href).href;
+  const w = window.open(url, '_blank');
+  if(!w) location.href = url;
+  zStatus('Zählerwechsel geöffnet – dort „Kopf auslesen“ tippen. Danach hierher zurückkehren.','ok');
+}
+function readoutClass(l){ return l==='ok' ? 'ok' : (l==='err' ? 'err' : (l==='warn' ? 'warn' : 'info')); }
+function renderReadoutChk(){
+  const card = document.getElementById('zChkCard'), box = document.getElementById('zChkBox'); if(!card || !box) return;
+  const ro = state.zaehler.readout;
+  if(!ro || !(ro.items||[]).length){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  box.innerHTML = ro.items.map(x=>'<div class="find '+(x.l==='ok'?'ok':(x.l==='info'?'info':'warn'))+'">'+(x.l==='ok'?'✓':(x.l==='info'?'ℹ':'⚠'))+' <b>'+esc(x.t)+'</b>'+(x.d?' – '+esc(x.d):'')+'</div>').join('')
+    + '<div class="hint" style="margin-top:6px">Auslesung vom '+esc(new Date(ro.t).toLocaleString('de-DE'))+'</div>';
+}
+function renderModemEmpfang(){
+  const el = document.getElementById('modem_empfang'); if(!el) return;
+  const e = state.modem.empfang;
+  if(!e || !e.text){ el.style.display = 'none'; return; }
+  el.style.display = ''; el.textContent = 'Empfang (Auslesung): '+e.text; el.className = 'status-line'+(e.warn?' err':'');
+}
+function readoutSec(){
+  const ro = state.zaehler.readout;
+  if(!ro || !(ro.items||[]).length || nrOn('§zn') && nrOn('§stand')) return '';
+  const mk = l=> l==='ok' ? '<td class="okc">in Ordnung</td>' : (l==='info' ? '<td>Information</td>' : '<td class="bad">Hinweis</td>');
+  return sec('Auslesung Zähler – Prüfungen', esc(new Date(ro.t).toLocaleString('de-DE')),
+    '<table><tr><th>Prüfpunkt</th><th>Ergebnis</th><th>Wert</th></tr>'+ro.items.map(x=>'<tr><td><b>'+esc(x.t)+'</b></td>'+mk(x.l)+'<td>'+esc(x.d||'')+'</td></tr>').join('')+'</table>');
+}
+function zImportReadout(){
+  let raw = null; try{ raw = localStorage.getItem('vibn_readout'); }catch(e){}
+  if(!raw || !state.vorgang) return false;
+  let o; try{ o = JSON.parse(raw); }catch(e){ return false; }
+  try{ localStorage.removeItem('vibn_readout'); }catch(e){}
+  const z = state.zaehler;
+  if(!o || !o.t || (z.readoutT && o.t<=z.readoutT)) return false;
+  z.readoutT = o.t;
+  if(o.meter){ z.z_nummer = String(o.meter); z.kandidaten = []; }
+  if(o.ident){ const code = String(o.ident).slice(1,4).toUpperCase(); z.hersteller = (MANUFACTURERS[code]||code)+' – '+String(o.ident).slice(1); }
+  const st = z.stand, V = o.vals||{};
+  [['ap','1.8.0'],['am','2.8.0'],['rp','3.8.0'],['rm','4.8.0']].forEach(([k,c])=>{ const n = V[c] ? obisNum(V[c].v) : null; if(n!=null) st[k] = fmtNum(n,4); });
+  st.zeit = new Date(o.t).toLocaleString('de-DE'); st.quelle = 'Auslesung (Zählerwechsel)';
+  if(hasFullReadout() && Array.isArray(o.ph)){
+    const mw = z.mw, fin = v=>v!=null && isFinite(v);
+    o.ph.slice(0,3).forEach((x,i)=>{
+      if(fin(x.U)) mw['u'+(i+1)] = fmtNum(x.U,2);
+      if(fin(x.I)) mw['i'+(i+1)] = fmtNum(x.I,2);
+      if(fin(x.phi)) mw['w'+(i+1)] = fmtNum(normDeg(x.phi),1);
+    });
+    if(o.ph.length>=3 && fin(o.ph[0].au) && fin(o.ph[1].au) && fin(o.ph[2].au)){
+      mw.uu12 = fmtNum(norm360(o.ph[0].au-o.ph[1].au),1); mw.uu13 = fmtNum(norm360(o.ph[0].au-o.ph[2].au),1);
+    }
+  }
+  const items = o.items||[];
+  z.readout = {t:o.t, items:items.filter(x=>x.t!=='Modem')};
+  const m = items.find(x=>x.t==='Modem');
+  if(o.mdm && o.mdm.rsrp!=null){
+    state.modem.empfang = {t:o.t, warn:/schwach/.test(o.mdm.rate||''), text:(o.mdm.sig||'RSRP')+' '+o.mdm.rsrp+' dBm ('+(o.mdm.rate||'–')+')'+(o.mdm.reg?' · '+o.mdm.reg:'')+(o.mdm.net?' · '+o.mdm.net:'')};
+  } else if(m){ state.modem.empfang = {t:o.t, warn:true, text:'Modem antwortet nicht'}; }
+  saveDraft();
+  try{ hydrateZaehlerPanel(); renderReadoutChk(); renderModemEmpfang(); }catch(e){}
+  try{ updateStepCompletionUI(); }catch(e){}
+  try{ const i = activePanels().findIndex(p=>p.id==='zaehler'); if(i>=0) showStepByIndex(i); }catch(e){}
+  zStatus('Ausgelesen'+(z.z_nummer?': Zähler '+z.z_nummer:'')+'.','ok');
+  return true;
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ try{ zImportReadout(); }catch(e){} } });
+window.addEventListener('focus', ()=>{ try{ zImportReadout(); }catch(e){} });
+window.addEventListener('storage', ev=>{ if(ev.key==='vibn_readout'){ try{ zImportReadout(); }catch(e){} } });
+
 function zApplyPaste(){ applyReadout(document.getElementById('z_paste').value); }
 
 /* ---- Transport: Web Bluetooth (BLE-UART) und Web Serial ---- */
@@ -2915,7 +2996,7 @@ async function iecDialog(send, getBuf, setBuf){
 
 /* ---- Felder, Anzeige, Analyse ---- */
 function bindZaehlerExtras(){
-  ['ap','am'].forEach(k=>{
+  ['ap','am','rp','rm'].forEach(k=>{
     const el = document.getElementById('zs_'+k);
     el.addEventListener('input', e=>{ state.zaehler.stand[k]=e.target.value; if(!state.zaehler.stand.zeit) state.zaehler.stand.zeit=new Date().toLocaleString('de-DE'); if(!state.zaehler.stand.quelle) state.zaehler.stand.quelle='Handeingabe'; saveDraft(); updateStepCompletionUI(); });
   });
@@ -2928,7 +3009,7 @@ function bindZaehlerExtras(){
 function hydrateZaehlerPanel(){
   const z = state.zaehler;
   document.getElementById('z_nummer').value = z.z_nummer||'';
-  ['ap','am'].forEach(k=>{ document.getElementById('zs_'+k).value = z.stand[k]||''; });
+  ['ap','am','rp','rm'].forEach(k=>{ document.getElementById('zs_'+k).value = z.stand[k]||''; });
   document.getElementById('zs_info').textContent = z.stand.zeit ? 'Stand vom '+z.stand.zeit+(z.stand.quelle?' · '+z.stand.quelle:'') : '';
   document.getElementById('z_hersteller').textContent = z.hersteller ? 'Zähler: '+z.hersteller : '';
   const chips = document.getElementById('z_chips');
@@ -2936,6 +3017,7 @@ function hydrateZaehlerPanel(){
   chips.querySelectorAll('.chip').forEach(ch=>{ ch.onclick=()=>{ z.z_nummer = z.kandidaten[+ch.dataset.i].val; document.getElementById('z_nummer').value=z.z_nummer; saveDraft(); updateStepCompletionUI(); }; });
   buildZeigerFields();
   renderZeiger();
+  try{ renderReadoutChk(); }catch(e){}
 }
 function buildZaehlerPanel(){
   buildIbnVCard();
@@ -3257,10 +3339,11 @@ function wandlerSecs(){
 function einbauSec(){
   const zOn = F('zn') && !nrOn('§zn'), sOn = F('stand') && !nrOn('§stand');
   if(!zOn && !sOn) return '';
-  const z = state.zaehler, st = z.stand;
+  const z = state.zaehler, st = z.stand, bl = sOn && (st.rp || st.rm);
   return sec('Einbaustände', esc(st.zeit||''),
-    '<table><tr>'+(zOn?'<th>Zähler</th>':'')+(sOn?'<th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th>':'')+'</tr>'
-    + '<tr>'+(zOn?'<td>'+esc(z.z_nummer||'–')+'</td>':'')+(sOn?'<td class="n">'+esc(st.ap||'–')+'</td><td class="n">'+esc(st.am||'–')+'</td>':'')+'</tr></table>');
+    '<table><tr>'+(zOn?'<th>Zähler</th>':'')+(sOn?'<th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th>':'')+(bl?'<th class="n">Blind 3.8.0 (kvarh)</th><th class="n">Blind 4.8.0 (kvarh)</th>':'')+'</tr>'
+    + '<tr>'+(zOn?'<td>'+esc(z.z_nummer||'–')+'</td>':'')+(sOn?'<td class="n">'+esc(st.ap||'–')+'</td><td class="n">'+esc(st.am||'–')+'</td>':'')+(bl?'<td class="n">'+esc(st.rp||'–')+'</td><td class="n">'+esc(st.rm||'–')+'</td>':'')+'</tr></table>')
+    + readoutSec();
 }
 function freSec(){
   if(!faeShown()) return '';
@@ -3406,7 +3489,7 @@ function internKacheln(){
     + tile('Bezug', s.bezug ? s.bezug+' kW' : '–')
     + tile('Einspeisung', s.einspeise ? s.einspeise+' kW' : '–')
     + tile('Zähler', z.z_nummer)
-    + (nrOn('§modem') ? '' : tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test))
+    + (nrOn('§modem') ? '' : tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test+(mod.empfang&&mod.empfang.text?' · '+mod.empfang.text:'')))
     + tile('Wandlerfaktor', hasWandlerAny() ? (wfEff()||'–') : '–')
     + tile('HarNES-Nr.', s.id);
 }
@@ -4611,7 +4694,7 @@ const _anlaufSec0 = anlaufSec;
 anlaufSec = function(){ return (fremdAktiv() ? sec('Fremder Messstellenbetreiber', '', '<div class="fine">'+esc(fremdText())+'</div>') : '') + _anlaufSec0(); };
 
 
-bootDraft().then(init);
+bootDraft().then(init).then(()=>{ try{ zImportReadout(); }catch(e){} });
 </script>
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>{
   const had = !!navigator.serviceWorker.controller; let reloaded = false;

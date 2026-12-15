@@ -1,6 +1,6 @@
 // Service Worker Zählerwechsel: Seite und Dateien kommen immer zuerst frisch vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages),
-// der Cache dient nur als Offline-Fallback. Bei Änderungen am Verfahren die Versionsnummer erhöhen (zaehlerwechsel-v2 -> -v3).
-const CACHE = 'zaehlerwechsel-v2';
+// der Cache dient nur als Offline-Fallback. Bei Änderungen am Verfahren die Versionsnummer erhöhen (zaehlerwechsel-v3 -> -v3).
+const CACHE = 'zaehlerwechsel-v3';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
