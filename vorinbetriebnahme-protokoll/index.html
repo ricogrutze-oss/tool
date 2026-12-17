@@ -448,7 +448,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="panel" id="panel-zaehler">
     <div class="card" id="ibnVCard" style="display:none"></div>
     <div class="card">
-      <h2>Zähler</h2>
+      <h2 id="zaehlerH2">Zähler</h2>
       <div id="zNrBox" data-nrkey="§zn">
       <label>Foto Zähler (Typenschild, Barcode wird gelesen)</label>
       <div id="zaehlerPhotos"></div>
@@ -513,6 +513,45 @@ header>div:first-child{max-width:calc(100% - 170px)}
       <div id="zeigerFind" style="margin-top:6px;"></div>
     </div>
 
+  </div>
+
+  <!-- VERGLEICHSZÄHLER (nur 110 kV) -->
+  <div class="panel" id="panel-vzaehler">
+    <div class="card" data-nrkey="§vzn">
+      <h2>Vergleichszähler</h2>
+      <label>Foto Vergleichszähler (Typenschild, Barcode wird gelesen)</label>
+      <div id="vzPhotos"></div>
+      <label style="margin-top:10px;">Zählernummer (aus Foto · Scan · Handeingabe)</label>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="vz_nummer" style="flex:1;">
+        <button class="btn btn-sm" onclick="startBarcodeScan('vz_nummer','status-vz-serial')">Scan</button>
+      </div>
+      <div class="status-line" id="status-vz-serial"></div>
+      <div class="hint" id="vz_hersteller"></div>
+      <h3>Auslesen mit Tastkopf</h3>
+      <button class="btn btn-primary btn-block" onclick="zOpenReader('vz')">Vergleichszähler auslesen (über Zählerauslesung)</button>
+      <div class="hint" style="margin:6px 0 0;">Zählerstände und Zeigerdiagramm kommen danach automatisch hierher zurück.</div>
+      <div class="status-line" id="vz_status"></div>
+    </div>
+    <div class="card" data-nrkey="§vzs">
+      <h2>Einbaustände Vergleichszähler</h2>
+      <div class="row">
+        <div><label>Bezug 1.8.0 (kWh)</label><input type="text" id="vs_ap" inputmode="decimal"></div>
+        <div><label>Einspeisung 2.8.0 (kWh)</label><input type="text" id="vs_am" inputmode="decimal"></div>
+      </div>
+      <div class="row">
+        <div><label>Blind 3.8.0 (kvarh)</label><input type="text" id="vs_rp" inputmode="decimal"></div>
+        <div><label>Blind 4.8.0 (kvarh)</label><input type="text" id="vs_rm" inputmode="decimal"></div>
+      </div>
+      <div class="status-line" id="vs_info"></div>
+    </div>
+    <div class="card" data-nrkey="§vzmw">
+      <h2>Zeigerdiagramm Vergleichszähler</h2>
+      <div class="hint" style="margin-top:0;">Werte aus der Auslesung oder von Hand eintragen. φ = Winkel zwischen Spannung und Strom je Phase.</div>
+      <div id="vzeigerFields" style="margin-top:10px;"></div>
+      <div id="vzeigerSvg" style="text-align:center; margin-top:12px;"></div>
+      <div id="vzeigerFind" style="margin-top:6px;"></div>
+    </div>
   </div>
 
   <!-- MODEM -->
@@ -732,7 +771,7 @@ header>div:first-child{max-width:calc(100% - 170px)}
   <div class="modal-box" role="dialog" aria-modal="true"><h2>Neue Anlage</h2><div class="hint" style="margin-top:0">Das aktuelle Protokoll wird automatisch im Verlauf gespeichert und lässt sich dort wieder öffnen.</div><div class="modal-actions"><button class="btn btn-primary btn-block" id="newEmpty">Leeres Protokoll starten</button><button class="btn btn-block" id="newVorl">Aus Vorlage starten</button><button class="btn btn-block" id="newCancel">Abbrechen</button></div></div>
 </div>
 <div class="modal" id="menuModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 68<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 61</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
+  <div class="modal-box" role="dialog" aria-modal="true"><h2>Einstellungen</h2><div class="hint" style="margin:0 0 6px">Vor-/Inbetriebnahme-Protokoll · Version 69<span id="saveBadge"></span></div><label style="margin-top:4px">Darstellung</label><div class="fm" id="themeSw"><span data-th="auto">System</span><span data-th="light">Hell</span><span data-th="dark">Dunkel</span></div><div class="modal-actions" style="margin-top:10px"><button class="btn btn-block" id="mnVorl">Vorlagen</button><button class="btn btn-block" id="mnAdr">Gespeicherte E-Mail-Adressen</button><button class="btn btn-block" id="mnRecip">E-Mail-Empfänger bearbeiten</button><div class="hint" style="text-align:center">Version 61</div><button class="btn btn-primary btn-block" id="mnClose">Schließen</button></div></div>
 </div>
 <div class="modal" id="vorlModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true"><div id="vorlBody"></div></div>
@@ -782,6 +821,7 @@ const state = {
   riso:{iL1:'',iL2:'',iL3:'',uL1:'',uL2:'',uL3:''},
   absicherung:{sicherung:'', sonstigesText:''},
   zaehler:{z_nummer:'', photos:[null,null], hersteller:'', kandidaten:[], stand:{ap:'',am:'',rp:'',rm:'',zeit:'',quelle:''}, mw:{u1:'',u2:'',u3:'',i1:'',i2:'',i3:'',w1:'',w2:'',w3:'',uu12:'',uu13:''}, zeiger:null},
+  vzaehler:{z_nummer:'', photos:[null,null], hersteller:'', stand:{ap:'',am:'',rp:'',rm:'',zeit:'',quelle:''}, mw:{u1:'',u2:'',u3:'',i1:'',i2:'',i3:'',w1:'',w2:'',w3:'',uu12:'',uu13:''}, zeiger:null},
   nachpruefung:{items:[], quelle:''},
   modem:{typ:'',sim:'',verbindungstest:'',notizen:'',photos:[null,null]},
   checklist:{},
@@ -789,10 +829,29 @@ const state = {
 };
 const LS_KEY = 'vibn_protokoll_draft_v2';
 function loadDraft(){ try{ const raw = window.__draftRaw || localStorage.getItem(LS_KEY); if(raw) Object.assign(state, JSON.parse(raw)); }catch(e){} }
+function vzEnsure(){
+  const v = state.vzaehler = state.vzaehler || {};
+  v.z_nummer = v.z_nummer||''; v.photos = v.photos||[null,null]; v.hersteller = v.hersteller||'';
+  v.stand = Object.assign({ap:'',am:'',rp:'',rm:'',zeit:'',quelle:''}, v.stand||{});
+  v.mw = Object.assign(Object.fromEntries(MW_KEYS.map(k=>[k,''])), v.mw||{});
+  return v;
+}
+function vzNeeded(){ return isPruefung() && state.ebene==='HS' && (F('zn')||F('stand')||F('mw')); }
+function vzOn(k){ return nrOn(k); }
+function zaehlerName(){ return state.ebene==='HS' ? 'Abrechnungszähler' : 'Zähler'; }
+function vzOffen(){
+  if(!vzNeeded()) return [];
+  const v = state.vzaehler, o = [];
+  if(F('zn') && !nrOn('§vzn') && !v.z_nummer) o.push('Vergleichszähler: Zählernummer fehlt');
+  if(F('stand') && !nrOn('§vzs') && !v.stand.ap) o.push('Vergleichszähler: Einbaustand (Wirkenergie Bezug) fehlt');
+  if(F('mw') && !nrOn('§vzmw') && isLive() && hasFullReadout()){ const zs=(v.zeiger||{}).status; if(zs==null||zs==='leer'||zs==='unvollstaendig') o.push('Vergleichszähler: Zeigerdiagramm unvollständig'); }
+  return o;
+}
 function ensureDefaults(){
   const z=state.zaehler; z.photos=z.photos||[null,null]; z.kandidaten=z.kandidaten||[];
   z.stand=Object.assign({ap:'',am:'',rp:'',rm:'',zeit:'',quelle:''}, z.stand||{});
   z.mw=Object.assign(Object.fromEntries(MW_KEYS.map(k=>[k,''])), z.mw||{});
+  vzEnsure();
   const a=state.abschluss; a.teil=a.teil||{}; a.frist=a.frist||''; a.bemerkung=a.bemerkung||''; a.maengelListe=a.maengelListe||[];
   state.nachpruefung=state.nachpruefung||{items:[],quelle:''}; state.nachpruefung.items=state.nachpruefung.items||[];
   if(state.vorgang===undefined) state.vorgang=null;
@@ -1199,6 +1258,7 @@ const PANEL_DEFS = [
   {id:'modem', label:'Modem', cond:()=> isPruefung() && F('modem')},
   {id:'uebs', label:'Übersetzung', cond:()=> uebsNeeded0()},
   {id:'zaehler', label:'Zähler', cond:()=> isPruefung() && (F('zn')||F('stand')||F('mw')||F('c_ui'))},
+  {id:'vzaehler', label:'Vergleichszähler', cond:()=> vzNeeded()},
   {id:'anlauf', label:'Anlaufprüfung', cond:()=> anlaufNeeded0()},
   {id:'fae', label:'FRE', cond:()=> faeNeeded0()},
   {id:'na', label:'NA-Schutz', cond:()=> naNeeded0()},
@@ -1218,7 +1278,7 @@ function renderStepNav(){
     const complete = isStepComplete(p.id);
     d.className = 'step' + (i===stepIndex?' active':'') + (complete?' complete':'');
     const fr = complete ? 1 : Math.min(.97, stepFrac(p.id));
-    d.innerHTML = '<span class="ring" style="--p:'+Math.round(fr*360)+'deg"><i>'+(complete?'✓':(i+1))+'</i></span><span class="lbl">'+esc(p.label)+'</span>';
+    d.innerHTML = '<span class="ring" style="--p:'+Math.round(fr*360)+'deg"><i>'+(complete?'✓':(i+1))+'</i></span><span class="lbl">'+esc(p.id==='zaehler' ? zaehlerName() : p.label)+'</span>';
     d.onclick = ()=>{ if(i<=stepIndex || (state.vorgang && state.ebene && state.messart)) showStepByIndex(i); };
     nav.appendChild(d);
   });
@@ -1254,6 +1314,7 @@ function showStepByIndex(i){
   if(panels[i].id==='riso') buildRisoFields();
   if(panels[i].id==='nach') buildNachList();
   if(panels[i].id==='zaehler') buildZaehlerPanel();
+  if(panels[i].id==='vzaehler') buildVzPanel();
   if(panels[i].id==='fae') buildFae();
   if(panels[i].id==='uebs') buildUebs();
   if(panels[i].id==='na') buildNa();
@@ -1289,6 +1350,7 @@ function stepFrac(id){   // Erledigungsgrad 0..1 eines Schritts (für den Ring)
     case 'ct': if(state.ct){ if(F('ct_data')) parts.push(b(state.ct.primaer&&state.ct.sekundaer)); if(F('ct_sn')) state.ct.phases.forEach(p=>parts.push(b(p.seriennummer||nrOn('§blk:ct-'+p.rid)))); if(wandlerHostPanelId()==='ct') addItems('wandler'); } break;
     case 'vt': if(state.vt){ parts.push(b(state.vt.primaer&&state.vt.sekundaer)); state.vt.phases.forEach(p=>parts.push(b(p.seriennummer||nrOn('§blk:vt-'+p.rid)))); if(wandlerHostPanelId()==='vt') addItems('wandler'); } break;
     case 'kombi': if(state.kombi){ parts.push(b(state.kombi.primaerA&&state.kombi.sekundaerA&&state.kombi.primaerV&&state.kombi.sekundaerV)); state.kombi.phases.forEach(p=>parts.push(b(p.seriennummer))); if(wandlerHostPanelId()==='kombi') addItems('wandler'); } break;
+    case 'vzaehler': { const v=state.vzaehler; if(F('zn')) parts.push(b(nrOn('§vzn')||v.z_nummer)); if(F('stand')) parts.push(b(nrOn('§vzs')||v.stand.ap)); if(F('mw')&&isLive()&&hasFullReadout()) parts.push(b(nrOn('§vzmw')||['ok','warn'].includes((v.zeiger||{}).status))); break; }
     case 'zaehler': if(F('zn')) parts.push(b(nrOn('§zn')||state.zaehler.z_nummer)); if(F('stand')) parts.push(b(nrOn('§stand')||state.zaehler.stand.ap)); addItems('zaehler'); break;
     case 'checkliste': addItems('checkliste'); break;
     case 'ende': if(absicherungVisible()) parts.push(b(state.absicherung.sicherung)); addItems('ende'); break;
@@ -1310,6 +1372,7 @@ function isStepComplete(id){
     case 'ct': return !!(state.ct && (!F('ct_data') || (state.ct.primaer && state.ct.sekundaer)) && (!F('ct_sn') || state.ct.phases.every(p=>p.seriennummer || nrOn('§blk:ct-'+p.rid)))) && (wandlerHostPanelId()!=='ct' || itemsDone('wandler'));
     case 'vt': return !!(state.vt && state.vt.primaer && state.vt.sekundaer && state.vt.phases.every(p=>p.seriennummer || nrOn('§blk:vt-'+p.rid))) && (wandlerHostPanelId()!=='vt' || itemsDone('wandler'));
     case 'kombi': return !!(state.kombi && state.kombi.primaerA && state.kombi.sekundaerA && state.kombi.primaerV && state.kombi.sekundaerV && state.kombi.phases.every(p=>p.seriennummer)) && (wandlerHostPanelId()!=='kombi' || itemsDone('wandler'));
+    case 'vzaehler': return vzOffen().length===0;
     case 'zaehler': return !!((!F('zn') || nrOn('§zn') || state.zaehler.z_nummer) && (!F('stand') || nrOn('§stand') || state.zaehler.stand.ap)) && itemsDone('zaehler');
     case 'anlauf': return nrOn('§anlauf') || anlEntf() || anlFehler()!=null;
     case 'uebs': return uebsComplete();
@@ -1444,6 +1507,8 @@ function hydrateForm(){
   document.getElementById('zaehlerPhotos').innerHTML = twoPhotoRowHtml('zaehler');
   document.getElementById('modemPhotos').innerHTML = onePhotoRowHtml('modem');
   bindTwoPhotoSlots('zaehler', state.zaehler, 'z_nummer', 'status-zaehler-serial');
+  document.getElementById('vzPhotos').innerHTML = twoPhotoRowHtml('vz');
+  bindTwoPhotoSlots('vz', state.vzaehler, 'vz_nummer', 'status-vz-serial');
   bindOnePhotoSlot('modem', state.modem, 'modem_sim', 'status-modem-serial');
 }
 
@@ -2472,6 +2537,7 @@ function buildPhotoGallery(){
   let html = '';
   if(state.zaehler.photos[0]) html += photoTile(state.zaehler.photos[0], 'Zähler 1');
   if(state.zaehler.photos[1]) html += photoTile(state.zaehler.photos[1], 'Zähler 2');
+  if(vzNeeded()) (state.vzaehler.photos||[]).forEach((p,i)=>{ if(p) html += photoTile(p, 'Vergleichszähler '+(i+1)); });
   if(state.modem.photos[0]) html += photoTile(state.modem.photos[0], 'Modem');
   (state.ct?state.ct.phases:[]).forEach(p=>{
     if(p.photos[0]) html += photoTile(p.photos[0], p.label+' 1');
@@ -2595,6 +2661,7 @@ function gatherOffenRaw(){   // fehlende Eingaben des Prüfers (keine Mängel de
       if(g.inp && hasBuerde() && !computeBuerdeErgebnis(g.soll, g.gem)) o.push(g.label+': Bürdemessung fehlt');
     });
     if(risoInput()) ['iL1','iL2','iL3','uL1','uL2','uL3'].forEach(k=>{ if(parseNum(state.riso[k])==null) o.push('Riso '+k.replace('iL','Strom L').replace('uL','Spannung L')+' fehlt'); });
+    vzOffen().forEach(x=>o.push(x));
     if(F('zn') && !nrOn('§zn') && !state.zaehler.z_nummer) o.push('Zählernummer fehlt');
     if(F('stand') && !nrOn('§stand') && !state.zaehler.stand.ap) o.push('Einbaustand (Wirkenergie Bezug) fehlt');
     if(anlaufNeeded() && !anlEntf() && anlFehler()==null) o.push('Anlaufprüfung: Fehler in % fehlt');
@@ -2863,8 +2930,9 @@ function norm360(a){ return ((a%360)+360)%360; }
 
 
 /* ---------------- AUSLESUNG ÜBER DEN ZÄHLERWECHSEL ---------------- */
-function zOpenReader(){
+function zOpenReader(ziel){
   try{ flushDraft(); }catch(e){}
+  try{ if(ziel==='vz') localStorage.setItem('vibn_readout_ziel','vz'); else localStorage.removeItem('vibn_readout_ziel'); }catch(e){}
   const url = new URL('../zaehlerauslesung/?fuer=protokoll', location.href).href;
   const w = window.open(url, '_blank');
   if(!w) location.href = url;
@@ -2896,11 +2964,12 @@ function zImportReadout(){
   let raw = null; try{ raw = localStorage.getItem('vibn_readout'); }catch(e){}
   if(!raw || !state.vorgang) return false;
   let o; try{ o = JSON.parse(raw); }catch(e){ return false; }
-  try{ localStorage.removeItem('vibn_readout'); }catch(e){}
-  const z = state.zaehler;
+  let ziel = ''; try{ ziel = localStorage.getItem('vibn_readout_ziel')||''; localStorage.removeItem('vibn_readout'); localStorage.removeItem('vibn_readout_ziel'); }catch(e){}
+  const VZ = ziel==='vz' && vzNeeded();
+  const z = VZ ? vzEnsure() : state.zaehler;
   if(!o || !o.t || (z.readoutT && o.t<=z.readoutT)) return false;
   z.readoutT = o.t;
-  if(o.meter){ z.z_nummer = String(o.meter); z.kandidaten = []; }
+  if(o.meter){ z.z_nummer = String(o.meter); if(!VZ) z.kandidaten = []; }
   if(o.ident){ const code = String(o.ident).slice(1,4).toUpperCase(); z.hersteller = (MANUFACTURERS[code]||code)+' – '+String(o.ident).slice(1); }
   const st = z.stand, V = o.vals||{};
   [['ap','1.8.0'],['am','2.8.0'],['rp','3.8.0'],['rm','4.8.0']].forEach(([k,c])=>{ const n = V[c] ? obisNum(V[c].v) : null; if(n!=null) st[k] = fmtNum(n,4); });
@@ -2915,6 +2984,12 @@ function zImportReadout(){
     if(o.ph.length>=3 && fin(o.ph[0].au) && fin(o.ph[1].au) && fin(o.ph[2].au)){
       mw.uu12 = fmtNum(norm360(o.ph[0].au-o.ph[1].au),1); mw.uu13 = fmtNum(norm360(o.ph[0].au-o.ph[2].au),1);
     }
+  }
+  if(VZ){
+    saveDraft();
+    try{ hydrateVzPanel(); updateStepCompletionUI(); const i = activePanels().findIndex(p=>p.id==='vzaehler'); if(i>=0) showStepByIndex(i); }catch(e){}
+    const se = document.getElementById('vz_status'); if(se){ se.textContent = 'Ausgelesen'+(z.z_nummer?': Zähler '+z.z_nummer:'')+'.'; se.className='status-line ok'; }
+    return true;
   }
   const items = o.items||[];
   z.readout = {t:o.t, items:items.filter(x=>x.t!=='Modem')};
@@ -2995,7 +3070,28 @@ async function iecDialog(send, getBuf, setBuf){
 }
 
 /* ---- Felder, Anzeige, Analyse ---- */
+function bindVzExtras(){
+  const v = state.vzaehler;
+  document.getElementById('vz_nummer').addEventListener('input', e=>{ v.z_nummer=e.target.value; saveDraft(); updateStepCompletionUI(); });
+  ['ap','am','rp','rm'].forEach(k=>{
+    document.getElementById('vs_'+k).addEventListener('input', e=>{ v.stand[k]=e.target.value; if(!v.stand.zeit) v.stand.zeit=new Date().toLocaleString('de-DE'); if(!v.stand.quelle) v.stand.quelle='Handeingabe'; saveDraft(); updateStepCompletionUI(); });
+  });
+}
+function hydrateVzPanel(){
+  const v = state.vzaehler;
+  document.getElementById('vz_nummer').value = v.z_nummer||'';
+  ['ap','am','rp','rm'].forEach(k=>{ document.getElementById('vs_'+k).value = v.stand[k]||''; });
+  document.getElementById('vs_info').textContent = v.stand.zeit ? 'Stand vom '+v.stand.zeit+(v.stand.quelle?' · '+v.stand.quelle:'') : '';
+  document.getElementById('vz_hersteller').textContent = v.hersteller ? 'Zähler: '+v.hersteller : '';
+  buildZeigerFields(true); renderZeiger(true);
+}
+function buildVzPanel(){
+  const full = isLive() && hasFullReadout() && F('mw');
+  document.getElementById('vzeigerFields').closest('.card').style.display = full ? '' : 'none';
+  hydrateVzPanel();
+}
 function bindZaehlerExtras(){
+  bindVzExtras();
   ['ap','am','rp','rm'].forEach(k=>{
     const el = document.getElementById('zs_'+k);
     el.addEventListener('input', e=>{ state.zaehler.stand[k]=e.target.value; if(!state.zaehler.stand.zeit) state.zaehler.stand.zeit=new Date().toLocaleString('de-DE'); if(!state.zaehler.stand.quelle) state.zaehler.stand.quelle='Handeingabe'; saveDraft(); updateStepCompletionUI(); });
@@ -3021,6 +3117,7 @@ function hydrateZaehlerPanel(){
 }
 function buildZaehlerPanel(){
   buildIbnVCard();
+  document.getElementById('zaehlerH2').textContent = zaehlerName();
   const voll = hasFullReadout();
   document.getElementById('zeigerCard').style.display = (isLive() && voll && F('mw')) ? '' : 'none';
   document.getElementById('standCard').style.display = F('stand') ? '' : 'none';
@@ -3030,22 +3127,22 @@ function buildZaehlerPanel(){
   hydrateZaehlerPanel();
   wfBoxRefresh();
 }
-function buildZeigerFields(){
-  const mw = state.zaehler.mw;
-  const row = (lbl, pre, unit)=>`<div class="rl">${lbl}</div>` + [1,2,3].map(i=>`<input type="text" inputmode="decimal" id="zm_${pre}${i}" value="${mw[pre+i]||''}" placeholder="${unit}">`).join('');
-  document.getElementById('zeigerFields').innerHTML =
+function buildZeigerFields(vz){
+  const mw = (vz?state.vzaehler:state.zaehler).mw, P = vz?'vm_':'zm_';
+  const row = (lbl, pre, unit)=>`<div class="rl">${lbl}</div>` + [1,2,3].map(i=>`<input type="text" inputmode="decimal" id="${P}${pre}${i}" value="${mw[pre+i]||''}" placeholder="${unit}">`).join('');
+  document.getElementById(vz?'vzeigerFields':'zeigerFields').innerHTML =
     `<div class="grid3"><div></div><div class="hd">L1</div><div class="hd">L2</div><div class="hd">L3</div>`
     + row('U (V)','u','V') + row('I (A)','i','A') + row('φ U–I','w','°') + `</div>`
-    + `<div class="row" style="margin-top:10px;"><div><label>Winkel U1–U2 (°, optional)</label><input type="text" inputmode="decimal" id="zm_uu12" value="${mw.uu12||''}" placeholder="120"></div>`
-    + `<div><label>Winkel U1–U3 (°, optional)</label><input type="text" inputmode="decimal" id="zm_uu13" value="${mw.uu13||''}" placeholder="240"></div></div>`;
+    + `<div class="row" style="margin-top:10px;"><div><label>Winkel U1–U2 (°, optional)</label><input type="text" inputmode="decimal" id="${P}uu12" value="${mw.uu12||''}" placeholder="120"></div>`
+    + `<div><label>Winkel U1–U3 (°, optional)</label><input type="text" inputmode="decimal" id="${P}uu13" value="${mw.uu13||''}" placeholder="240"></div></div>`;
   MW_KEYS.forEach(k=>{
-    const el = document.getElementById('zm_'+k); if(!el) return;
-    el.addEventListener('input', e=>{ mw[k]=e.target.value; saveDraft(); renderZeiger(); updateStepCompletionUI(); });
+    const el = document.getElementById(P+k); if(!el) return;
+    el.addEventListener('input', e=>{ mw[k]=e.target.value; saveDraft(); renderZeiger(vz); updateStepCompletionUI(); });
   });
 }
 
-function analyseZeiger(){
-  const mw = state.zaehler.mw, n = k=>parseNum(mw[k]);
+function analyseZeiger(vz){
+  const mw = (vz?state.vzaehler:state.zaehler).mw, n = k=>parseNum(mw[k]);
   const U=[n('u1'),n('u2'),n('u3')], I=[n('i1'),n('i2'),n('i3')], W=[n('w1'),n('w2'),n('w3')];
   const all = [...U,...I,...W];
   if(!all.some(v=>v!=null)) return {status:'leer', findings:[]};
@@ -3087,8 +3184,8 @@ function analyseZeiger(){
 }
 
 // Zeigerdiagramm als SVG: Spannungen durchgezogen, Ströme gestrichelt; φ positiv = Strom eilt nach
-function zeigerSvg(size, mono){
-  const mw = state.zaehler.mw, n = k=>parseNum(mw[k]);
+function zeigerSvg(size, mono, vz){
+  const mw = (vz?state.vzaehler:state.zaehler).mw, n = k=>parseNum(mw[k]);
   const U=[n('u1'),n('u2'),n('u3')], I=[n('i1'),n('i2'),n('i3')], W=[n('w1'),n('w2'),n('w3')];
   const R=size/2-18, cx=size/2, cy=size/2;
   const col = mono ? ['#000','#000','#000'] : ['#8b5a2b','#222','#8a8a8a'];
@@ -3106,15 +3203,16 @@ function zeigerSvg(size, mono){
   }
   return s+'</svg>';
 }
-function renderZeiger(){
-  const box = document.getElementById('zeigerSvg'); if(!box) return;
-  const res = analyseZeiger();
-  state.zaehler.zeiger = {status:res.status, findings:res.findings};
+function renderZeiger(vz){
+  const box = document.getElementById(vz?'vzeigerSvg':'zeigerSvg'); if(!box) return;
+  const res = analyseZeiger(vz);
+  (vz?state.vzaehler:state.zaehler).zeiger = {status:res.status, findings:res.findings};
   const hasData = res.status!=='leer';
-  box.innerHTML = hasData ? zeigerSvg(240,false) : '';
-  document.getElementById('zeigerFind').innerHTML = res.findings.map(x=>`<div class="find ${x.level}">${x.level==='ok'?'✓':x.level==='warn'?'⚠':'ℹ'} ${x.text}</div>`).join('')
+  box.innerHTML = hasData ? zeigerSvg(240,false,vz) : '';
+  document.getElementById(vz?'vzeigerFind':'zeigerFind').innerHTML = res.findings.map(x=>`<div class="find ${x.level}">${x.level==='ok'?'✓':x.level==='warn'?'⚠':'ℹ'} ${x.text}</div>`).join('')
     + (res.status==='unvollstaendig' ? '<div class="find info">Noch nicht alle Werte eingetragen.</div>' : '');
   // Checklistenpunkt „Zeigerdiagramm plausibel“ automatisch nachführen
+  if(vz){ saveDraft(); return; }
   if(isLive() && (res.status==='ok' || res.status==='warn')){
     const c = state.checklist.s_vektor || (state.checklist.s_vektor={checked:false,note:''});
     c.checked = res.status==='ok'; c.nein = res.status==='warn';
@@ -3290,7 +3388,8 @@ function ratioText(g){ return (g && g.primaer && g.sekundaer) ? g.primaer+'/'+g.
 function collectPhotos(){
   const out = [];
   const add = (src,label)=>{ if(src) out.push({src:src,label:label}); };
-  if(!nrOn('§zn')) (state.zaehler.photos||[]).forEach((p,i)=>add(p,'Zähler '+(i+1)));
+  if(!nrOn('§zn')) (state.zaehler.photos||[]).forEach((p,i)=>add(p,zaehlerName()+' '+(i+1)));
+  if(vzNeeded() && !nrOn('§vzn')) (state.vzaehler.photos||[]).forEach((p,i)=>add(p,'Vergleichszähler '+(i+1)));
   if(anlaufNeeded() && state.anlauf) add(state.anlauf.photo,'Anlaufprüfung Prüfzähler');
   if(!nrOn('§modem')) (state.modem.photos||[]).forEach(p=>add(p,'Modem'));
   const grp = g=> g && g.phases.forEach(p=>{ (p.photos||[]).forEach((ph,i)=>add(ph,p.label+' – Typenschild '+(i+1))); if(hasBuerde()) add(p.buerdePhoto,p.label+' – Bürdemessung'); });
@@ -3338,7 +3437,15 @@ function wandlerSecs(){
 }
 function einbauSec(){
   const zOn = F('zn') && !nrOn('§zn'), sOn = F('stand') && !nrOn('§stand');
-  if(!zOn && !sOn) return '';
+  const vOn = vzNeeded() && !(nrOn('§vzn') && nrOn('§vzs'));
+  if(!zOn && !sOn && !vOn) return '';
+  if(vOn){
+    const v = state.vzaehler, vz = F('zn') && !nrOn('§vzn'), vs = F('stand') && !nrOn('§vzs');
+    const rowOf = (name, z0, zon, son)=>{ const st=z0.stand; return '<tr><td>'+esc(name)+'</td>'+(zon?'<td>'+esc(z0.z_nummer||'–')+'</td>':'<td>–</td>')+(son?'<td class="n">'+esc(st.ap||'–')+'</td><td class="n">'+esc(st.am||'–')+'</td><td class="n">'+esc(st.rp||'–')+'</td><td class="n">'+esc(st.rm||'–')+'</td>':'<td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">–</td>')+'</tr>'; };
+    return sec('Einbaustände', esc(state.zaehler.stand.zeit||v.stand.zeit||''),
+      '<table><tr><th>Zähler</th><th>Nummer</th><th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th><th class="n">Blind 3.8.0 (kvarh)</th><th class="n">Blind 4.8.0 (kvarh)</th></tr>'
+      + rowOf('Abrechnungszähler', state.zaehler, zOn, sOn) + rowOf('Vergleichszähler', v, vz, vs) + '</table>');
+  }
   const z = state.zaehler, st = z.stand, bl = sOn && (st.rp || st.rm);
   return sec('Einbaustände', esc(st.zeit||''),
     '<table><tr>'+(zOn?'<th>Zähler</th>':'')+(sOn?'<th class="n">Bezug 1.8.0 (kWh)</th><th class="n">Einspeisung 2.8.0 (kWh)</th>':'')+(bl?'<th class="n">Blind 3.8.0 (kvarh)</th><th class="n">Blind 4.8.0 (kvarh)</th>':'')+'</tr>'
@@ -3358,16 +3465,18 @@ function freSec(){
   }
   return sec('Einspeisemanagement (FRE)', '', h);
 }
-function auslSec(){
-  if(!isLive() || !hasFullReadout() || !F('mw') || nrOn('§mw')) return '';
-  const res = state.zaehler.zeiger || {status:'leer',findings:[]};
+function auslSec(vz){
+  if(!isLive() || !hasFullReadout() || !F('mw') || nrOn(vz?'§vzmw':'§mw')) return '';
+  if(vz && !vzNeeded()) return '';
+  const Z = vz ? state.vzaehler : state.zaehler;
+  const res = Z.zeiger || {status:'leer',findings:[]};
   if(res.status==='leer') return '';
-  const mw = state.zaehler.mw, warns = (res.findings||[]).filter(f=>f.level==='warn');
+  const mw = Z.mw, warns = (res.findings||[]).filter(f=>f.level==='warn');
   const tab = '<table><tr><th></th><th class="n">U (V)</th><th class="n">I (A)</th><th class="n">φ U–I (°)</th></tr>'
     + [1,2,3].map(i=>'<tr><td>L'+i+'</td><td class="n">'+esc(mw['u'+i]||'–')+'</td><td class="n">'+esc(mw['i'+i]||'–')+'</td><td class="n">'+esc(mw['w'+i]||'–')+'</td></tr>').join('')+'</table>';
   const winkel = (mw.uu12||mw.uu13) ? ' · U1–U2 '+esc(mw.uu12||'–')+'° · U1–U3 '+esc(mw.uu13||'–')+'°' : '';
-  return sec('Zählerauslesung (RLM)', esc(state.zaehler.stand.zeit||''),
-    '<div style="display:flex;gap:8px;align-items:center"><div style="width:84px;flex:none">'+zeigerSvg(84,false)+'</div><div style="flex:1;min-width:0">'+tab+'</div></div>'
+  return sec('Zählerauslesung '+(vz?'Vergleichszähler':(vzNeeded()?'Abrechnungszähler':''))+' (RLM)', esc(Z.stand.zeit||''),
+    '<div style="display:flex;gap:8px;align-items:center"><div style="width:84px;flex:none">'+zeigerSvg(84,false,vz)+'</div><div style="flex:1;min-width:0">'+tab+'</div></div>'
     + '<div class="fine">'+(warns.length ? warns.map(f=>'<span class="bad">⚠ '+esc(f.text)+'</span>').join('<br>') : 'Zeigerdiagramm plausibel')+winkel+'</div>');
 }
 function maengelKeyMap(r){ const m = {}; r.maengel.forEach(x=>{ if(x.key && x.key.indexOf('chk:')===0) m[x.key.slice(4)] = x.cls; }); return m; }
@@ -3487,7 +3596,8 @@ function internKacheln(){
   return tile('Spannungsebene', ebeneText())
     + tile('Bezug', s.bezug ? s.bezug+' kW' : '–')
     + tile('Einspeisung', s.einspeise ? s.einspeise+' kW' : '–')
-    + tile('Zähler', z.z_nummer)
+    + tile(zaehlerName(), z.z_nummer)
+    + (vzNeeded() && !nrOn('§vzn') ? tile('Vergleichszähler', state.vzaehler.z_nummer) : '')
     + (nrOn('§modem') ? '' : tile('Modem / SMGW', mod.keins ? 'kein Modem vorhanden' : (mod.sim||'–')+test+(mod.empfang&&mod.empfang.text?' · '+mod.empfang.text:'')))
     + tile('Wandlerfaktor', hasWandlerAny() ? (wfEff()||'–') : '–')
     + tile('HarNES-Nr.', s.id);
@@ -3510,7 +3620,7 @@ function buildInternalHtml(){
   const sub = 'Zähleranlage'+(hasFullReadout()?' · RLM':'');
   let body = '';
   if(showNach()) body += nachSec();
-  body += einbauSec() + wandlerSecs() + uebsSec() + spSec() + anlaufSec() + g2(freSec(), auslSec()) + checklistSec(r);
+  body += einbauSec() + wandlerSecs() + uebsSec() + spSec() + anlaufSec() + g2(freSec(), auslSec()) + (vzNeeded() ? auslSec(true) : '') + checklistSec(r);
   body += festSec(r);
   const rechts = state.ebene==='NS' ? 'Bewertung nach „Bewertung je Komponente“ (Stand 01.11.2026)' : 'MS/HS: ohne Bewertungsmatrix – jeder Mangel verhindert die Inbetriebsetzung'+(state.vorgang==='bestand'?' (Bestand: Mängelkarte mit Frist)':'');
   const str = [s.strasse,s.hausnr].filter(Boolean).join(' ');
