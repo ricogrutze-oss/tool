@@ -188,7 +188,7 @@ button.b{font:inherit;border:1px solid var(--line);background:var(--chip);color:
 </head>
 <body>
 <header class="igHd">
-  <h1>PWS-Auslese<small>PWS per USB · Stand 21.12. 14:15</small></h1>
+  <h1>PWS-Auslese<small>PWS per USB · Stand 21.12. 14:50</small></h1>
   <span class="pill" id="connPill">getrennt</span>
   <button class="igBtn themeBtn" title="Ansicht wechseln"></button>
   <button class="igBtn" id="setBtn" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
@@ -512,7 +512,7 @@ function drawVec(cv,U,I,aU,aI){const g=cv.getContext('2d'),W=cv.width,c=W/2,r=W*
   g.beginPath();g.moveTo(c-r-14,c);g.lineTo(c+r+14,c);g.moveTo(c,c-r-14);g.lineTo(c,c+r+14);g.stroke();
   g.fillStyle=getCss('--axtxt');g.font='22px sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillText('P+ Q+',c+r*0.78,c-r*0.86);g.fillText('P− Q+',c-r*0.78,c-r*0.86);g.fillText('P+ Q−',c+r*0.78,c+r*0.86);g.fillText('P− Q−',c-r*0.78,c+r*0.86);
-  g.font='20px sans-serif';g.textAlign='left';g.fillText('+90°',c+10,c-r-12);g.fillText('−90°',c+10,c+r+14);g.fillText('0°',c+r+18,c-14);g.textAlign='right';g.fillText('±180°',c-r-18,c-14);
+  g.font='20px sans-serif';g.textAlign='left';g.fillText('+90°',c+10,c-r-12);g.fillText('−90°',c+10,c+r+14);g.fillText('0°',c+r+18,c-14);g.fillText('±180°',c-r+6,c-14);
   if(aU[0]==null){g.textAlign='center';g.font='24px sans-serif';g.fillText('keine Winkel',c,c+40);return;}
   const um=Math.max(...U.map(v=>v||0))||1,im=Math.max(...I.map(v=>v||0))||1;
   const arrow=(ang,len,col,dash,lab)=>{const a=(90+nrm(ang-aU[0]))*Math.PI/180,x=c+Math.cos(a)*len,y=c-Math.sin(a)*len;
@@ -553,22 +553,37 @@ function exportImg(){
   const now=usb.lastFullT&&!demo.on?usb.lastFullT:new Date();
   g.font=F(20);g.textAlign='right';g.fillText(now.toLocaleDateString('de-DE')+'  '+now.toLocaleTimeString('de-DE'),W-M,y);
   y+=34;g.textAlign='left';g.fillStyle=mut;g.font=F(19);
-  g.fillText((demo.on?'DEMO · ':'')+'Gerät: '+(usb.id||(demo.on?'Demo':'PWS 2.3'))+'   ·   Wandler: '+$('ctp').value+'/'+$('cts').value+' A, '+$('vtp').value+' kV/'+$('vts').value+' V',M,y);
+  g.fillText((demo.on?'DEMO · ':'')+'Gerät: '+(usb.id||(demo.on?'Demo':'PWS 2.3'))+'   ·   Wandler: '+$('ctp').value+'/'+$('cts').value+' A, '+(Math.abs((kUI().ku||0)-1)<1e-6?'Spannung direkt':$('vtp').value+' kV/'+$('vts').value+' V'),M,y);
+  {const k=kUI(),f=v=>fmt(v,v<10?2:0),dir=Math.abs((k.ku||0)-1)<1e-6;y+=30;g.fillStyle=ink;g.font=F(19,1);
+    g.fillText('Übersetzung:  Strom × '+f(k.ki)+'   ·   Spannung '+(dir?'direkt (× 1)':'× '+f(k.ku))+'   ·   Leistung × '+f(k.ku*k.ki),M,y);}
   y+=14;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=36;
-  // zwei Tabellen: primär | sekundär
-  const colW=(W-2*M-40)/2,cols=[0.34,0.22,0.22,0.22],L=[getCss('--L1'),getCss('--L2'),getCss('--L3')],Lt=['rgba(245,190,0,.16)','rgba(31,157,85,.13)','rgba(139,63,198,.13)'];
-  const table=(x0,title,v)=>{let yy=y;const {R,sum}=mvRows(o,v);g.fillStyle=ink;g.font=F(22,1);g.textAlign='left';g.fillText(title,x0,yy);yy+=14;
-    const rh=36,xs=[x0];cols.forEach((c,i)=>xs.push(xs[i]+c*colW));
-    const rowBg=(yy)=>{for(let i=0;i<3;i++){g.fillStyle=Lt[i];g.fillRect(xs[i+1],yy,xs[i+2]-xs[i+1],rh);}};
-    rowBg(yy);g.font=F(20,1);['L1','L2','L3'].forEach((t,i)=>{g.fillStyle=L[i];g.textAlign='right';g.fillText(t,xs[i+2]-10,yy+25);});
-    yy+=rh;g.strokeStyle=line;g.lineWidth=1;
-    for(const r of R){rowBg(yy);g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
-      g.fillStyle=mut;g.font=F(19);g.textAlign='left';g.fillText(r.lab,x0+6,yy+25);
-      g.fillStyle=ink;g.font=F(20);g.textAlign='right';r.a.forEach((t,i)=>g.fillText(t,xs[i+2]-10,yy+25));yy+=rh;}
-    g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
-    g.fillStyle=ink;g.font=F(18,1);g.textAlign='left';const sl=wrapText(g,'Σ  '+sum,colW-12);sl.forEach((t,i)=>g.fillText(t,x0+6,yy+26+i*24));yy+=14+sl.length*24+8;
-    return yy;};
-  const y1=table(M,'Primär','prim'),y2=table(M+colW+40,'Sekundär','sek');y=Math.max(y1,y2)+20;
+  // eine Tabelle: Primärwert groß, Sekundärwert klein in Klammern (entfällt, wenn kein Wandler dazwischen ist)
+  const L=[getCss('--L1'),getCss('--L2'),getCss('--L3')],Lt=['rgba(245,190,0,.16)','rgba(31,157,85,.13)','rgba(139,63,198,.13)'];
+  const {ku,ki}=kUI(),one=x=>!(x>0)||Math.abs(x-1)<1e-6,uDirect=one(ku);
+  const TR=[];
+  const q=(lab,k,kind,uP,dP,divP,uS,dS,showS)=>TR.push({lab,c:[0,1,2].map(i=>{const x=(o[k]||[])[i];if(x==null||!isFinite(x))return{p:'–'};
+      const cv=conv(kind,x);return{p:fmt(cv.prim/divP,dP)+' '+uP,s:showS?fmt(cv.sek,dS)+' '+uS:null};})});
+  q('U','EA','U',uDirect?'V':'kV',uDirect?2:3,uDirect?1:1000,'V',2,!uDirect);
+  q('I','E@','I','A',2,1,'A',4,!one(ki));
+  const pS=!one(ku*ki);
+  q('P','EB','P','kW',2,1000,'W',2,pS);q('Q','EC','P','kvar',2,1000,'var',2,pS);q('S','ED','P','kVA',2,1000,'VA',2,pS);
+  TR.push({lab:'φ',c:[0,1,2].map(i=>{const x=(o.EH||[])[i];return{p:x==null?'–':fmt(x,1)+'°'};})});
+  TR.push({lab:'cos φ',c:[0,1,2].map(i=>{const p=(o.EB||[])[i],sv=(o.ED||[])[i];return{p:p!=null&&sv?fmt(p/sv,3):'–'};})});
+  const xs=[M,M+260];const tw=(W-2*M-260)/3;for(let i=1;i<=3;i++)xs.push(xs[1]+i*tw);
+  const rh=40;
+  const rowBg=yy=>{for(let i=0;i<3;i++){g.fillStyle=Lt[i];g.fillRect(xs[i+1],yy,tw,rh);}};
+  rowBg(y);g.font=F(21,1);['L1','L2','L3'].forEach((t,i)=>{g.fillStyle=L[i];g.textAlign='right';g.fillText(t,xs[i+2]-12,y+27);});
+  g.fillStyle=mut;g.font=F(15);g.textAlign='left';g.fillText('primär (sekundär)',M+6,y+27);
+  y+=rh;g.strokeStyle=line;g.lineWidth=1;
+  for(const r of TR){rowBg(y);g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();
+    g.fillStyle=mut;g.font=F(19);g.textAlign='left';g.fillText(r.lab,M+6,y+27);
+    r.c.forEach((c,i)=>{const xr=xs[i+2]-12;g.textAlign='right';
+      if(c.s!=null){g.font=F(15);g.fillStyle=mut;const st='('+c.s+')';g.fillText(st,xr,y+27);const w=g.measureText(st).width+8;g.font=F(21);g.fillStyle=ink;g.fillText(c.p,xr-w,y+27);}
+      else{g.font=F(21);g.fillStyle=ink;g.fillText(c.p,xr,y+27);}});
+    y+=rh;}
+  g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();
+  {const tot=(k,uP,uS)=>{const x=(o[k]||[])[0];if(x==null)return'–';const cv=conv('P',x);return fmt(cv.prim/1000,2)+' '+uP+(pS?' ('+fmt(cv.sek,2)+' '+uS+')':'');};
+    g.fillStyle=ink;g.font=F(19,1);g.textAlign='left';g.fillText('Σ   P '+tot('EE','kW','W')+'   ·   Q '+tot('EF','kvar','var')+'   ·   S '+tot('EG','kVA','VA'),M+6,y+30);y+=70;}
   // Winkel / f
   g.fillStyle=mut;g.font=F(19);g.textAlign='left';
   const ar=angRows(o);g.fillText(ar.map(r=>r.lab+': '+r.a.join(' / ')).join('     ')+'     f = '+fmt((o.EL||[])[0],3)+' Hz',M,y);y+=18;
@@ -597,8 +612,7 @@ function exportImg(){
     const it=errItems(i),per=4,bw=(W-2*M-(per-1)*12)/per;
     it.forEach(([k,v],n)=>{const col=n%per,row=Math.floor(n/per),x=M+col*(bw+12),yy=y+row*76;g.fillStyle='#f2f2f2';g.fillRect(x,yy,bw,64);g.fillStyle=mut;g.font=F(15);g.fillText(k,x+12,yy+22);g.fillStyle=ink;g.font=F(22,1);g.fillText(v,x+12,yy+50);});
     y+=Math.ceil(it.length/per)*76+10;}
-  y+=10;g.strokeStyle=line;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=28;
-  g.fillStyle=mut;g.font=F(15);g.fillText('Erstellt mit PWS-Auslese (Toolbox) · Momentaufnahme der PWS-Messwerte, kein eichrechtlicher Nachweis',M,y);y+=M;
+  y+=M-10;
   root.setAttribute('data-theme',prevTheme||'dark');cssCache={};if(window.toolboxTheme)toolboxTheme.apply();if(liveLast)liveRender(liveLast);
   const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y);const og=out.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,out.height);og.drawImage(cv,0,0);
   const url=out.toDataURL('image/jpeg',0.92),a=document.createElement('a');a.href=url;a.download='PWS_Messwerte_'+stamp()+'.jpg';document.body.appendChild(a);a.click();a.remove();

@@ -1,6 +1,6 @@
 // Network-First: immer zuerst die aktuelle Version vom Server (ohne den 10-Minuten-Zwischenspeicher von GitHub Pages), Cache nur als Offline-Fallback.
-// Bei größeren Änderungen die Versionsnummer erhöhen (pws-auslese-v1 -> pws-auslese-v2).
-const CACHE = 'pws-auslese-v1';
+// Bei größeren Änderungen die Versionsnummer erhöhen (pws-auslese-v2 -> pws-auslese-v2).
+const CACHE = 'pws-auslese-v2';
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
