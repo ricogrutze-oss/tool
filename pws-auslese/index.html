@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PWS-Auslese">
+<meta name="theme-color" content="#000000">
+<title>PWS-Auslese</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style id="tb-tokens">
+:root{--tb-bg:#000000;--tb-panel:#121212;--tb-panel2:#262626;--tb-inset:#000000;--tb-seg:#262626;--tb-toggle:#3a3a3a;--tb-edge:#2e2e2e;--tb-edge2:#3a3a3a;--tb-acc:#8cc63f;--tb-acc-hi:#9fd652;--tb-acc-dim:#6f9c2e;--tb-on-acc:#0a1606;--tb-text:#f5f5f5;--tb-dim:#a8a8a8;--tb-green:#34d27b;--tb-red:#ff5c5c;--tb-blue:#64a8ff;--tb-orange:#ff9f0a;--tb-purple:#bf8cff;--tb-cyan:#5ac8fa;--tb-sheet:#1c1c1c;color-scheme:dark;--tb-acc-bg:color-mix(in srgb,var(--tb-acc) 16%,var(--tb-bg));--tb-red-bg:color-mix(in srgb,var(--tb-red) 16%,var(--tb-bg));--tb-green-bg:color-mix(in srgb,var(--tb-green) 16%,var(--tb-bg));--tb-blue-bg:color-mix(in srgb,var(--tb-blue) 16%,var(--tb-bg));--tb-orange-bg:color-mix(in srgb,var(--tb-orange) 16%,var(--tb-bg));--tb-purple-bg:color-mix(in srgb,var(--tb-purple) 16%,var(--tb-bg));--tb-cyan-bg:color-mix(in srgb,var(--tb-cyan) 16%,var(--tb-bg))}
+:root[data-theme="light"]{--tb-bg:#ffffff;--tb-panel:#ffffff;--tb-panel2:#efefef;--tb-inset:#fafafa;--tb-seg:#ffffff;--tb-toggle:#c7c7c7;--tb-edge:#dbdbdb;--tb-edge2:#c7c7c7;--tb-acc:#4f8a14;--tb-acc-hi:#44780f;--tb-acc-dim:#3d6b10;--tb-on-acc:#ffffff;--tb-text:#262626;--tb-dim:#737373;--tb-green:#1e9e3e;--tb-red:#ed4956;--tb-blue:#0a64d8;--tb-orange:#c76a00;--tb-purple:#7a3fd0;--tb-cyan:#0a7ea4;--tb-sheet:#ffffff;color-scheme:light}
+body{-webkit-font-smoothing:antialiased}
+button:not(:disabled):active{opacity:.85}
+@media print{#tb-theme-btn,.themeBtn{display:none!important}}
+</style>
+<script id="tb-theme-js">
+(function(){
+  var K='toolbox-theme', root=document.documentElement;
+  try{if(window.frameElement&&window.frameElement.closest&&window.frameElement.closest('.frames'))root.classList.add('inShell')}catch(e){}
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  function mode(){try{var m=localStorage.getItem(K);return (m==='light'||m==='dark')?m:'auto'}catch(e){return 'auto'}}
+  function eff(m){return m==='auto'?((mq&&mq.matches)?'light':'dark'):m}
+  var A='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
+  SVG={dark:A+'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>',light:A+'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',auto:A+'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>'},
+  NAME={auto:'Automatisch',light:'Hell',dark:'Dunkel'};
+  function apply(){
+    var m=mode(), e=eff(m);
+    root.setAttribute('data-theme',e);
+    if(root.hasAttribute('data-bs-theme')||window.bootstrap) root.setAttribute('data-bs-theme',e);
+    var t=document.querySelector('meta[name="theme-color"]'); if(!t){t=document.createElement('meta');t.name='theme-color';document.head.appendChild(t)}
+    t.content=e==='light'?'#ffffff':'#000000';
+    var bs=document.querySelectorAll('#tb-theme-btn,.themeBtn');
+    for(var i=0;i<bs.length;i++){bs[i].innerHTML=SVG[m];bs[i].title='Ansicht: '+NAME[m]+' – tippen zum Wechseln';bs[i].setAttribute('aria-label',bs[i].title)}
+    try{window.dispatchEvent(new CustomEvent('toolbox-theme',{detail:e}))}catch(x){}
+  }
+  function set(m){try{if(m==='auto')localStorage.removeItem(K);else localStorage.setItem(K,m)}catch(e){} apply()}
+  function cycle(){var m=mode();set(m==='dark'?'light':m==='light'?'auto':'dark')}
+  window.toolboxTheme={mode:mode,set:set,cycle:cycle,effective:function(){return eff(mode())},apply:apply};
+  apply();
+  if(mq){(mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply))}
+  window.addEventListener('storage',function(e){if(e.key===K||e.key===null)apply()});
+  function init(){
+    var bs=document.querySelectorAll('.themeBtn');
+    for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',cycle);
+    var ms=document.querySelectorAll('.st[data-mirror]');
+    for(var j=0;j<ms.length;j++)(function(st){var t=document.querySelector(st.getAttribute('data-mirror'));if(!t)return;
+      var f=function(){st.classList.toggle('sel',/(^|\s)(on|active|act)(\s|$)/.test(t.className))};f();
+      new MutationObserver(f).observe(t,{attributes:true,attributeFilter:['class']});})(ms[j]);
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style id="tb-ig">
+/* ==== Instagram-Stil (gemeinsam für alle Toolbox-Tools) ==== */
+.igHd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;background:var(--tb-bg);border-bottom:1px solid var(--tb-edge);padding:calc(env(safe-area-inset-top) + 6px) 8px 6px 16px;min-height:54px}
+.igHd{justify-content:flex-start;text-align:left}
+.igHd h1{text-transform:none;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;flex:1 1 auto;min-width:0;margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tb-text)}
+.igHd h1 small{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--tb-dim);letter-spacing:0}
+.igBtn{background:transparent!important;border:0!important;border-radius:50%;width:40px;height:40px;min-width:40px;padding:0!important;color:var(--tb-text);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;box-shadow:none!important}
+.igBtn svg{width:24px;height:24px}
+.igBtn:active:not(:disabled){background:var(--tb-panel2)!important}
+@media(max-width:400px){.igHd{padding-left:14px}.igHd h1{font-size:20px}}
+.inShell .igHd{display:none}
+body>.stories{padding:0 12px;max-width:760px;margin-left:auto;margin-right:auto}
+@media print{.stories,.tabbar,.igHd,.igSheet{display:none!important}}
+/* runde Aktions-Symbole */
+.stories{display:grid;grid-template-columns:repeat(var(--st-n,5),minmax(0,1fr));gap:0;margin:12px -4px 8px}
+.stories.scroll{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;margin-left:-16px;margin-right:-16px;padding:0 12px}
+.stories.scroll::-webkit-scrollbar{display:none}
+.stories.scroll .st{flex:0 0 74px}
+button.st,a.st{background:none!important;border:0!important;border-radius:12px;padding:4px 0 2px!important;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--tb-text)!important;font-weight:400;min-width:0;text-decoration:none;box-shadow:none!important;cursor:pointer;font-family:inherit;width:auto}
+.st .ring{position:relative;display:block;width:min(58px,100%);aspect-ratio:1;border-radius:50%;padding:2.5px}
+.st .ring::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0%,#1c9a5a 45%,var(--tb-acc) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+.st.act .ring::before{opacity:1;animation:igspin 1s linear infinite}
+.st.sel .ring::before{opacity:1;background:var(--tb-acc)}
+@keyframes igspin{to{transform:rotate(360deg)}}
+.st .ico{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--tb-panel2);border:2px solid var(--tb-bg);color:var(--tb-text);overflow:hidden;font-size:22px}
+.st .ico svg{width:46%;height:46%}
+.st .ico img{width:100%;height:100%;object-fit:cover}
+.st.on .ico{background:var(--tb-acc);color:var(--tb-on-acc)}
+.st.warn .ico{color:var(--tb-red)}
+.st .lb{font-size:clamp(9px,2.75vw,10.5px);letter-spacing:-.1px;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.st:active:not(:disabled) .ico{transform:scale(.93)}
+.st:disabled{opacity:.38}
+/* Symbolleiste unten */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--tb-bg);border:0;border-top:1px solid var(--tb-edge);border-radius:0;gap:0}
+.tabbar button,.tabbar a{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:transparent!important;border:0!important;border-radius:8px;color:var(--tb-dim)!important;font:500 10.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none;box-shadow:none!important;cursor:pointer;position:relative}
+.tabbar svg{width:26px;height:26px}
+.tabbar .act,.tabbar .active{color:var(--tb-text)!important}
+.tabbar .act svg,.tabbar .active svg{stroke-width:2.5}
+.tabbar .act span,.tabbar .active span{font-weight:700}
+@media(min-width:760px){.tabbar{left:50%;right:auto;width:min(640px,100%);transform:translateX(-50%);border:1px solid var(--tb-edge);border-bottom:0;border-radius:16px 16px 0 0}}
+body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+/* Bottom-Sheet */
+.igSheet{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.igSheet.open{display:flex}
+.igSheet>.box{background:var(--tb-sheet);color:var(--tb-text);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.sheetHd{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 0 8px;margin-bottom:6px}
+.sheetHd .grab{position:absolute;top:2px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--tb-dim);opacity:.5}
+.sheetHd b{font-size:16px}
+.sheetHd .igBtn{position:absolute;right:-10px;top:4px}
+/* flache Abschnitte */
+.igSec{background:transparent;border:0;border-radius:0;border-top:1px solid var(--tb-edge);padding:16px 0;margin:0;box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--tb-edge);border-radius:99px;color:var(--tb-dim);font-size:12px;font-weight:600;padding:3px 10px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tb-dim);opacity:.7}
+.pill.on{color:var(--tb-text)}.pill.on::before{background:var(--tb-green);opacity:1}
+/* Formulare / Ergebnisse */
+.igMain{max-width:760px;margin:0 auto;padding:0 16px 24px}
+.igSec h2,.igH2{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--tb-text)}
+.igGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.igGrid .full{grid-column:1/-1}
+.igFld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--tb-dim);min-width:0}
+.igIn,.igFld input,.igFld select,.igFld textarea{font:inherit;font-size:15px;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--tb-edge);background:transparent;color:var(--tb-text);min-height:42px;outline:0}
+.igFld select option{background:var(--tb-sheet);color:var(--tb-text)}
+.igIn:focus,.igFld input:focus,.igFld select:focus{border-color:var(--tb-dim)}
+.igPri{font:inherit;border:0;border-radius:8px;padding:11px 18px;background:var(--tb-acc);color:var(--tb-on-acc);font-size:15px;font-weight:600;cursor:pointer;min-height:44px}
+.igSecBtn{font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--tb-panel2);color:var(--tb-text);font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.igRow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--tb-edge);font-size:15px}
+.igRow b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.igRow span{color:var(--tb-dim)}
+.igRow.hi{background:var(--tb-acc-bg);margin:0 -10px;padding:10px;border-radius:10px;border-bottom:0}
+.igRow.hi b{color:var(--tb-acc)}
+.igNote{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--tb-acc-bg);color:var(--tb-text);margin:8px 0}
+.igMut{color:var(--tb-dim);font-size:13px}
+</style>
+<style>
+:root{--bg:var(--tb-bg);--card:var(--tb-panel);--ink:var(--tb-text);--mut:var(--tb-dim);--line:var(--tb-edge);--line2:var(--tb-edge2);--chip:var(--tb-panel2);
+  --ok:var(--tb-green);--warn:var(--tb-orange);--bad:var(--tb-red);--axis:#3a3a3a;--axtxt:#8a8a8a;--trace:#f0f0f0;
+  --L1:#f2c200;--L2:#34c27a;--L3:#b07ae8;--L1t:rgba(242,194,0,.14);--L2t:rgba(52,194,122,.13);--L3t:rgba(176,122,232,.14)}
+:root[data-theme="light"]{--axis:#dcdcdc;--axtxt:#9a9a9a;--trace:#262626;--L1:#d9a400;--L2:#1f9d55;--L3:#8b3fc6;--L1t:rgba(245,190,0,.13);--L2t:rgba(31,157,85,.10);--L3t:rgba(139,63,198,.10)}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.igMain{max-width:1320px}
+.stories{max-width:520px}
+.st.paused .ico{background:var(--tb-orange);color:#fff}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.stat .pill b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+.stat .pill.bad{border-color:var(--bad);color:var(--bad)}
+.grid3{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:1100px){.grid3{grid-template-columns:minmax(280px,360px) minmax(380px,1.3fr) minmax(300px,1fr);gap:24px}}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.hd h2{margin:0!important}
+.hd .sm{color:var(--mut);font-size:12px}
+.hint{color:var(--mut);font-size:12px;margin:6px 0 0}
+#vecCv{width:100%;max-width:340px;aspect-ratio:1;height:auto;display:block;margin:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left}
+.mv th.l1,.mv td.l1{background:var(--L1t)}.mv th.l2,.mv td.l2{background:var(--L2t)}.mv th.l3,.mv td.l3{background:var(--L3t)}
+.mv th.l1{color:var(--L1)}.mv th.l2{color:var(--L2)}.mv th.l3{color:var(--L3)}
+.mv th.l1,.mv th.l2,.mv th.l3{font-size:13px;font-weight:800}
+.mv td:first-child{color:var(--mut)}
+.mv tr.sep td{border-top:2px solid var(--line)}
+.mv td.sum{text-align:center}
+.mini{display:flex;gap:4px;background:var(--chip);border-radius:9px;padding:2px}
+.mini button{border:0;background:transparent;border-radius:7px;padding:3px 10px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
+.mini button.sel{background:var(--tb-seg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.verd{border-radius:12px;padding:9px 12px;font-weight:700;margin-bottom:8px;font-size:14px}
+.verd.ok{background:var(--tb-green-bg);color:var(--ok)}.verd.warn{background:var(--tb-orange-bg);color:var(--warn)}.verd.bad{background:var(--tb-red-bg);color:var(--bad)}.verd.none{background:var(--chip);color:var(--mut)}
+.chk{display:flex;gap:9px;padding:6px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.35}
+.chk .s{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.chk .s.ok{background:var(--ok)}.chk .s.warn{background:var(--warn)}.chk .s.bad{background:var(--bad)}
+.chk b{font-weight:600}.chk .t{color:var(--mut)}
+select.dir{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:4px 8px;font:inherit;font-size:12.5px}
+.errBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.errBox .k{background:var(--chip);border-radius:12px;padding:8px 10px}
+.errBox .k span{display:block;font-size:11.5px;color:var(--mut)}
+.errBox .k b{font-size:17px;font-variant-numeric:tabular-nums}
+.errBox .k.main{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.errBox .k.main b{font-size:30px}
+.fr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.fr label{flex:1;font-size:14px}
+.fr input[type=text],.fr select{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:right;background:var(--tb-inset);color:var(--ink)}
+.fr select{text-align:left;width:150px}
+.fr .u{color:var(--mut);font-size:12px;width:28px}
+.shH{font-size:14px;font-weight:700;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+button.b{font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+#usbVals{font-family:ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;font-size:11px;background:var(--tb-inset);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);max-height:240px}
+</style>
+</head>
+<body>
+<header class="igHd">
+  <h1>PWS-Auslese<small>PWS per USB · Stand 21.12. 14:15</small></h1>
+  <span class="pill" id="connPill">getrennt</span>
+  <button class="igBtn themeBtn" title="Ansicht wechseln"></button>
+  <button class="igBtn" id="setBtn" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main class="igMain">
+  <div class="stories" style="--st-n:5">
+    <button class="st" id="usbConn"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg></span></span><span class="lb">Verbinden</span></button>
+    <button class="st" id="usbDisc" disabled><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4M3 3l18 18"/></svg></span></span><span class="lb">Trennen</span></button>
+    <button class="st" id="pauseBtn" disabled><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg></span></span><span class="lb">Anhalten</span></button>
+    <button class="st" id="imgBtn"><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span></span><span class="lb">Bild</span></button>
+    <button class="st" id="facBtn" disabled><span class="ring"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></span></span><span class="lb">Wandler</span></button>
+  </div>
+  <div class="stat">
+    <span class="pill on">Wandler&nbsp;<b id="mstOut">–</b></span>
+    <span class="pill on">P gesamt&nbsp;<b id="sP">–</b></span>
+    <span class="pill on">Stand&nbsp;<b id="sT">–</b></span>
+    <span class="pill on" id="sMsgWrap"><b id="sMsg">bereit</b></span>
+  </div>
+  <div class="grid3">
+    <section class="igSec">
+      <div class="hd"><h2>Zeigerdiagramm</h2><span class="sm" id="vecTime"></span></div>
+      <canvas id="vecCv" width="600" height="600"></canvas>
+      <p class="hint" style="text-align:center">U durchgezogen · I gestrichelt · <span style="color:var(--L1);font-weight:700">L1</span> <span style="color:var(--L2);font-weight:700">L2</span> <span style="color:var(--L3);font-weight:700">L3</span></p>
+    </section>
+    <section class="igSec">
+      <div class="hd"><h2>Messwerte</h2><div class="mini" id="lvMini"><button data-v="prim" class="sel">primär</button><button data-v="sek">sekundär</button></div></div>
+      <table class="mv" id="mvTbl"></table>
+      <p class="hint" id="mvInfo"></p>
+    </section>
+    <section class="igSec">
+      <div class="hd"><h2>Anschlusscheck</h2><select id="ucdir" class="dir"><option value="in">Bezug</option><option value="out">Lieferung</option></select></div>
+      <div id="icheck"><div class="verd none">Wartet auf Messwerte vom PWS …</div></div>
+    </section>
+  </div>
+  <section class="igSec">
+    <div class="hd"><h2>Fehlermessung</h2><span class="sm" id="errTime">läuft keine</span></div>
+    <div id="errBody"><p class="hint" style="margin:0">Am PWS unter „Meter“ eine Fehlermessung starten – die Werte erscheinen hier automatisch und bleiben stehen, bis neue kommen.</p></div>
+  </section>
+</main>
+
+<div class="igSheet" id="sheet">
+  <div class="box">
+    <div class="sheetHd"><i class="grab"></i><b>Einstellungen</b><button class="igBtn" id="sheetX" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="shH" style="border-top:0;margin-top:0;padding-top:0">Wandler <span class="hint" id="svMst"></span></div>
+    <div class="fr"><label>Stromwandler primär</label><input type="text" id="ctp" value="25" inputmode="decimal"><span class="u">A</span></div>
+    <div class="fr"><label>Stromwandler sekundär</label><input type="text" id="cts" value="5" inputmode="decimal"><span class="u">A</span></div>
+    <div class="fr"><label>Spannungswandler primär</label><input type="text" id="vtp" value="20" inputmode="decimal"><span class="u">kV</span></div>
+    <div class="fr"><label>Spannungswandler sekundär</label><input type="text" id="vts" value="100" inputmode="decimal"><span class="u">V</span></div>
+    <p class="hint">Werden beim Verbinden automatisch aus dem PWS übernommen. Von Hand änderbar – z. B. wenn der PWS ohne Wandlerfaktor misst und du trotzdem Primärwerte sehen willst.</p>
+    <div class="shH">PWS-Verbindung <span class="hint" id="svPws"></span></div>
+    <div class="fr"><label>Abfrage alle</label><input type="text" id="uint" value="1,5" inputmode="decimal"><span class="u">s</span></div>
+    <div class="fr"><label>Werte vom PWS sind</label><select id="usrc"><option value="auto">automatisch</option><option value="sec">sekundär</option><option value="prim">primär</option></select></div>
+    <div class="fr"><label>Automatisch verbinden</label><input type="checkbox" id="uauto" checked><span class="u"></span></div>
+    <p class="hint">Es werden nur Lesebefehle gesendet – am PWS wird nichts verstellt. Am PC: Chrome oder Edge. Am Android-Handy: Chrome mit USB-OTG-Adapter. iPhone geht nicht.</p>
+    <div class="shH">Diagnose</div>
+    <div id="usbVals">nicht verbunden</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="b" id="rawDl">Rohprotokoll TXT</button><button class="b" id="demoBtn">Demo starten</button></div>
+    <div class="shH">Hilfe</div>
+    <p class="hint">1. PWS per USB anschließen, „Verbinden“ tippen und den PWS auswählen – beim nächsten Mal verbindet die App automatisch.<br>2. Messwerte, Zeigerdiagramm, Anschlusscheck und Fehlermessung laufen live mit. „Anhalten“ friert die Anzeige ein.<br>3. „Bild“ speichert eine JPEG-Datei mit Messwerten (primär und sekundär), Zeigerdiagramm, Anschlusscheck und – falls vorhanden – Fehlermessung.<br>4. „Wandler“ liest die Wandlerfaktoren neu aus dem PWS, falls dort etwas umgestellt wurde.</p>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:0;};
+const fmt=(v,d=2)=>typeof v==='number'&&isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+let cssCache={};function getCss(v){return cssCache[v]||(cssCache[v]=getComputedStyle(document.body).getPropertyValue(v).trim());}
+const pad2=x=>String(x).padStart(2,'0');
+function setMsg(t,bad){$('sMsg').textContent=t;$('sMsgWrap').classList.toggle('bad',!!bad);}
+
+/* ---------- Einstellungen speichern ---------- */
+const SAVE_IDS=['ctp','cts','vtp','vts','uint','usrc','ucdir','uauto'];
+const LS_KEY='pws-auslese-v1';
+function saveCfg(){try{const o={};for(const id of SAVE_IDS){const el=$(id);o[id]=el.type==='checkbox'?el.checked:el.value;}localStorage.setItem(LS_KEY,JSON.stringify(o));}catch(e){}}
+function loadCfg(){try{const o=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(!o)return;for(const id of SAVE_IDS){if(!(id in o))continue;const el=$(id);if(el.type==='checkbox')el.checked=o[id];else el.value=o[id];}}catch(e){}}
+loadCfg();
+
+/* ---------- Wandler / Umrechnung ---------- */
+function kUI(){const vtp=num('vtp'),vts=num('vts'),ctp=num('ctp'),cts=num('cts');return{ku:vts>0?vtp*1000/vts:NaN,ki:cts>0?ctp/cts:NaN};}
+const BEI1_NOM={1:0.012,2:0.12};           // erster Strommessbereich je Stromeingang ohne Faktor (1 = direkt, 2 = 120-A-Zangen)
+function nice(x){if(!(x>0))return null;const p=Math.pow(10,Math.floor(Math.log10(x))-3);return Math.round(x/p)*p;}
+// Übersetzung, mit der der PWS selbst rechnet – aus den Messbereichen (reine Leseabfragen BEU4/BEI1)
+function pwsFac(){const cfg=usb.cfg;
+  const bu=parseFloat(cfg.BEU4),bi=parseFloat(String(cfg.BEI1||'').replace(',','.')),ii=parseInt(String(cfg.I||'').split(',')[0]);
+  if(!isFinite(bu)&&!isFinite(bi))return null;
+  let fi=1;if(isFinite(bi)&&bi>0){const nom=BEI1_NOM[ii]||1.2*Math.pow(10,Math.floor(Math.log10(bi/1.2)+1e-9));fi=nice(bi/nom)||1;}
+  const fu=isFinite(bu)&&bu>0?(nice(bu/300)||1):1;return{fu,fi};}
+function pwsPrim(){const m=$('usrc').value;if(m==='prim')return true;if(m==='sec')return false;
+  const u=usb.lastFull&&usb.lastFull.EA?Math.max(...usb.lastFull.EA.map(v=>v||0)):0;return u>1000;}
+// kind: 'U' [V], 'I' [A], 'P' [W] → {sek, prim}
+function conv(kind,v){if(v==null||!isFinite(v))return{sek:null,prim:null};
+  if(demo.on)return demoConv(kind,v);
+  const {ku,ki}=kUI(),k=kind==='U'?ku:kind==='I'?ki:ku*ki;
+  const pf=$('usrc').value==='auto'?pwsFac():null;
+  if(pf){const f=kind==='U'?pf.fu:kind==='I'?pf.fi:pf.fu*pf.fi;const s=v/f;return{sek:s,prim:s*k};}
+  return pwsPrim()?{sek:v/k,prim:v}:{sek:v,prim:v*k};}
+function setNum(id,v){$(id).value=String(+v.toPrecision(6)).replace('.',',');}
+function applyFac(pf){setNum('vtp',pf.fu*(num('vts')||100)/1000);setNum('ctp',pf.fi*(num('cts')||5));saveCfg();updMst();if(liveLast)liveRender(liveLast);}
+function autoFac(){const pf=pwsFac();if(!pf)return;const key=pf.fu+'|'+pf.fi;if(key===usb.facKey)return;usb.facKey=key;
+  if(pf.fu===1&&pf.fi===1){setMsg('PWS misst ohne Wandlerfaktor – Wandlerangaben im Tool bleiben');updMst();if(liveLast)liveRender(liveLast);return;}
+  applyFac(pf);setMsg('Wandler aus PWS übernommen: '+$('ctp').value+'/'+$('cts').value+' A, '+$('vtp').value+' kV/'+$('vts').value+' V');}
+function updMst(){const t=$('ctp').value+'/'+$('cts').value+' A · '+$('vtp').value+' kV/'+$('vts').value+' V';$('mstOut').textContent=t;$('svMst').textContent=t;}
+['ctp','cts','vtp','vts'].forEach(id=>$(id).addEventListener('input',()=>{updMst();if(liveLast)liveRender(liveLast);}));
+
+/* ---------- PWS-Protokoll ---------- */
+const usb={raw:[],cfg:{},port:null,reader:null,writer:null,buf:'',waiting:false,sent:0,lastFull:null,lastFullT:null,cnt:0,isPws:false,facKey:null,id:'',paused:false,trT:0,eZ:null,eZT:null,eInfo:null};
+const MASK_FULL='4006033FE';
+function parseRDR(line){const i=line.indexOf('=');if(i<0)return null;const o={},raw={};
+  for(const blk of line.slice(i+1).split(';')){const a=blk.split(',');if(a.length<2)continue;raw[a[0]]=a.slice(1);o[a[0]]=a.slice(1).map(v=>{const x=parseFloat(v);return isFinite(x)?x:null;});}
+  Object.defineProperty(o,'_raw',{value:raw,enumerable:false});return o;}
+async function usbSend(cmd){if(!usb.writer)return;await usb.writer.write(new TextEncoder().encode(cmd+'\r'));}
+function usbLine(line){
+  line=line.trim();if(!line)return;
+  usb.raw.push([new Date(),line]);if(usb.raw.length>5000)usb.raw.shift();
+  if(!usb.isPws&&/PWS/i.test(line)){usb.isPws=true;const m=line.match(/=(.*)$/);usb.id=m?m[1].trim():line;}
+  if(line.startsWith('RDR0=')){const o=parseRDR(line);if(o)takeErr(o);return;}   // Gesamtabfrage (Antwort „ER“, Daten trotzdem)
+  if(line.startsWith('RDR0,')){usb.waiting=false;const o=parseRDR(line);if(!o)return;
+    if(!Object.values(o).some(a=>a.some(v=>v!=null)))return;
+    usb.lastFull=o;usb.lastFullT=new Date();usb.cnt++;takeErr(o);if(!usb.paused)liveRender(o);showDiag();return;}
+  for(const part of line.split(';')){const q=part.match(/^([A-Z][A-Z0-9,]*)=(.*)$/);if(q&&!/^RDR/.test(q[1])){usb.cfg[q[1]]=q[2];if(q[1]==='BEU4'||q[1]==='BEI1'||q[1]==='I')setTimeout(autoFac,0);}}
+}
+// Fehlermessung: EI = E1 (letzte Messung); Eh = Messung Nr., n im Mittel, Em, Es, Impulsfrequenz Zähler [Hz]; Ea = W1 Referenzenergie je Zählerimpuls [Wh/Imp]
+function takeErr(o){const e=(o.EI||[])[0];if(e==null||!isFinite(e))return;
+  const h=o.Eh||[],nr=h[0],wr=(o.Ea||[])[0];
+  if(e!==usb.eZ||!usb.eZT||(nr!=null&&nr>0&&usb.eInfo&&nr!==usb.eInfo.nr))usb.eZT=new Date();
+  usb.eZ=e;
+  if(nr!=null||wr!=null||!usb.eInfo)usb.eInfo={E:e,nr:nr!=null?nr:(usb.eInfo&&usb.eInfo.nr),n:h[1],em:h[2],es:h[3],fz:h[4],wref:wr!=null?wr:(usb.eInfo&&usb.eInfo.wref)};
+  else usb.eInfo.E=e;
+  const i=usb.eInfo;i.t=usb.eZT;i.wz=isFinite(i.wref)?i.wref*(1+e/100):NaN;i.cr=i.wz>0?1000/i.wz:NaN;i.pd=isFinite(i.fz)&&i.cr>0?i.fz*3600/i.cr:NaN;
+  if(!usb.paused)renderErr();}
+function errItems(i){const a=[];const pk=v=>Math.abs(v)>=1000?fmt(v/1000,4)+' MW':fmt(v,2)+' kW';
+  if(i.nr!=null)a.push(['Messung Nr.',fmt(i.nr,0)]);
+  if(i.n!=null)a.push(['n im Mittelwert',fmt(i.n,0)]);
+  if(isFinite(i.em))a.push(['Em Mittelwert',(i.em>=0?'+':'')+fmt(i.em,3)+' %']);
+  if(isFinite(i.es))a.push(['Es Streuung',fmt(i.es,3)+' %']);
+  if(isFinite(i.cr))a.push(['C/R (berechnet)',fmt(i.cr,i.cr<10?2:0)+' imp/kWh']);
+  if(isFinite(i.wref))a.push(['W1 je Impuls',fmt(i.wref,3)+' Wh']);
+  if(isFinite(i.pd))a.push(['P Zähler',pk(i.pd)]);
+  if(isFinite(i.fz))a.push(['Impulsfrequenz',fmt(i.fz,3)+' Hz']);
+  return a;}
+function renderErr(){const i=usb.eInfo;if(!i){$('errTime').textContent='läuft keine';return;}
+  $('errTime').textContent='Stand '+i.t.toLocaleTimeString('de-DE');
+  $('errBody').innerHTML='<div class="errBox"><div class="k main"><span>E1 (letzte Messung)</span><b>'+(i.E>=0?'+':'')+fmt(i.E,3)+' %</b></div>'+errItems(i).map(([k,v])=>'<div class="k"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>';}
+
+/* ---------- Abfrage-Takt ---------- */
+setInterval(()=>{if(!usb.writer||usb.paused)return;const now=performance.now();
+  if(usb.waiting&&now-usb.sent<2500)return;
+  if(now-usb.sent<Math.max(0.5,num('uint')||1.5)*1000)return;
+  const tr=now-usb.trT>10000;if(tr)usb.trT=now;
+  usb.waiting=true;usb.sent=now;usbSend((tr?'U;I;BEU4;BEI1;RDR0,FFFFFFFFF;':'')+'RDR0,'+MASK_FULL).catch(()=>{});},200);
+
+/* ---------- WebUSB-Weg (Android-Chrome) ---------- */
+const HAS_USB=!!navigator.usb,HAS_SERIAL=!!navigator.serial&&!(HAS_USB&&/Android/i.test(navigator.userAgent));
+const USB_FILTERS=[{vendorId:0x0483},{classCode:2}];
+class UsbSerialPort{
+  constructor(dev){this.dev=dev;this.readable=null;this.writable=null;this.isUsb=true;}
+  getInfo(){return{usbVendorId:this.dev.vendorId,usbProductId:this.dev.productId};}
+  async open(o){const d=this.dev,baud=(o&&o.baudRate)||9600;
+    await d.open();if(!d.configuration)await d.selectConfiguration(1);
+    let ctl=null,dat=null;
+    for(const itf of d.configuration.interfaces){const a=itf.alternates[0];if(a.interfaceClass===2&&ctl==null)ctl=itf.interfaceNumber;if(a.interfaceClass===10&&dat==null)dat=itf;}
+    if(!dat){for(const itf of d.configuration.interfaces){const a=itf.alternates[0];if(a.endpoints.some(e=>e.type==='bulk'&&e.direction==='in')&&a.endpoints.some(e=>e.type==='bulk'&&e.direction==='out')){dat=itf;break;}}}
+    if(!dat)throw new Error('keine serielle USB-Schnittstelle gefunden');
+    if(ctl!=null){try{await d.claimInterface(ctl);}catch(e){}}
+    await d.claimInterface(dat.interfaceNumber);
+    const eps=dat.alternates[0].endpoints;this.epIn=eps.find(e=>e.type==='bulk'&&e.direction==='in').endpointNumber;this.epOut=eps.find(e=>e.type==='bulk'&&e.direction==='out').endpointNumber;
+    const idx=ctl!=null?ctl:dat.interfaceNumber;
+    const lc=new ArrayBuffer(7),v=new DataView(lc);v.setUint32(0,baud,true);v.setUint8(4,0);v.setUint8(5,0);v.setUint8(6,8);
+    try{await d.controlTransferOut({requestType:'class',recipient:'interface',request:0x20,value:0,index:idx},lc);}catch(e){}
+    try{await d.controlTransferOut({requestType:'class',recipient:'interface',request:0x22,value:3,index:idx});}catch(e){}
+    const self=this;let stop=false;
+    this.readable=new ReadableStream({async pull(c){
+      for(;;){if(stop||!d.opened){self.readable=null;c.close();return;}
+        let res;try{res=await d.transferIn(self.epIn,64);}catch(e){self.readable=null;c.close();return;}
+        if(res.status==='stall'){try{await d.clearHalt('in',self.epIn);}catch(e){}continue;}
+        if(res.data&&res.data.byteLength){c.enqueue(new Uint8Array(res.data.buffer,res.data.byteOffset,res.data.byteLength));return;}}},
+      cancel(){stop=true;}});
+    this.writable=new WritableStream({async write(ch){await d.transferOut(self.epOut,ch);}});}
+  async close(){this.readable=null;this.writable=null;try{await this.dev.close();}catch(e){}}
+}
+
+/* ---------- Verbinden ---------- */
+const PORT_KEY='pwsa_port';
+function portId(p){try{const i=p.getInfo();return i.usbVendorId!=null?i.usbVendorId+':'+i.usbProductId:'';}catch(e){return'';}}
+async function usbConnect(){
+  if(!HAS_SERIAL&&!HAS_USB){setMsg('Kein USB-Zugriff – am PC Chrome/Edge, am Android-Handy Chrome (über https oder localhost) verwenden',true);return;}
+  let port;
+  try{port=HAS_SERIAL?await navigator.serial.requestPort():new UsbSerialPort(await navigator.usb.requestDevice({filters:USB_FILTERS}));}
+  catch(e){setMsg('Kein Gerät gewählt',true);return;}
+  await connectPort(port,true);}
+async function connectPort(port,manual){
+  if(usb.port)return true;
+  if(demo.on)stopDemo();
+  try{await port.open({baudRate:9600,dataBits:8,stopBits:1,parity:'none'});}
+  catch(e){if(manual)setMsg('Verbindung fehlgeschlagen: '+e.message+(port.isUsb?' – OTG-Adapter prüfen, PWS neu stecken':' – COM-Port von einem anderen Programm belegt?'),true);try{if(port.isUsb)await port.close();}catch(_){}return false;}
+  Object.assign(usb,{port,writer:port.writable.getWriter(),buf:'',cnt:0,isPws:false,id:'',facKey:null,cfg:{},waiting:false,sent:0,trT:0});
+  readLoop();
+  setMsg('prüfe Gerät …');await usbSend('MODE1');await new Promise(r=>setTimeout(r,150));await usbSend('VER');
+  const t0=performance.now();while(!usb.isPws&&performance.now()-t0<2000)await new Promise(r=>setTimeout(r,50));
+  if(!usb.isPws&&!manual){await usbDisconnect(true);return false;}
+  try{localStorage.setItem(PORT_KEY,portId(port)||'?');}catch(e){}
+  for(const c of['AUT','U','I','BEU4','BEI1']){await usbSend(c);await new Promise(r=>setTimeout(r,150));}
+  usb.trT=performance.now();usb.sent=0;
+  setConn(true);setMsg(usb.isPws?'PWS verbunden'+(usb.id?' ('+usb.id+')':''):'Verbunden, aber keine PWS-Kennung – richtiger Port?',!usb.isPws);
+  return true;}
+async function readLoop(){const dec=new TextDecoder();
+  while(usb.port&&usb.port.readable){usb.reader=usb.port.readable.getReader();
+    try{for(;;){const {value,done}=await usb.reader.read();if(done)break;
+      usb.buf+=dec.decode(value,{stream:true});let k;
+      while((k=usb.buf.search(/[\r\n]/))>=0){const l=usb.buf.slice(0,k);usb.buf=usb.buf.slice(k+1);try{usbLine(l);}catch(e){console.warn(e);}}
+      if(usb.buf.length>8000)usb.buf='';}}
+    catch(e){if(usb.port)setMsg('Lesefehler: '+e.message,true);}
+    finally{try{usb.reader.releaseLock();}catch(e){}}
+    if(!usb.port)break;}}
+async function usbDisconnect(quiet){const p=usb.port;usb.port=null;
+  try{if(usb.reader)await usb.reader.cancel();}catch(e){}
+  try{if(usb.writer)usb.writer.releaseLock();}catch(e){}
+  try{if(p)await p.close();}catch(e){}
+  usb.reader=usb.writer=null;setConn(false);if(!quiet)setMsg('getrennt');}
+let autoBusy=false;
+async function autoConnect(){
+  if(autoBusy||usb.port||demo.on||!$('uauto').checked||!(HAS_SERIAL||HAS_USB))return;autoBusy=true;
+  try{const ports=HAS_SERIAL?await navigator.serial.getPorts():(await navigator.usb.getDevices()).map(d=>new UsbSerialPort(d));
+    const want=localStorage.getItem(PORT_KEY)||'';ports.sort((x,y)=>(portId(y)===want)-(portId(x)===want));
+    for(const p of ports){if(await connectPort(p,false))break;}}
+  catch(e){console.warn(e);}finally{autoBusy=false;}}
+if(HAS_SERIAL&&navigator.serial.addEventListener){navigator.serial.addEventListener('connect',()=>setTimeout(autoConnect,800));
+  navigator.serial.addEventListener('disconnect',e=>{if(usb.port&&e.target===usb.port){usbDisconnect(true);setMsg('PWS abgezogen',true);}});}
+if(!HAS_SERIAL&&HAS_USB){navigator.usb.addEventListener('connect',()=>setTimeout(autoConnect,800));
+  navigator.usb.addEventListener('disconnect',e=>{if(usb.port&&usb.port.isUsb&&e.device===usb.port.dev){usbDisconnect(true);setMsg('PWS abgezogen',true);}});}
+function setConn(on){$('connPill').classList.toggle('on',on);$('connPill').textContent=on?'verbunden':'getrennt';
+  $('usbConn').disabled=on;$('usbDisc').disabled=!on;$('pauseBtn').disabled=!on&&!demo.on;$('facBtn').disabled=!on;
+  $('svPws').textContent=on?(usb.id||'verbunden'):'';if(!on)setPause(false);showDiag();}
+function setPause(p){usb.paused=p;const b=$('pauseBtn');b.classList.toggle('paused',p);b.classList.toggle('sel',p);b.querySelector('.lb').textContent=p?'Weiter':'Anhalten';
+  if(!p&&usb.lastFull&&!demo.on)liveRender(usb.lastFull);if(!p)renderErr();}
+function showDiag(){const c=usb.cfg;$('usbVals').textContent=usb.port?('Gerät: '+(usb.id||'?')+'\nAntworten: '+usb.cnt+'\nBEU4='+(c.BEU4||'–')+'  BEI1='+(c.BEI1||'–')+'  I='+(c.I||'–')+'  U='+(c.U||'–')+
+  '\n'+(function(){const pf=pwsFac();return pf?'Faktor im PWS: U ×'+fmt(pf.fu,pf.fu<10?2:0)+'  I ×'+fmt(pf.fi,pf.fi<10?2:0):'';})()+
+  '\nletzte Zeilen:\n'+usb.raw.slice(-4).map(([d,l])=>d.toLocaleTimeString('de-DE')+'  '+l.slice(0,160)).join('\n')):'nicht verbunden';}
+$('rawDl').onclick=()=>{if(!usb.raw.length){setMsg('Noch nichts empfangen',true);return;}
+  const out=usb.raw.map(([d,l])=>d.toLocaleTimeString('de-DE')+'.'+String(d.getMilliseconds()).padStart(3,'0')+'  '+l).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/plain'}));a.download='PWS_Rohprotokoll_'+stamp()+'.txt';a.click();};
+$('facBtn').onclick=async()=>{if(!usb.writer)return;setMsg('frage Messbereiche ab …');delete usb.cfg.BEU4;delete usb.cfg.BEI1;usb.facKey=null;
+  try{await usbSend('U;I;BEU4;BEI1');}catch(e){}
+  const t0=performance.now();while(!(usb.cfg.BEU4&&usb.cfg.BEI1)&&performance.now()-t0<2500)await new Promise(r=>setTimeout(r,50));
+  const pf=pwsFac();if(!pf){setMsg('Keine Messbereiche vom PWS empfangen',true);return;}usb.facKey=pf.fu+'|'+pf.fi;applyFac(pf);
+  setMsg('Wandler übernommen: U ×'+fmt(pf.fu,pf.fu<10?2:0)+', I ×'+fmt(pf.fi,pf.fi<10?2:0));};
+
+/* ---------- Anzeige ---------- */
+const nrm=a=>{a=((a%360)+360)%360;return a>180?a-360:a;};
+const PH=['L1','L2','L3'];
+function phCol(k){return getCss('--L'+(k+1));}
+function lvView(){try{return localStorage.getItem('pwsa_view')||'prim';}catch(e){return'prim';}}
+function computeCheck(o){
+  const U=(o.EA||[]).map(v=>conv('U',v).sek),I=(o['E@']||[]).map(v=>conv('I',v).sek);
+  const el=o.El||[],aU=el.slice(0,3),aI=el.slice(3,6),phi=(o.EH||[]).slice(0,3);
+  const rot=(((o._raw||{}).EH||[])[3]||'').trim(),f=(o.EL||[])[0],dirL=$('ucdir').value==='out';
+  const R=[];const add=(st,name,txt)=>R.push({st,name,txt});const L=PH;
+  const uv=U.filter(v=>v!=null&&v>1);
+  if(uv.length<3)add('bad','Spannungen',`nur ${uv.length} von 3 vorhanden (${U.map((v,i)=>L[i]+' '+fmt(v,1)+' V').join(', ')})`);
+  else{const um=uv.reduce((a,b)=>a+b)/3,dev=Math.max(...uv.map(v=>Math.abs(v/um-1)))*100;
+    const nom=um>45&&um<70?' · 100/√3 V':um>85&&um<115?' · 100 V (L-L?)':um>200&&um<250?' · 230 V (NS)':'';
+    add(dev<5?'ok':dev<15?'warn':'bad','Spannungen','symmetrisch, max. '+fmt(dev,1)+' % Abweichung'+nom);}
+  if(rot)add(rot==='R'?'ok':'warn','Drehfeld',rot==='R'?'rechts':rot==='L'?'links – Phasenfolge prüfen':'PWS meldet „'+rot+'“');
+  if(aU.every(v=>v!=null)&&aU.length===3){
+    const d=[nrm(aU[0]-aU[1]),nrm(aU[1]-aU[2]),nrm(aU[2]-aU[0])].map(x=>Math.abs(x));
+    const same=[];[[0,1],[1,2],[2,0]].forEach(([a,b],k)=>{if(d[k]<15)same.push('U'+(a+1)+'/U'+(b+1));});
+    if(same.length)add('bad','Winkel U–U',same.join(', ')+' liegen in Phase (≈ 0°) – gleiche Phase doppelt?');
+    else{const off=Math.max(...d.map(x=>Math.abs(x-120)));add(off<10?'ok':off<25?'warn':'bad','Winkel U–U',d.map(x=>fmt(x,1)+'°').join(' / ')+' (soll 120°)');}}
+  const iv=I.map(v=>v==null?0:v),imax=Math.max(0,...iv);
+  if(imax<0.005)add('bad','Ströme','kein messbarer Strom – Anschluss/Messbereich prüfen');
+  else{const miss=iv.map((v,i)=>v<imax*0.05?L[i]:null).filter(Boolean),small=imax<0.05,unsym=Math.min(...iv)/imax<0.5;
+    add(miss.length?'bad':unsym?'warn':'ok','Ströme',(miss.length?'kein Strom in '+miss.join(', '):unsym?'stark unsymmetrisch':'vorhanden')+(small?' (sehr klein, Winkel unsicher)':''));}
+  const iok=[0,1,2].map(i=>iv[i]>=imax*0.05&&imax>=0.005);
+  if(aI.length===3&&aI.every(v=>v!=null)&&iok.every(Boolean)){
+    const d=[nrm(aI[0]-aI[1]),nrm(aI[1]-aI[2]),nrm(aI[2]-aI[0])].map(x=>Math.abs(x));const off=Math.max(...d.map(x=>Math.abs(x-120)));
+    add(off<15?'ok':off<35?'warn':'bad','Winkel I–I',d.map(x=>fmt(x,1)+'°').join(' / ')+' (soll ≈ 120°)'+(off>=35?' – Strompfad vertauscht oder verpolt?':''));}
+  for(let k=0;k<3;k++){if(phi[k]==null||!iok[k])continue;
+    const a=Math.abs(nrm(phi[k]-(dirL?180:0)));let hint='';
+    if(aI.every(v=>v!=null)&&aU.every(v=>v!=null)&&a>30){let best=null;
+      for(let j=0;j<3;j++)for(const rev of[0,180]){const x=Math.abs(nrm(aU[j]-aI[k]-rev-(dirL?180:0)));if(!best||x<best.x)best={j,rev,x};}
+      if(best&&best.x<30&&(best.j!==k||best.rev))hint=' · passt zu U'+(best.j+1)+(best.rev?' verpolt':'');}
+    const st=a<=40?'ok':a<=75?'warn':'bad';
+    const why=a<=40?'':a<=75?' · ungewöhnlicher cos φ':a<105?' · φ ≈ ±90°: andere Phase?':' · Stromrichtung umgekehrt (k/l?)';
+    add(st,'Winkel U'+(k+1)+'–I'+(k+1),'φ = '+fmt(phi[k],1)+'°, cos φ = '+fmt(Math.cos(phi[k]*Math.PI/180),2)+why+hint);}
+  const pg=(o.EE||[])[0];if(pg!=null&&imax>=0.005){const ok=dirL?pg<0:pg>0;add(ok?'ok':'bad','Energierichtung',(ok?(dirL?'Lieferung':'Bezug'):'P = '+fmt(conv('P',pg).sek,1)+' W – passt nicht zu „'+(dirL?'Lieferung':'Bezug')+'“'));}
+  if(f!=null)add(Math.abs(f-50)<0.2?'ok':'warn','Frequenz',fmt(f,3)+' Hz');
+  const bad=R.filter(r=>r.st==='bad').length,warn=R.filter(r=>r.st==='warn').length;
+  return{R,U,I,aU,aI,verdict:bad?'bad':warn?'warn':'ok',vtxt:bad?'✕ Anschluss fehlerhaft':warn?'! Bitte prüfen':'✓ Anschluss plausibel'};}
+function renderCheck(o){const c=computeCheck(o),sym={ok:'✓',warn:'!',bad:'✕'};
+  $('icheck').innerHTML=`<div class="verd ${c.verdict}">${c.vtxt}</div>`+c.R.map(r=>`<div class="chk"><span class="s ${r.st}">${sym[r.st]}</span><span><b>${r.name}</b> <span class="t">${r.txt}</span></span></div>`).join('')+
+    '<p class="hint">Annahme: '+($('ucdir').value==='out'?'Lieferung':'Bezug')+' von Wirkleistung. Bei sehr kleinem Strom sind Winkelaussagen unsicher.</p>';
+  drawVec($('vecCv'),c.U,c.I,c.aU,c.aI);}
+// Tabellenzeilen – gemeinsam für Anzeige und Bild
+function mvRows(o,v){const pr=v==='prim',R=[];
+  const ph=(lab,k,kind,uS,uP,dS,dP,div)=>{const a=[0,1,2].map(i=>{const x=(o[k]||[])[i];if(x==null||!isFinite(x))return'–';let y=kind?conv(kind,x)[v]:x;if(y!=null&&pr&&div)y/=div;return fmt(y,pr?dP:dS);});R.push({lab:lab+' ['+(pr?uP:uS)+']',a});};
+  ph('U','EA','U','V','kV',2,3,1000);ph('I','E@','I','A','A',4,2,0);ph('P','EB','P','W','kW',2,2,1000);ph('Q','EC','P','var','kvar',2,2,1000);ph('S','ED','P','VA','kVA',2,2,1000);ph('φ','EH',null,'°','°',1,1,0);
+  R.push({lab:'cos φ',a:[0,1,2].map(i=>{const p=(o.EB||[])[i],s=(o.ED||[])[i];return p!=null&&s?fmt(p/s,3):'–';})});
+  const tot=(k,uS,uP,dS,dP)=>{const x=(o[k]||[])[0];if(x==null)return'–';let y=conv('P',x)[v];if(pr)y/=1000;return fmt(y,pr?dP:dS)+' '+(pr?uP:uS);};
+  return{R,sum:'P '+tot('EE','W','kW',2,2)+' · Q '+tot('EF','var','kvar',2,2)+' · S '+tot('EG','VA','kVA',2,2)};}
+function angRows(o){const t=(k,d)=>[0,1,2].map(i=>{const x=(o[k]||[])[i];return x==null?'–':fmt(x,d)+'°';});return[{lab:'∠ U–U',a:t('E^',1)},{lab:'∠ I–I',a:t('E_',1)}];}
+function renderMV(o){const v=lvView(),{R,sum}=mvRows(o,v);
+  let h='<tr><th></th><th class="l1">L1</th><th class="l2">L2</th><th class="l3">L3</th></tr>';
+  h+=R.map(r=>'<tr><td>'+r.lab+'</td>'+r.a.map((x,i)=>'<td class="l'+(i+1)+'">'+x+'</td>').join('')+'</tr>').join('');
+  h+='<tr class="sep"><td>Σ</td><td class="sum" colspan="3">'+sum+'</td></tr>';
+  h+='<tr class="sep"><td></td><th>L12</th><th>L23</th><th>L31</th></tr>'+angRows(o).map(r=>'<tr><td>'+r.lab+'</td>'+r.a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+  {const a=(o.EK||[]).slice(0,3),pr=v==='prim';h+='<tr><td>ΔU ['+(pr?'kV':'V')+']</td>'+[0,1,2].map(i=>{const x=a[i];if(x==null)return'<td>–</td>';let y=conv('U',x)[v];if(pr&&y!=null)y/=1000;return'<td>'+fmt(y,pr?3:2)+'</td>';}).join('')+'</tr>';}
+  h+='<tr><td>f</td><td class="sum" colspan="3">'+fmt((o.EL||[])[0],3)+' Hz</td></tr>';
+  $('mvTbl').innerHTML=h;$('mvInfo').textContent=sourceInfo();
+  const pg=(o.EE||[])[0];$('sP').textContent=pg==null?'–':fmt(conv('P',pg).prim/1000,2)+' kW';}
+function sourceInfo(){if(demo.on)return'Demo-Werte.';
+  const m=$('usrc').value,pf=pwsFac();let t;
+  if(m==='auto'&&pf)t=pf.fu===1&&pf.fi===1?'PWS misst ohne Wandlerfaktor (sekundär) – primär mit den Wandlerangaben gerechnet.':'PWS rechnet mit U ×'+fmt(pf.fu,pf.fu<10?2:0)+', I ×'+fmt(pf.fi,pf.fi<10?2:0)+' – für sekundär wird zurückgerechnet.';
+  else t=pwsPrim()?'PWS liefert Primärwerte.':'PWS liefert Sekundärwerte.';
+  const o=usb.lastFull;if(o&&o.EA){const u=Math.max(...o.EA.map(v=>v||0));if(u>5){const us=conv('U',u).sek;if(us>450||us<20)t+=' ⚠ Sekundärspannung '+fmt(us,1)+' V unplausibel – „Wandler holen“ tippen.';}}
+  return t;}
+function drawVec(cv,U,I,aU,aI){const g=cv.getContext('2d'),W=cv.width,c=W/2,r=W*0.39;
+  g.clearRect(0,0,W,W);
+  g.lineWidth=2;g.strokeStyle=getCss('--axis');g.beginPath();g.arc(c,c,r,0,7);g.stroke();
+  g.setLineDash([6,8]);g.beginPath();g.arc(c,c,r*0.7,0,7);g.stroke();g.setLineDash([]);
+  g.beginPath();g.moveTo(c-r-14,c);g.lineTo(c+r+14,c);g.moveTo(c,c-r-14);g.lineTo(c,c+r+14);g.stroke();
+  g.fillStyle=getCss('--axtxt');g.font='22px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('P+ Q+',c+r*0.78,c-r*0.86);g.fillText('P− Q+',c-r*0.78,c-r*0.86);g.fillText('P+ Q−',c+r*0.78,c+r*0.86);g.fillText('P− Q−',c-r*0.78,c+r*0.86);
+  g.font='20px sans-serif';g.textAlign='left';g.fillText('+90°',c+10,c-r-12);g.fillText('−90°',c+10,c+r+14);g.fillText('0°',c+r+18,c-14);g.textAlign='right';g.fillText('±180°',c-r-18,c-14);
+  if(aU[0]==null){g.textAlign='center';g.font='24px sans-serif';g.fillText('keine Winkel',c,c+40);return;}
+  const um=Math.max(...U.map(v=>v||0))||1,im=Math.max(...I.map(v=>v||0))||1;
+  const arrow=(ang,len,col,dash,lab)=>{const a=(90+nrm(ang-aU[0]))*Math.PI/180,x=c+Math.cos(a)*len,y=c-Math.sin(a)*len;
+    g.strokeStyle=col;g.fillStyle=col;g.lineWidth=dash?5:6;g.setLineDash(dash?[16,9]:[]);g.beginPath();g.moveTo(c,c);g.lineTo(x,y);g.stroke();g.setLineDash([]);
+    const h=22,b=Math.atan2(c-y,x-c);g.beginPath();g.moveTo(x,y);g.lineTo(x-h*Math.cos(b-0.42),y+h*Math.sin(b-0.42));g.lineTo(x-h*Math.cos(b+0.42),y+h*Math.sin(b+0.42));g.fill();
+    g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(lab,c+Math.cos(a)*(len+30),c-Math.sin(a)*(len+30));};
+  for(let k=0;k<3;k++){if(aU[k]!=null&&U[k])arrow(aU[k],r*Math.max(0.2,U[k]/um),phCol(k),false,'U'+(k+1));}
+  for(let k=0;k<3;k++){if(aI[k]!=null&&I[k]>im*0.05)arrow(aI[k],r*0.66*Math.max(0.2,I[k]/im),phCol(k),true,'I'+(k+1));}
+  g.fillStyle=getCss('--trace');g.beginPath();g.arc(c,c,5,0,7);g.fill();}
+let liveLast=null;
+function liveRender(o){liveLast=o;renderMV(o);renderCheck(o);const t=demo.on?'Demo':(usb.lastFullT?usb.lastFullT.toLocaleTimeString('de-DE'):'');$('vecTime').textContent=t;$('sT').textContent=t||'–';}
+
+/* ---------- Demo ---------- */
+const demo={on:false,timer:null};
+function demoConv(kind,v){const {ku,ki}=kUI(),k=kind==='U'?ku:kind==='I'?ki:ku*ki;return{sek:v,prim:v*k};}
+function demoData(){const n=()=>Math.random()-0.5,U=[57.7+n()*.2,57.6+n()*.2,57.8+n()*.2],I=[3.2+n()*.05,3.1+n()*.05,3.25+n()*.05],ph=[18+n(),21+n(),16+n()];
+  const aU=[0,240,120],aI=aU.map((a,i)=>((a-ph[i])+360)%360),P=U.map((u,i)=>u*I[i]*Math.cos(ph[i]*Math.PI/180)),Q=U.map((u,i)=>u*I[i]*Math.sin(ph[i]*Math.PI/180)),S=U.map((u,i)=>u*I[i]);
+  const s=a=>a.reduce((x,y)=>x+y,0);const o={'E@':I,EA:U,EB:P,EC:Q,ED:S,EE:[s(P)],EF:[s(Q)],EG:[s(S)],EH:ph,EK:[99.9,100.1,100],EL:[50+n()*.02],'E^':[120,120,120],'E_':[120+n(),120+n(),120+n()],El:[...aU,...aI]};
+  Object.defineProperty(o,'_raw',{value:{EH:['','','','R']},enumerable:false});return o;}
+function startDemo(){if(usb.port){setMsg('Erst trennen, dann Demo',true);return;}demo.on=true;$('pauseBtn').disabled=false;
+  usb.eInfo={E:-0.112,nr:7,n:3,em:-0.124,es:0.021,fz:3.1,wref:9.1,t:new Date()};usb.eInfo.wz=usb.eInfo.wref*(1+usb.eInfo.E/100);usb.eInfo.cr=1000/usb.eInfo.wz;usb.eInfo.pd=usb.eInfo.fz*3600/usb.eInfo.cr;usb.eZ=usb.eInfo.E;
+  const tick=()=>{if(!usb.paused)liveRender(demoData());};tick();renderErr();demo.timer=setInterval(tick,1500);$('demoBtn').textContent='Demo beenden';setMsg('Demo läuft');}
+function stopDemo(){demo.on=false;clearInterval(demo.timer);usb.eInfo=null;usb.eZ=null;$('demoBtn').textContent='Demo starten';$('errBody').innerHTML='<p class="hint" style="margin:0">Am PWS unter „Meter“ eine Fehlermessung starten – die Werte erscheinen hier automatisch.</p>';$('errTime').textContent='läuft keine';
+  $('pauseBtn').disabled=!usb.port;setPause(false);setMsg('bereit');}
+$('demoBtn').onclick=()=>{demo.on?stopDemo():startDemo();closeSheet();};
+
+/* ---------- Bild (JPEG) ---------- */
+function stamp(){const d=new Date();return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'_'+pad2(d.getHours())+pad2(d.getMinutes());}
+function wrapText(g,txt,maxW){const words=String(txt).split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines;}
+function exportImg(){
+  const o=liveLast;if(!o){setMsg('Noch keine Messwerte – erst verbinden (oder Demo)',true);return;}
+  const root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');cssCache={};
+  const W=1240,M=50,cv=document.createElement('canvas');cv.width=W;cv.height=3200;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,cv.height);g.textBaseline='alphabetic';
+  const ink='#1a1a1a',mut='#666',line='#d9d9d9',F=(s,b)=>(b?'bold ':'')+s+'px Arial, Helvetica, sans-serif';
+  let y=M+30;
+  g.fillStyle=ink;g.font=F(34,1);g.textAlign='left';g.fillText('PWS-Messwerte',M,y);
+  const now=usb.lastFullT&&!demo.on?usb.lastFullT:new Date();
+  g.font=F(20);g.textAlign='right';g.fillText(now.toLocaleDateString('de-DE')+'  '+now.toLocaleTimeString('de-DE'),W-M,y);
+  y+=34;g.textAlign='left';g.fillStyle=mut;g.font=F(19);
+  g.fillText((demo.on?'DEMO · ':'')+'Gerät: '+(usb.id||(demo.on?'Demo':'PWS 2.3'))+'   ·   Wandler: '+$('ctp').value+'/'+$('cts').value+' A, '+$('vtp').value+' kV/'+$('vts').value+' V',M,y);
+  y+=14;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=36;
+  // zwei Tabellen: primär | sekundär
+  const colW=(W-2*M-40)/2,cols=[0.34,0.22,0.22,0.22],L=[getCss('--L1'),getCss('--L2'),getCss('--L3')],Lt=['rgba(245,190,0,.16)','rgba(31,157,85,.13)','rgba(139,63,198,.13)'];
+  const table=(x0,title,v)=>{let yy=y;const {R,sum}=mvRows(o,v);g.fillStyle=ink;g.font=F(22,1);g.textAlign='left';g.fillText(title,x0,yy);yy+=14;
+    const rh=36,xs=[x0];cols.forEach((c,i)=>xs.push(xs[i]+c*colW));
+    const rowBg=(yy)=>{for(let i=0;i<3;i++){g.fillStyle=Lt[i];g.fillRect(xs[i+1],yy,xs[i+2]-xs[i+1],rh);}};
+    rowBg(yy);g.font=F(20,1);['L1','L2','L3'].forEach((t,i)=>{g.fillStyle=L[i];g.textAlign='right';g.fillText(t,xs[i+2]-10,yy+25);});
+    yy+=rh;g.strokeStyle=line;g.lineWidth=1;
+    for(const r of R){rowBg(yy);g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
+      g.fillStyle=mut;g.font=F(19);g.textAlign='left';g.fillText(r.lab,x0+6,yy+25);
+      g.fillStyle=ink;g.font=F(20);g.textAlign='right';r.a.forEach((t,i)=>g.fillText(t,xs[i+2]-10,yy+25));yy+=rh;}
+    g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+colW,yy);g.stroke();
+    g.fillStyle=ink;g.font=F(18,1);g.textAlign='left';const sl=wrapText(g,'Σ  '+sum,colW-12);sl.forEach((t,i)=>g.fillText(t,x0+6,yy+26+i*24));yy+=14+sl.length*24+8;
+    return yy;};
+  const y1=table(M,'Primär','prim'),y2=table(M+colW+40,'Sekundär','sek');y=Math.max(y1,y2)+20;
+  // Winkel / f
+  g.fillStyle=mut;g.font=F(19);g.textAlign='left';
+  const ar=angRows(o);g.fillText(ar.map(r=>r.lab+': '+r.a.join(' / ')).join('     ')+'     f = '+fmt((o.EL||[])[0],3)+' Hz',M,y);y+=18;
+  g.fillStyle=mut;g.font=F(16);wrapText(g,sourceInfo(),W-2*M).forEach(t=>{y+=22;g.fillText(t,M,y);});
+  y+=22;g.strokeStyle=line;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=40;
+  // Zeigerdiagramm + Anschlusscheck
+  const c=computeCheck(o),vc=document.createElement('canvas');vc.width=vc.height=600;drawVec(vc,c.U,c.I,c.aU,c.aI);
+  g.fillStyle=ink;g.font=F(22,1);g.fillText('Zeigerdiagramm',M,y);g.fillText('Anschlusscheck',M+520,y);
+  const ys=y+14;g.drawImage(vc,M,ys,480,480);
+  g.fillStyle=mut;g.font=F(16);g.fillText('U durchgezogen · I gestrichelt',M+120,ys+500);
+  let yc=ys;const cx=M+520,cw=W-M-cx;
+  const vcol={ok:'#137a3f',warn:'#9a6700',bad:'#c0262d'},vbg={ok:'rgba(26,158,85,.12)',warn:'rgba(208,138,0,.14)',bad:'rgba(237,73,86,.12)'};
+  g.fillStyle=vbg[c.verdict];g.fillRect(cx,yc,cw,44);g.fillStyle=vcol[c.verdict];g.font=F(21,1);g.fillText(c.vtxt,cx+12,yc+29);yc+=58;
+  const sym={ok:'✓',warn:'!',bad:'✕'};
+  for(const r of c.R){g.fillStyle=vcol[r.st];g.beginPath();g.arc(cx+12,yc+10,11,0,7);g.fill();g.fillStyle='#fff';g.font=F(14,1);g.textAlign='center';g.fillText(sym[r.st],cx+12,yc+15);g.textAlign='left';
+    g.fillStyle=ink;g.font=F(18,1);g.fillText(r.name,cx+32,yc+16);const nw=g.measureText(r.name+'  ').width;
+    g.font=F(17);g.fillStyle=mut;const ls=wrapText(g,r.txt,cw-40-nw);ls.forEach((t,i)=>{if(i===0)g.fillText(t,cx+32+nw,yc+16);else g.fillText(t,cx+32,yc+16+i*23);});
+    yc+=Math.max(1,ls.length)*23+10;g.strokeStyle=line;g.beginPath();g.moveTo(cx,yc-4);g.lineTo(W-M,yc-4);g.stroke();}
+  g.fillStyle=mut;g.font=F(15);g.fillText('Annahme: '+($('ucdir').value==='out'?'Lieferung':'Bezug')+' von Wirkleistung',cx,yc+16);
+  y=Math.max(ys+520,yc+30)+20;
+  // Fehlermessung
+  const i=usb.eInfo;
+  if(i){g.strokeStyle=line;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=40;
+    g.fillStyle=ink;g.font=F(22,1);g.fillText('Fehlermessung',M,y);g.font=F(17);g.fillStyle=mut;g.textAlign='right';g.fillText('Stand '+i.t.toLocaleTimeString('de-DE'),W-M,y);g.textAlign='left';y+=20;
+    g.fillStyle='#f2f2f2';g.fillRect(M,y,W-2*M,70);g.fillStyle=mut;g.font=F(18);g.fillText('E1 (letzte Messung)',M+16,y+44);g.fillStyle=ink;g.font=F(38,1);g.fillText((i.E>=0?'+':'')+fmt(i.E,3)+' %',M+230,y+49);y+=84;
+    const it=errItems(i),per=4,bw=(W-2*M-(per-1)*12)/per;
+    it.forEach(([k,v],n)=>{const col=n%per,row=Math.floor(n/per),x=M+col*(bw+12),yy=y+row*76;g.fillStyle='#f2f2f2';g.fillRect(x,yy,bw,64);g.fillStyle=mut;g.font=F(15);g.fillText(k,x+12,yy+22);g.fillStyle=ink;g.font=F(22,1);g.fillText(v,x+12,yy+50);});
+    y+=Math.ceil(it.length/per)*76+10;}
+  y+=10;g.strokeStyle=line;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=28;
+  g.fillStyle=mut;g.font=F(15);g.fillText('Erstellt mit PWS-Auslese (Toolbox) · Momentaufnahme der PWS-Messwerte, kein eichrechtlicher Nachweis',M,y);y+=M;
+  root.setAttribute('data-theme',prevTheme||'dark');cssCache={};if(window.toolboxTheme)toolboxTheme.apply();if(liveLast)liveRender(liveLast);
+  const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y);const og=out.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,out.height);og.drawImage(cv,0,0);
+  const url=out.toDataURL('image/jpeg',0.92),a=document.createElement('a');a.href=url;a.download='PWS_Messwerte_'+stamp()+'.jpg';document.body.appendChild(a);a.click();a.remove();
+  setMsg('Bild gespeichert');return url;}
+
+/* ---------- Bedienung ---------- */
+function openSheet(){showDiag();$('sheet').classList.add('open');}
+function closeSheet(){$('sheet').classList.remove('open');}
+$('setBtn').onclick=openSheet;$('sheetX').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+window.addEventListener('toolbox-theme',()=>{cssCache={};if(liveLast)liveRender(liveLast);});
+document.querySelectorAll('#lvMini button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===lvView());b.onclick=()=>{try{localStorage.setItem('pwsa_view',b.dataset.v);}catch(e){}
+  document.querySelectorAll('#lvMini button').forEach(x=>x.classList.toggle('sel',x===b));if(liveLast)renderMV(liveLast);};});
+$('ucdir').addEventListener('change',()=>{if(liveLast)renderCheck(liveLast);});
+$('usbConn').onclick=usbConnect;$('usbDisc').onclick=()=>usbDisconnect(false);
+$('pauseBtn').onclick=()=>setPause(!usb.paused);
+$('imgBtn').onclick=exportImg;
+document.querySelectorAll('#sheet input,#sheet select,#ucdir').forEach(el=>{el.addEventListener('input',saveCfg);el.addEventListener('change',saveCfg);});
+updMst();renderMV({});setTimeout(autoConnect,300);
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "title": "PWS-Auslese",
+  "description": "Prüfzähler PWS 2.3 per USB auslesen – Messwerte primär/sekundär, Zeigerdiagramm, Anschlusscheck, Fehlermessung, als Bild (JPEG) speichern",
+  "icon": "icon.svg"
+}

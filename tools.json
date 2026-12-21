@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09T09:02:56Z",
- "count": 17,
+ "generated": "2026-12-21T13:15:18Z",
+ "count": 18,
  "tools": [
   {
    "folder": "auftragsmappe",
@@ -60,6 +60,12 @@
    "folder": "paketstationen",
    "title": "Paketstationen",
    "description": "Packstationen, Paketshops und Filialen von DHL, Hermes, DPD, UPS und GLS in der Nähe – Karte, Entfernung, Öffnungszeiten",
+   "icon": "icon.svg"
+  },
+  {
+   "folder": "pws-auslese",
+   "title": "PWS-Auslese",
+   "description": "Prüfzähler PWS 2.3 per USB auslesen – Messwerte primär/sekundär, Zeigerdiagramm, Anschlusscheck, Fehlermessung, als Bild (JPEG) speichern",
    "icon": "icon.svg"
   },
   {
