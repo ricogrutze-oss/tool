@@ -161,6 +161,21 @@ function modal(title,body,buttons){
 const LS='sb_v1';
 const emptyState=()=>({forms:[],cases:[],reports:[],settings:{device:'',flowUrl:'',photoUrl:'',lookupUrl:'',defUrl:'',userMode:false},remote:{},profile:{vorname:'',nachname:'',standort:'',adresse:'',sign:''}});
 let S=(()=>{try{const x=JSON.parse(localStorage.getItem(LS)||'null');return x?Object.assign(emptyState(),x):emptyState()}catch(e){return emptyState()}})();
+const PWDEF='12345678';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pwOk(t){const hh=S.settings.editorPw;return hh?(await sha(t))===hh:t===PWDEF}
+async function askPw(){
+  const i=h('input',{type:'password',placeholder:'Passwort',autocomplete:'off'});
+  if(!await modal('Editor',h('div',{},h('label',{},'Passwort'),i),[['Abbrechen',false],['Öffnen',true,'pri']]))return false;
+  if(await pwOk(i.value))return true;
+  toast('Passwort falsch');return false;
+}
+async function changePw(){
+  const a=h('input',{type:'password',placeholder:'Neues Passwort (mind. 4 Zeichen)'});
+  if(!await modal('Editor-Passwort ändern',a,[['Abbrechen',false],['Speichern',true,'pri']]))return;
+  if(a.value.length<4){toast('Zu kurz');return}
+  S.settings.editorPw=await sha(a.value);save();toast('Passwort geändert');
+}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speicher voll – bitte synchronisieren und alte Berichte löschen')}}
 window.addEventListener('pagehide',save);
 
@@ -206,7 +221,7 @@ const b2b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res
 const TYPES={
   section:['Abschnitt (Kreis oben)',0],heading:['Überschrift',0],info:['Infotext',0],text:['Text',1],area:['Mehrzeiliger Text',1],number:['Zahl',1],
   date:['Datum',1],time:['Uhrzeit',1],select:['Auswahl',1],multi:['Mehrfachauswahl',1],yesno:['Ja / Nein',1],
-  photo:['Foto (Serie, Editor)',1],barcode:['Barcode / QR (per Foto)',1],geo:['Standort + Adresse + Karte',1],sign:['Unterschrift',1],calc:['Berechnung',1],meter:['Zählerauslesung',1],source:['Auswahl aus Liste (SharePoint / Google)',1],scan:['Dokument scannen (PDF)',1]
+  photo:['Foto (Serie, Editor)',1],barcode:['Barcode / QR (per Foto)',1],geo:['Standort + Adresse + Karte',1],sign:['Unterschrift',1],calc:['Berechnung',1],meter:['Zählerauslesung',1],source:['Auswahl aus Liste (SharePoint / Google)',1],scan:['Dokument scannen (PDF)',1],barlist:['Barcode-Liste (bis 200, Excel)',1]
 };
 const hasVal=t=>TYPES[t][1]===1;
 const optList=el=>String(el.opts||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -291,6 +306,62 @@ function demoVIB(){
   f.logic.nodes.push(n1,n2,n3,n4,n5);
   f.logic.edges.push({id:uid(),from:n1.id,to:n2.id},{id:uid(),from:n1.id,to:n3.id},{id:uid(),from:n4.id,to:n5.id});
   return f;
+}
+function stdFahrtenbuch(){
+  const f=mkForm('std_fahrtenbuch','Fahrtenbuch'),add=mkAdd(f);f.version=1;
+  add('section','Fahrt','s_fahrt');
+  add('date','Datum','datum',{def:'{heute}',required:true});
+  add('text','Kennzeichen / Fahrzeug','kennzeichen',{required:true});
+  add('select','Art der Fahrt','art',{opts:'Dienstlich\nWeg zur Arbeit\nPrivat',required:true});
+  add('text','Startort','start');add('text','Zielort','ziel',{required:true});
+  add('text','Anlass / Kunde','anlass');
+  add('section','Kilometer','s_km');
+  add('number','Kilometerstand Start','km_start',{unit:'km',required:true});
+  add('number','Kilometerstand Ende','km_ende',{unit:'km',required:true});
+  add('calc','Gefahrene Strecke','km',{formula:'{km_ende}-{km_start}',unit:'km'});
+  add('area','Bemerkung','bemerkung');
+  const n1={id:uid(),type:'cond',x:30,y:30,f:{field:'km',op:'<',val:'0'}};
+  const n2={id:uid(),type:'action',x:360,y:20,thenA:{t:'msg',target:'',val:'Strecke ist negativ – Kilometerstand Ende ist kleiner als Start.'},elseA:{t:'none',target:'',val:''}};
+  f.logic.nodes.push(n1,n2);f.logic.edges.push({id:uid(),from:n1.id,to:n2.id});
+  return f;
+}
+function stdZaehlerwechsel(){
+  const f=mkForm('std_zaehlerwechsel','Zählerwechsel'),add=mkAdd(f);f.version=1;
+  add('section','Standort','s_ort');
+  add('geo','Standort holen','standort',{tStrasse:'strasse',tHnr:'hausnr',tPlz:'plz',tOrt:'ort'});
+  add('text','Straße','strasse');add('text','Hausnummer','hausnr');add('text','PLZ','plz');add('text','Ort','ort');
+  add('section','Alter Zähler','s_alt');
+  add('barcode','Zählernummer alt','nr_alt',{required:true,lenMin:'8',lenMax:'12'});
+  add('number','Zählerstand alt','stand_alt',{unit:'kWh',required:true});
+  add('photo','Foto alter Zähler','foto_alt');
+  add('section','Neuer Zähler','s_neu');
+  add('barcode','Zählernummer neu','nr_neu',{required:true,lenMin:'8',lenMax:'12'});
+  add('number','Zählerstand neu','stand_neu',{unit:'kWh'});
+  add('photo','Foto neuer Zähler','foto_neu');
+  add('section','Abschluss','s_ende');
+  add('area','Bemerkung','bemerkung');
+  add('sign','Unterschrift','unterschrift');
+  return f;
+}
+function stdDokScan(){
+  const f=mkForm('std_dokscan','Dokument scannen'),add=mkAdd(f);f.version=1;
+  add('text','Bezeichnung','bez',{help:'z. B. Lieferschein, Auftrag'});
+  add('scan','Dokument','dok',{required:true,def:'sw'});
+  return f;
+}
+function stdBarcodes(){
+  const f=mkForm('std_barcodes','Barcode-Scanner'),add=mkAdd(f);f.version=1;
+  add('text','Bezeichnung','bez',{help:'z. B. Lager, Lieferung'});
+  add('barlist','Barcodes','codes',{maxCodes:'200'});
+  return f;
+}
+if(!S.settings.std2){
+  for(const mk of [stdDokScan,stdBarcodes]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
+  S.settings.std2=true;save();
+}
+if(!S.settings.std1){
+  for(const mk of [stdFahrtenbuch,stdZaehlerwechsel]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
+  S.settings.std1=true;save();
 }
 if(!S.settings.v2&&APP_MODE==='editor'){
   S.forms=S.forms.filter(f=>!(f.name==='Beispiel: Zählerprüfung'&&f.id!=='demo_zp'&&!S.reports.some(r=>r.formId===f.id)));
@@ -766,6 +837,46 @@ async function gdriveData(fid){
 }
 
 const signData=async u=>String(u).startsWith('gdrive:')?await gdriveData(String(u).slice(7)):u;
+/* ====================== Teilen, Excel-Datei, Barcode-Liste ====================== */
+async function shareBlob(blob,name,type){
+  try{
+    const f=new File([blob],name,{type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}
+  }catch(e){if(e&&e.name==='AbortError')return true}
+  download(name,blob,type);return false;
+}
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  for(const f of files){
+    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+    parts.push(new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]),nm,data);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+    off+=30+nm.length+sz;
+  }
+  const cdSize=cd.reduce((a,x)=>a+x.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// rows: Array von Arrays (Text oder Zahl); erste Zeile = Kopf
+function buildXlsx(rows,sheetName){
+  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+  const col=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+  const body=rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{
+    const ref=col(ci)+(ri+1);
+    return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+x(v)+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="3" width="20" customWidth="1"/></cols><sheetData>'+body+'</sheetData></worksheet>';
+  return zipStore([
+    {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+    {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+x((sheetName||'Daten').slice(0,31))+'" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+    {name:'xl/worksheets/sheet1.xml',text:sheet}]);
+}
+
 /* ====================== Feld-Steuerelemente (Ausfüllen) ====================== */
 let hooks=[];
 window.addEventListener('online',()=>{hooks.forEach(f=>f());syncAll(true);pullForms(true);pullAllLists(true)});
@@ -859,6 +970,84 @@ function makeCtl(el,ctx){
     });
     node=h('div',{},h('div',{class:'row'},h('div',{class:'grow'},i),h('button',{type:'button',class:'btn',onclick:()=>cam.click()},'📷 Scannen'),cam),st);
     set=v=>{i.value=v==null?'':v;hint()};lock=b=>{i.disabled=b};
+  }else if(t==='barlist'){
+    const max=+el.maxCodes||200;
+    const list=h('div',{style:{maxHeight:'260px',overflow:'auto',marginTop:'6px'}}),cnt=h('div',{class:'st'});
+    const cur=()=>Array.isArray(ctx.rep.values[k])?ctx.rep.values[k].slice():[];
+    const show=v=>{
+      v=Array.isArray(v)?v:[];
+      cnt.textContent=v.length+' / '+max+' Codes';cnt.style.color='var(--mut)';
+      list.innerHTML='';
+      v.slice().reverse().forEach((c,ri)=>{
+        const i=v.length-1-ri;
+        list.append(h('div',{class:'row',style:{padding:'2px 0',borderBottom:'1px solid var(--bd,#0002)'}},h('span',{class:'mut'},String(i+1)+'.'),h('span',{class:'grow',style:{wordBreak:'break-all'}},c),
+          h('button',{type:'button',class:'btn s',onclick:()=>{const a=cur();a.splice(i,1);emit(a);show(a)}},'✕')));
+      });
+    };
+    // 'ok' | 'dup' | 'full' | 'bad'
+    const add=code=>{
+      code=String(code||'').trim();if(!code)return 'bad';
+      if(checkCode(el,code))return 'bad';
+      const a=cur();
+      if(a.length>=max)return 'full';
+      if(!el.dups&&a.includes(code))return 'dup';
+      a.push(code);emit(a);show(a);return 'ok';
+    };
+    const man=h('input',{placeholder:'Code eintippen'});
+    const addMan=()=>{const r=add(man.value);if(r==='ok'){man.value=''}else toast(r==='dup'?'Schon in der Liste':r==='full'?'Maximal '+max+' Codes':'Code passt nicht (Länge)')};
+    man.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMan()}});
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    cam.addEventListener('change',async()=>{
+      const f=cam.files[0];cam.value='';if(!f)return;
+      try{const cs=await scanImage(f,el);if(!cs.length){toast('Kein Code erkannt');return}
+        let n=0;for(const c of cs)if(add(c.text)==='ok')n++;toast(n+' Code(s) übernommen')}catch(e){toast('Scan nicht möglich')}
+    });
+    const live=async()=>{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cam.click();return}
+      let stream;
+      try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}catch(e){toast('Kamera nicht verfügbar');cam.click();return}
+      const v=h('video',{autoplay:true,playsinline:true,muted:true,style:{maxWidth:'100%',maxHeight:'60vh',background:'#000',borderRadius:'12px'}});
+      v.srcObject=stream;v.muted=true;
+      let msg='',busy=false,run=true;
+      const info=h('div',{style:{color:'#fff',textAlign:'center'}});
+      const upd=()=>{info.textContent=cur().length+' / '+max+' Codes'+(msg?' · '+msg:'')};
+      const finish=()=>{run=false;clearInterval(tm);stream.getTracks().forEach(x=>x.stop());o.remove()};
+      const tm=setInterval(async()=>{
+        if(busy||!run||!v.videoWidth)return;busy=true;
+        try{
+          const sc=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+          const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+          c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+          const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.8));
+          const cs=await scanImage(b,el);
+          for(const x of cs){
+            const r=add(x.text);
+            if(r==='ok'){msg=x.text;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+            else if(r==='dup')msg='schon erfasst: '+x.text;
+            else if(r==='bad')msg='passt nicht: '+x.text;
+            else if(r==='full'){finish();toast('Maximal '+max+' Codes erreicht');return}
+          }
+          upd();
+        }catch(e){}
+        busy=false;
+      },450);
+      const o=h('div',{class:'lb-ov',style:{flexDirection:'column',gap:'10px'}},v,info,h('div',{style:{color:'#fffa',fontSize:'.85em'}},'Code ins Bild halten – jeder neue Code wird automatisch übernommen.'),h('button',{type:'button',class:'btn pri',onclick:finish},'Fertig'));
+      document.body.append(o);upd();
+    };
+    const exp=async()=>{
+      const a=cur();if(!a.length){toast('Noch keine Codes');return}
+      const d=new Date(),p=n=>String(n).padStart(2,'0'),ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+      const rows=[['Nr','Code','Erfasst']].concat(a.map((c,i)=>[i+1,c,ts]));
+      const name=(String(el.label||'Barcodes').replace(/[^\wäöüÄÖÜß -]/g,'').trim()||'Barcodes')+' '+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.xlsx';
+      await shareBlob(buildXlsx(rows,'Barcodes'),name,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    };
+    node=h('div',{},
+      h('div',{class:'row'},h('button',{type:'button',class:'btn pri',onclick:live},'📷 Fortlaufend scannen'),h('button',{type:'button',class:'btn',onclick:()=>cam.click()},'Einzelfoto'),cam),
+      h('div',{class:'row',style:{marginTop:'6px'}},h('div',{class:'grow'},man),h('button',{type:'button',class:'btn',onclick:addMan},'+')),
+      cnt,list,
+      h('div',{class:'row',style:{marginTop:'6px'}},h('button',{type:'button',class:'btn',onclick:exp},'📤 Als Excel teilen / speichern'),
+        h('button',{type:'button',class:'btn s danger',onclick:()=>{if(cur().length&&confirm('Alle Codes löschen?')){emit([]);show([])}}},'Liste leeren')));
+    set=show;
   }else if(t==='geo'){
     const info=h('div',{class:'mut',style:{marginTop:'6px'}}),mapw=h('div',{class:'thumbs'});
     const b=h('button',{type:'button',class:'btn pri'},'📍 Standort holen');
@@ -934,7 +1123,7 @@ function makeCtl(el,ctx){
           pDel(p.id);commit({pages:v.pages.filter(x=>x!==p)});
         }},'✕')));
       });
-      if(v.pdf)pdfRow.append(h('button',{type:'button',class:'btn s',onclick:()=>openPdf(v.pdf.id)},'📄 PDF ansehen ('+(v.pages||[]).length+' Seiten)'));
+      if(v.pdf)pdfRow.append(h('button',{type:'button',class:'btn s',onclick:async()=>{const b=await pGet(v.pdf.id);if(b)shareBlob(b,(v.pdf.name||'scan.pdf'),'application/pdf');else toast('PDF nicht verfügbar')}},'📤 PDF teilen'),h('button',{type:'button',class:'btn s',onclick:()=>openPdf(v.pdf.id)},'📄 PDF ansehen ('+(v.pages||[]).length+' Seiten)'));
       if(v.mode&&v.mode!==curMode){curMode=v.mode;modeSel.value=v.mode}
     };
     const commit=async o=>{
@@ -1504,9 +1693,7 @@ function caseParts(c){
 }
 async function startFormDialog(f){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const nr=h('input',{value:'V-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(S.cases.length+1)}),ti=h('input',{placeholder:'z. B. Straße / Auftrag'});
-  if(!await modal(f.name,h('div',{},h('label',{},'Vorgangsnummer'),nr,h('label',{},'Titel (Straße / Auftrag)'),ti),[['Abbrechen',false],['Starten',true,'pri']]))return;
-  const c={id:uid(),nr:nr.value.trim()||uid(),titel:ti.value.trim(),created:Date.now(),updated:Date.now()};
+  const c={id:uid(),nr:'V-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()),titel:'',created:Date.now(),updated:Date.now()};
   S.cases.push(c);save();go('report',{rid:newReport(c.id,f.id,'',false).id});
 }
 function homeView(){
@@ -1532,8 +1719,8 @@ function homeView(){
   q.addEventListener('input',draw);draw();
   const tiles=h('div',{class:'tiles'},S.forms.map(f=>h('button',{type:'button',class:'tile',onclick:()=>startFormDialog(f)},h('span',{class:'rg'},h('span',{class:'ri'},'+')),h('span',{class:'rl'},f.name.replace(/^Beispiel: /,'')))));
   return h('main',{},
-    S.forms.length?h('div',{},h('h2',{style:{marginBottom:'2px'}},'Neuer Bericht'),tiles):h('p',{class:'mut'},APP_MODE==='editor'?'Noch kein Formular – im Menü Formulare anlegen.':'Noch keine Formulare – Einstellungen: Abfrage-URL eintragen und „Formulare aktualisieren“.'),
-    h('div',{class:'row'},h('h2',{class:'grow'},'Vorgänge'),h('button',{class:'btn',onclick:loadCaseDialog},'⇩ Vorgang laden'),h('button',{class:'btn pri',onclick:newCaseDialog},'+ Neuer Vorgang')),
+    S.forms.length?h('div',{},h('h2',{style:{marginBottom:'2px'}},'Formulare'),tiles):h('p',{class:'mut'},APP_MODE==='editor'?'Noch kein Formular – im Menü Formulare anlegen.':'Noch keine Formulare – Einstellungen: Abfrage-URL eintragen und „Formulare aktualisieren“.'),
+    h('div',{class:'row'},h('h2',{class:'grow'},'Bisherige Vorgänge'),h('button',{class:'btn s',onclick:loadCaseDialog},'⇩ Vorgang laden'),h('button',{class:'btn s',onclick:newCaseDialog},'+ leerer Vorgang')),
     q,list,
     h('div',{class:'row',style:{marginTop:'14px'}},h('button',{class:'btn s',onclick:()=>download('berichte.csv',csvAll(),'text/csv')},'Alle Berichte als CSV')));
 }
@@ -1601,12 +1788,15 @@ function reportEdit(){
   if(!rep||!form||!cs){go('home');return h('main')}
   let t;
   const onSave=()=>{rep.updated=Date.now();cs.updated=rep.updated;if(rep.status==='fertig')rep.synced=0;clearTimeout(t);t=setTimeout(save,300)};
-  const done=()=>{rep.status='fertig';rep.updated=Date.now();rep.synced=0;rep.autor=authorSnap();save();go('case',{cid:cs.id});syncAll(true)};
-  const run=formRunner(form,rep,onSave,{onFinish:done,onLeave:()=>{save();go('case',{cid:cs.id})}});
+  const done=()=>{rep.status='fertig';rep.updated=Date.now();rep.synced=0;rep.autor=authorSnap();save();go('home');toast('Bericht fertig');syncAll(true)};
+  const run=formRunner(form,rep,onSave,{onFinish:done,onLeave:()=>{save();go('home')}});
   return h('main',{},
-    h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>{save();go('case',{cid:cs.id})}},'← '+cs.nr),h('span',{class:'mut grow'},cs.titel),
+    h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>{save();go('home')}},'← Start'),h('span',{class:'grow'}),
       h('span',{class:'chip'},rep.status==='fertig'?'fertig':'Entwurf')),
-    h('h2',{},form.name),run.rings,run.msgs,run.node,run.nav);
+    h('h2',{},form.name),
+    h('div',{class:'row'},h('div',{class:'grow'},h('label',{class:'mut'},'Vorgangsnr.'),h('input',{value:cs.nr,oninput:e=>{cs.nr=e.target.value.trim()||cs.nr;cs.updated=Date.now();onSave()}})),
+      h('div',{class:'grow'},h('label',{class:'mut'},'Straße / Auftrag'),h('input',{value:cs.titel,placeholder:'optional',oninput:e=>{cs.titel=e.target.value;cs.updated=Date.now();onSave()}}))),
+    run.rings,run.msgs,run.node,run.nav);
 }
 function autorBlock(rep){
   const a=rep.autor;if(!a)return null;
@@ -1762,6 +1952,7 @@ function propsOf(el,form,touch,redrawList){
   if(t==='sign')out.push(h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.autosign!==false,onchange:e=>up('autosign',e.target.checked)}),'Gespeicherte Profil-Unterschrift automatisch einsetzen'));
   if(t==='meter')out.push(F('Aktionen (eine pro Zeile, leer = Standard)',h('textarea',{rows:5,value:el.opts||'',placeholder:'Zählerstand lesen\nLastgang lesen\nVerrechnungsdaten lesen\nUhrzeit stellen',oninput:e=>up('opts',e.target.value)})),
     F('Hersteller / Treiber',sel([['','automatisch'],['L+G','L+G'],['EMH','EMH'],['Elster','Elster'],['Metcom','Metcom']],el.hersteller,v=>up('hersteller',v)),'Die Treiber für das Sprechen mit dem Zähler (IEC 62056-21) sind noch nicht eingebaut. Bis dahin lässt sich die Ergebnisdatei anhängen.'));
+  if(t==='barlist')out.push(F('Code-Art',sel(CODE_TYPES,el.codeType,v=>up('codeType',v))),F('Länge mindestens',T('lenMin')),F('Länge höchstens',T('lenMax')),F('Höchstzahl Codes',T('maxCodes'),'Leer = 200'),h('label',{class:'ck'},h('input',{type:'checkbox',checked:!!el.dups,onchange:e=>up('dups',e.target.checked)}),'Doppelte Codes erlauben'));
   if(t==='barcode')out.push(F('Code-Art',sel(CODE_TYPES,el.codeType,v=>up('codeType',v))),F('Länge mindestens',T('lenMin')),F('Länge höchstens',T('lenMax'),'Gleiche Zahl bei beiden = feste Länge, z. B. 12'));
   if(t==='geo'){
     const txt=[['','– nicht befüllen –']].concat(form.elements.filter(e=>e.type==='text'||e.type==='area').map(e=>[e.key,e.label]));
@@ -1899,13 +2090,24 @@ function settingsView(){
     h('div',{class:'card'},h('b',{},'Daten vom Server'),
       h('div',{class:'row',style:{marginTop:'8px'}},h('button',{class:'btn',onclick:()=>pullForms(false)},'Formulare aktualisieren'),h('button',{class:'btn',onclick:async()=>{await pullAllLists(false);render()}},'Listen aktualisieren')),
       h('div',{class:'mut',style:{marginTop:'6px'}},listNames().length?listNames().map(n=>n+': '+(DATA[n]?DATA[n].rows.length+' Einträge, '+fmtD(DATA[n].t):'noch nicht geladen')).join(' · '):'Die Formulare nutzen keine Listen.')),
+    APP_MODE==='nutzer'?h('div',{class:'card'},h('b',{},'Editor'),h('div',{class:'mut'},'Formulare bauen und veröffentlichen (Passwort nötig).'),
+      h('div',{class:'row',style:{marginTop:'8px'}},h('button',{class:'btn',onclick:async()=>{if(await askPw()){try{sessionStorage.setItem('sb_ed','1')}catch(e){}location.href='editor.html'}}},'Editor öffnen'))):
+      h('div',{class:'card'},h('b',{},'Editor-Passwort'),h('div',{class:'mut'},'Gilt nur auf diesem Gerät. Ein einfacher Sperrschutz, kein echter Schutz.'),
+        h('div',{class:'row',style:{marginTop:'8px'}},h('button',{class:'btn',onclick:changePw},'Passwort ändern'),h('button',{class:'btn',onclick:()=>{location.href='index.html'}},'Zur Nutzer-App'))),
     h('div',{class:'card'},h('b',{},'Hinweise'),h('ul',{class:'mut'},
       h('li',{},'Barcode-Erkennung nutzt die Browser-Funktion BarcodeDetector (Chrome/Edge auf Android). Ohne sie lädt die App einmalig eine Bibliothek aus dem Netz.'),
       h('li',{},'Adresse aus Standort kommt von OpenStreetMap (Nominatim) und braucht Netz. Offline werden nur die Koordinaten gespeichert, die Adresse wird nachgeholt.'))));
 }
 
 /* ====================== Start ====================== */
-(function boot(){
+(async function boot(){
+  if(APP_MODE==='editor'){
+    let ok=false;try{ok=sessionStorage.getItem('sb_ed')==='1'}catch(e){}
+    if(!ok){
+      if(await askPw()){try{sessionStorage.setItem('sb_ed','1')}catch(e){}}
+      else{location.replace('index.html');return}
+    }
+  }
   const m=location.hash.match(/#def=(.+)$/);
   if(m){try{const n=importForms(JSON.parse(decodeURIComponent(escape(atob(m[1])))));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(n+' Formular(e) übernommen'),300);V={n:'forms'}}catch(e){}}
   rueckHandler();
