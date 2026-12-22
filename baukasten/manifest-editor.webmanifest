@@ -1,6 +1,6 @@
 {
- "name": "Formwerk Editor",
- "short_name": "Formwerk Editor",
+ "name": "Formwerk 4.0 Editor",
+ "short_name": "Formwerk 4.0 Editor",
  "start_url": "editor.html",
  "scope": "./",
  "display": "standalone",

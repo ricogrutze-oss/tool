@@ -1,6 +1,6 @@
 {
- "name": "Formwerk",
- "short_name": "Formwerk",
+ "name": "Formwerk 4.0",
+ "short_name": "Formwerk 4.0",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",
