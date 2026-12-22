@@ -1,6 +1,6 @@
 {
- "name": "Formwerk Pro",
- "short_name": "Formwerk Pro",
+ "name": "Formwerk Next",
+ "short_name": "Formwerk Next",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

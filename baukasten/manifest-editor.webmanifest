@@ -1,6 +1,6 @@
 {
- "name": "Formwerk Pro Editor",
- "short_name": "Formwerk Pro Editor",
+ "name": "Formwerk Next Editor",
+ "short_name": "Formwerk Next Editor",
  "start_url": "editor.html",
  "scope": "./",
  "display": "standalone",

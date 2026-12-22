@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Formwerk Pro</title>
+<title>Formwerk Next</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -1692,7 +1692,7 @@ function profileView(){
 function topbar(){
   const nav=(n,t)=>h('button',{class:V.n===n?'on':'',onclick:()=>go(n)},t);
   const c=openCount();
-  return h('header',{class:'top'},h('b',{},APP_MODE==='editor'?'Formwerk Pro Editor':'Formwerk Pro'),nav('home','Vorgänge'),(S.settings.userMode||APP_MODE==='nutzer')?null:nav('forms','Formulare'),nav('profile','Profil'),nav('settings','Einstellungen'),
+  return h('header',{class:'top'},h('b',{},APP_MODE==='editor'?'Formwerk Next Editor':'Formwerk Next'),nav('home','Vorgänge'),(S.settings.userMode||APP_MODE==='nutzer')?null:nav('forms','Formulare'),nav('profile','Profil'),nav('settings','Einstellungen'),
     h('button',{onclick:()=>syncAll(false)},'⇅ Senden',c?h('span',{class:'badge'},c):null));
 }
 function render(){
