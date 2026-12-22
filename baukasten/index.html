@@ -548,11 +548,152 @@ function sigPad(init,onChange){
 }
 
 /* ====================== Dokument scannen: Seiten bearbeiten und PDF bauen ====================== */
-async function scanPage(blob,mode){
+/* --- Ecken finden, Perspektive geradeziehen --- */
+const FULLQ=[0,0,1,0,1,1,0,1];
+// Einheitsquadrat -> Viereck (Heckbert); q = [x0,y0,x1,y1,x2,y2,x3,y3] (oben links, oben rechts, unten rechts, unten links)
+function homSq(q){
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+  const den=dx1*dy2-dy1*dx2;
+  const g=Math.abs(den)<1e-9?0:(dx3*dy2-dy3*dx2)/den,hh=Math.abs(den)<1e-9?0:(dx1*dy3-dy1*dx3)/den;
+  return [x1-x0+g*x1,x3-x0+hh*x3,x0,y1-y0+g*y1,y3-y0+hh*y3,y0,g,hh];
+}
+function findQuad(gray,w,h){
+  const n=w*h,bl=new Float32Array(n);
+  for(let pass=0;pass<2;pass++){
+    const src=pass?bl.slice():gray,out=bl;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let s=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){s+=src[yy*w+xx];c++}}
+      out[y*w+x]=s/c;
+    }
+  }
+  const hist=new Float64Array(256);for(let i=0;i<n;i++)hist[bl[i]|0]++;
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let wB=0,sB=0,best=-1,thr=128;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];
+    const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;thr=t}}
+  let cand=null;
+  for(const bright of [true,false]){
+    const m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(bl[i]>thr)===bright?1:0;
+    const lab=new Int32Array(n);let bestC=null;const stack=new Int32Array(n);
+    for(let i=0;i<n;i++){
+      if(!m[i]||lab[i])continue;
+      let sp=0,cnt=0,bt=0;stack[sp++]=i;lab[i]=i+1;
+      const pts=[];
+      while(sp){
+        const k=stack[--sp];cnt++;const x=k%w,y=(k/w)|0;
+        let edge=false;
+        if(x>0){if(m[k-1]){if(!lab[k-1]){lab[k-1]=i+1;stack[sp++]=k-1}}else edge=true}else{edge=true;bt++}
+        if(x<w-1){if(m[k+1]){if(!lab[k+1]){lab[k+1]=i+1;stack[sp++]=k+1}}else edge=true}else{edge=true;bt++}
+        if(y>0){if(m[k-w]){if(!lab[k-w]){lab[k-w]=i+1;stack[sp++]=k-w}}else edge=true}else{edge=true;bt++}
+        if(y<h-1){if(m[k+w]){if(!lab[k+w]){lab[k+w]=i+1;stack[sp++]=k+w}}else edge=true}else{edge=true;bt++}
+        if(edge)pts.push([x,y]);
+      }
+      if(!bestC||cnt>bestC.cnt)bestC={cnt,bt,pts};
+    }
+    if(!bestC)continue;
+    const f=bestC.cnt/n;if(f<0.12||f>0.97)continue;
+    const score=f-bestC.bt/(2*(w+h))*1.5;   // am Rand klebende Flächen (Wand, Tisch) abwerten
+    if(!cand||score>cand.score)cand={score,pts:bestC.pts,cnt:bestC.cnt};
+  }
+  if(!cand)return null;
+  // Eckpunkte über die Extreme von x+y und x-y
+  let tl=null,br=null,trp=null,blp=null,trd=-1e9,bld=1e9;
+  for(const p of cand.pts){
+    const s=p[0]+p[1],d=p[0]-p[1];
+    if(!tl||s<tl.s)tl={s,p};if(!br||s>br.s)br={s,p};
+    if(d>trd){trd=d;trp=p}if(d<bld){bld=d;blp=p}
+  }
+  const Q=[tl.p,trp,br.p,blp];
+  const area=Math.abs(Q.reduce((a,p,i)=>{const r=Q[(i+1)%4];return a+(p[0]*r[1]-r[0]*p[1])},0))/2;
+  if(area<n*0.1||area<cand.cnt*0.9)return null;
+  return Q;
+}
+async function detectQuad(blob){
+  try{
+    const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
+    const sc=Math.min(1,180/Math.max(bmp.width,bmp.height)),w=Math.max(8,Math.round(bmp.width*sc)),h=Math.max(8,Math.round(bmp.height*sc));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
+    for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000;
+    const Q=findQuad(gray,w,h);
+    if(!Q)return null;
+    return Q.flatMap(p=>[(p[0]+0.5)/w,(p[1]+0.5)/h]);
+  }catch(e){return null}
+}
+function warpQuad(bmp,q,maxSide){
+  const bw=bmp.width,bh=bmp.height;
+  const full=!q||q.every((v,i)=>Math.abs(v-FULLQ[i])<0.004);
+  if(full){
+    const sc=Math.min(1,maxSide/Math.max(bw,bh)),w=Math.round(bw*sc),h=Math.round(bh*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);return c;
+  }
+  const P=[];for(let i=0;i<4;i++)P.push([q[2*i]*bw,q[2*i+1]*bh]);
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let W=Math.max(dist(P[0],P[1]),dist(P[3],P[2])),H=Math.max(dist(P[0],P[3]),dist(P[1],P[2]));
+  const sc=Math.min(1,maxSide/Math.max(W,H));W=Math.max(8,Math.round(W*sc));H=Math.max(8,Math.round(H*sc));
+  const ss=Math.min(1,2600/Math.max(bw,bh)),sw=Math.round(bw*ss),sh=Math.round(bh*ss);
+  const sc0=document.createElement('canvas');sc0.width=sw;sc0.height=sh;
+  const sg=sc0.getContext('2d',{willReadFrequently:true});sg.drawImage(bmp,0,0,sw,sh);
+  const src=sg.getImageData(0,0,sw,sh).data;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),out=g.createImageData(W,H),o=out.data;
+  const [a,b,cc,d,e,f,gg,hh]=homSq(P.flat().map((v,i)=>v*ss));
+  for(let y=0;y<H;y++){
+    const v=y/(H-1);
+    for(let x=0;x<W;x++){
+      const u=x/(W-1),den=gg*u+hh*v+1;
+      let sx=(a*u+b*v+cc)/den,sy=(d*u+e*v+f)/den;
+      sx=Math.min(sw-1.001,Math.max(0,sx));sy=Math.min(sh-1.001,Math.max(0,sy));
+      const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,i0=(y0*sw+x0)*4,i1=i0+4,i2=i0+sw*4,i3=i2+4,j=(y*W+x)*4;
+      for(let k=0;k<3;k++)o[j+k]=(src[i0+k]*(1-fx)+src[i1+k]*fx)*(1-fy)+(src[i2+k]*(1-fx)+src[i3+k]*fx)*fy;
+      o[j+3]=255;
+    }
+  }
+  g.putImageData(out,0,0);return c;
+}
+async function pagePreview(blob,q,max){
   const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
-  const sc=Math.min(1,1800/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*sc),hh=Math.round(bmp.height*sc);
-  const c=document.createElement('canvas');c.width=w;c.height=hh;
-  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,w,hh);
+  return warpQuad(bmp,q,max).toDataURL('image/jpeg',0.7);
+}
+// Eckeneditor: vier Ziehpunkte auf dem Originalfoto
+async function editCorners(p,done){
+  const blob=await pGet(p.id);if(!blob){toast('Bild nicht verfügbar');return}
+  const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
+  const W=bmp.width,H=bmp.height;let q=(p.q||FULLQ).slice();
+  const cv=h('canvas',{width:W,height:H,style:{maxWidth:'100%',maxHeight:'66vh',touchAction:'none',display:'block',margin:'0 auto',background:'#000',borderRadius:'12px'}});
+  const g=cv.getContext('2d');let drag=-1;
+  const draw=()=>{
+    g.clearRect(0,0,W,H);g.drawImage(bmp,0,0);
+    const r=Math.max(W,H)/26;
+    g.lineWidth=Math.max(2,r/6);g.strokeStyle='#22c55e';g.fillStyle='#22c55e33';
+    g.beginPath();for(let i=0;i<4;i++){const x=q[2*i]*W,y=q[2*i+1]*H;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.stroke();
+    for(let i=0;i<4;i++){g.beginPath();g.arc(q[2*i]*W,q[2*i+1]*H,r,0,7);g.fillStyle='#22c55e';g.fill();g.strokeStyle='#fff';g.stroke()}
+  };
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();const m=pt(e);let bi=-1,bd=1e9;
+    for(let i=0;i<4;i++){const d=Math.hypot((q[2*i]-m[0])*W,(q[2*i+1]-m[1])*H);if(d<bd){bd=d;bi=i}}
+    if(bd<Math.max(W,H)/8){drag=bi;try{cv.setPointerCapture(e.pointerId)}catch(x){}}
+  });
+  cv.addEventListener('pointermove',e=>{if(drag<0)return;const m=pt(e);q[2*drag]=Math.min(1,Math.max(0,m[0]));q[2*drag+1]=Math.min(1,Math.max(0,m[1]));draw()});
+  const up=()=>{drag=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  draw();
+  const close=()=>o.remove();
+  const o=h('div',{class:'ov',style:{zIndex:70,flexDirection:'column',gap:'8px',background:'#000d'}},
+    h('div',{style:{color:'#fff',textAlign:'center'}},'Ziehe die vier grünen Punkte auf die Ecken des Dokuments'),cv,
+    h('div',{class:'row'},
+      h('button',{class:'btn s',onclick:async()=>{const a=await detectQuad(blob);q=(a||FULLQ).slice();if(!a)toast('Keine Ecken gefunden');draw()}},'🔍 Automatisch'),
+      h('button',{class:'btn s',onclick:()=>{q=FULLQ.slice();draw()}},'Ganzes Bild'),
+      h('span',{class:'grow'}),
+      h('button',{class:'btn',onclick:close},'Abbrechen'),
+      h('button',{class:'btn pri',onclick:()=>{p.q=q;close();done&&done()}},'Übernehmen')));
+  document.body.append(o);
+}
+async function scanPage(blob,mode,q){
+  const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
+  const c=warpQuad(bmp,q,1800),w=c.width,hh=c.height;
+  const g=c.getContext('2d',{willReadFrequently:true});
   if(mode!=='farbe'){
     const img=g.getImageData(0,0,w,hh),d=img.data,n=w*hh,gray=new Uint8ClampedArray(n);
     for(let i=0,j=0;i<n;i++,j+=4)gray[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000;
@@ -786,9 +927,9 @@ function makeCtl(el,ctx){
       grid.innerHTML='';pdfRow.innerHTML='';
       (v.pages||[]).forEach((p,i)=>{
         const im=h('img',{class:'th',alt:'Seite '+(i+1)});
-        photoURL(p.id).then(u=>{if(u)im.src=u});
+        pGet(p.id).then(b=>b&&pagePreview(b,p.q,360)).then(u=>{if(u)im.src=u}).catch(()=>{photoURL(p.id).then(u=>{if(u)im.src=u})});
         im.onclick=()=>openLB(v.pages,i);
-        grid.append(h('div',{class:'tw'},im,h('button',{type:'button',class:'xs',onclick:()=>{
+        grid.append(h('div',{class:'tw'},im,h('button',{type:'button',class:'xs',style:{right:'auto',left:'4px'},title:'Ecken anpassen',onclick:()=>editCorners(p,()=>commit({pages:v.pages.slice()}))},'◩'),h('button',{type:'button',class:'xs',onclick:()=>{
           if(!confirm('Seite '+(i+1)+' entfernen?'))return;
           pDel(p.id);commit({pages:v.pages.filter(x=>x!==p)});
         }},'✕')));
@@ -803,7 +944,7 @@ function makeCtl(el,ctx){
         if(v.pages.length){
           st.textContent='Erstelle PDF …';
           const items=[];
-          for(const p of v.pages){const b=await pGet(p.id);if(b)items.push(await scanPage(b,v.mode))}
+          for(const p of v.pages){const b=await pGet(p.id);if(b)items.push(await scanPage(b,v.mode,p.q))}
           const pdf=await buildPdf(items);
           if(v.pdf)await pDel(v.pdf.id);
           const id=uid();await pPut(id,pdf);
@@ -820,7 +961,7 @@ function makeCtl(el,ctx){
     const left=()=>(el.maxPhotos?+el.maxPhotos:999)-(get().pages||[]).length;
     const addFiles=async files=>{
       const add=[];
-      for(const f of files){if(left()-add.length<=0){toast('Maximal '+el.maxPhotos+' Seiten');break}const id=uid();await pPut(id,await shrink(f,2400));add.push({id,t:Date.now()})}
+      for(const f of files){if(left()-add.length<=0){toast('Maximal '+el.maxPhotos+' Seiten');break}const id=uid(),bb=await shrink(f,2400);await pPut(id,bb);add.push({id,t:Date.now(),q:await detectQuad(bb)})}
       if(add.length)commit({pages:(get().pages||[]).concat(add)});
     };
     const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
@@ -831,7 +972,7 @@ function makeCtl(el,ctx){
       if(left()<=0){toast('Maximal '+el.maxPhotos+' Seiten');return}
       if(el.series===false){cam.click();return}
       const add=[];
-      const ok=await cameraSeries(left(),async b=>{const id=uid();await pPut(id,b);add.push({id,t:Date.now()})});
+      const ok=await cameraSeries(left(),async b=>{const id=uid();await pPut(id,b);add.push({id,t:Date.now(),q:await detectQuad(b)})});
       if(!ok){cam.click();return}
       if(add.length)commit({pages:(get().pages||[]).concat(add)});
     }},'📄 Seiten scannen');

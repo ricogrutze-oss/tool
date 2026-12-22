@@ -1,5 +1,5 @@
 // Service Worker: Seite zuerst aus dem Netz holen (immer die neueste Version), ohne Netz aus dem Zwischenspeicher.
-const V='baukasten-v4';
+const V='baukasten-v5';
 const ASSETS=['./','index.html','editor.html','manifest.webmanifest','manifest-editor.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));
