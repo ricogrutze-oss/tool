@@ -221,7 +221,7 @@ const b2b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res
 const TYPES={
   section:['Abschnitt (Kreis oben)',0],heading:['Überschrift',0],info:['Infotext',0],text:['Text',1],area:['Mehrzeiliger Text',1],number:['Zahl',1],
   date:['Datum',1],time:['Uhrzeit',1],select:['Auswahl',1],multi:['Mehrfachauswahl',1],yesno:['Ja / Nein',1],
-  photo:['Foto (Serie, Editor)',1],barcode:['Barcode / QR (per Foto)',1],geo:['Standort + Adresse + Karte',1],sign:['Unterschrift',1],calc:['Berechnung',1],meter:['Zählerauslesung',1],source:['Auswahl aus Liste (SharePoint / Google)',1],scan:['Dokument scannen (PDF)',1],barlist:['Barcode-Liste (bis 200, Excel)',1]
+  photo:['Foto (Serie, Editor)',1],barcode:['Barcode / QR (per Foto)',1],geo:['Standort + Adresse + Karte',1],sign:['Unterschrift',1],calc:['Berechnung',1],meter:['Zählerauslesung',1],source:['Auswahl aus Liste (SharePoint / Google)',1],scan:['Dokument scannen (PDF)',1],typenschild:['Typenschild lesen (Texterkennung)',1],mass:['Längen aus Foto messen (Aufmaß)',1],zstand:['Zählerstand (Foto + Prüfung)',1],vn:['Vorher-/Nachher-Fotos (Regler)',1],barlist:['Barcode-Liste (bis 200, Excel)',1]
 };
 const hasVal=t=>TYPES[t][1]===1;
 const optList=el=>String(el.opts||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -375,6 +375,35 @@ function stdFotodoku(){
   add('area','Notiz','notiz');
   return f;
 }
+function stdZaehlerablesung(){
+  const f=mkForm('std_zaehlerablesung','Zählerablesung'),add=mkAdd(f);f.version=1;
+  add('section','Zähler','s_z');
+  add('typenschild','Typenschild lesen','schild',{nrFeld:'zaehlernr'});
+  add('text','Zählernummer','zaehlernr',{required:true});
+  add('zstand','Zählerstand','stand',{unit:'kWh',required:true,maxAbw:'20000'});
+  add('photo','Foto Zähler','foto',{maxPhotos:3});
+  add('section','Auslesung','s_a');
+  add('meter','Zählerauslesung (Auslese-App)','auslesung');
+  add('area','Bemerkung','bemerkung');
+  return f;
+}
+function stdAufmass(){
+  const f=mkForm('std_aufmass','Aufmaß'),add=mkAdd(f);f.version=1;
+  add('text','Raum / Bauteil','raum',{required:true});
+  add('mass','Maße aus Foto','masse',{einheit:'cm',refLen:'85.6'});
+  add('number','Breite','breite',{unit:'cm'});add('number','Höhe','hoehe',{unit:'cm'});
+  add('photo','Weitere Fotos','fotos',{maxPhotos:5});
+  add('area','Notiz','notiz');
+  return f;
+}
+if(!S.settings.std5){
+  const f=stdAufmass();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f);
+  S.settings.std5=true;save();
+}
+if(!S.settings.std4){
+  const f=stdZaehlerablesung();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f);
+  S.settings.std4=true;save();
+}
 if(!S.settings.std3){
   for(const mk of [stdStundenzettel,stdFotodoku]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
   S.settings.std3=true;save();
@@ -506,6 +535,8 @@ function filesOf(el,v){
   if(el.type==='geo')return v&&v.map?[v.map]:[];
   if(el.type==='meter')return v&&Array.isArray(v.files)?v.files:[];
   if(el.type==='scan')return v&&v.pdf?[v.pdf]:[];
+  if(el.type==='typenschild'||el.type==='mass')return v&&v.foto?[v.foto]:[];
+  if(el.type==='vn')return v?[v.a,v.b].filter(Boolean):[];
   return [];
 }
 const fileKey=el=>el.type==='geo'?el.key+'_karte':el.key;
@@ -901,6 +932,116 @@ function buildXlsx(rows,sheetName){
     {name:'xl/worksheets/sheet1.xml',text:sheet}]);
 }
 
+/* MASS */
+/* ====================== Maße aus dem Foto (Referenzlänge) ====================== */
+const fmtLen=(mm,u)=>{const d=u==='mm'?1:u==='m'?1000:10;const v=mm/d;return (u==='mm'?Math.round(v):Math.round(v*10)/10).toString().replace('.',',')+' '+(u||'cm')};
+async function massEditor(blob,el,done){
+  const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
+  const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*sc),H=Math.round(bmp.height*sc);
+  const base=document.createElement('canvas');base.width=W;base.height=H;base.getContext('2d').drawImage(bmp,0,0,W,H);
+  const cv=h('canvas',{width:W,height:H,style:{maxWidth:'100%',maxHeight:'58vh',touchAction:'none',display:'block',margin:'0 auto',background:'#000',borderRadius:'12px'}});
+  const g=cv.getContext('2d');
+  const u=el.einheit||'cm';
+  let ref=null,segs=[],pend=[];
+  const px=s=>Math.hypot((s.b[0]-s.a[0])*W,(s.b[1]-s.a[1])*H);
+  const mmOf=s=>ref?px(s)*ref.mm/px(ref):null;
+  const lw=Math.max(3,W*0.004),fs=Math.max(18,Math.round(W*0.03));
+  const draw=(out)=>{
+    const c=out||g;c.drawImage(base,0,0);
+    const line=(s,col,txt)=>{
+      c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap='round';
+      c.beginPath();c.moveTo(s.a[0]*W,s.a[1]*H);c.lineTo(s.b[0]*W,s.b[1]*H);c.stroke();
+      for(const p of [s.a,s.b]){c.beginPath();c.arc(p[0]*W,p[1]*H,lw*1.8,0,7);c.fill()}
+      if(txt){c.font='bold '+fs+'px system-ui,sans-serif';const mx=(s.a[0]+s.b[0])/2*W,my=(s.a[1]+s.b[1])/2*H;const tw=c.measureText(txt).width;
+        c.fillStyle='#000c';c.fillRect(mx-tw/2-6,my-fs-4,tw+12,fs+8);c.fillStyle='#fff';c.fillText(txt,mx-tw/2,my-6)}
+    };
+    if(ref)line(ref,'#22c55e','Referenz '+String(ref.mm).replace('.',',')+' mm');
+    segs.forEach((s,i)=>line(s,'#facc15',(i+1)+': '+fmtLen(mmOf(s),u)));
+    if(pend.length){const p=pend[0];c.fillStyle='#38bdf8';c.beginPath();c.arc(p[0]*W,p[1]*H,lw*2,0,7);c.fill()}
+  };
+  const info=h('div',{style:{color:'#fff',textAlign:'center',minHeight:'2.6em'}});
+  const listEl=h('div',{style:{color:'#fff'}});
+  const upd=()=>{
+    info.textContent=!ref?(pend.length?'Jetzt das zweite Ende der Referenz antippen':'1) Tippe die zwei Enden eines Gegenstands mit bekannter Länge (Zollstock, Karte, A4)'):(pend.length?'Zweiten Punkt antippen':'2) Tippe Anfang und Ende der Strecke, die du messen willst');
+    listEl.innerHTML='';segs.forEach((s,i)=>listEl.append(h('div',{},(i+1)+': '+fmtLen(mmOf(s),u))));
+    draw();
+  };
+  cv.addEventListener('pointerdown',async e=>{
+    e.preventDefault();const r=cv.getBoundingClientRect();
+    const p=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+    pend.push(p);
+    if(pend.length<2){upd();return}
+    const s={a:pend[0],b:pend[1]};pend=[];
+    if(!ref){
+      const i=h('input',{value:String(el.refLen||'85.6').replace('.',','),inputmode:'decimal'});
+      const ok=await modal('Wie lang ist diese Strecke? (mm)',h('div',{},h('div',{class:'mut'},'Kreditkarte 85,6 · A4-Blatt 297 oder 210 · Zollstock: selbst ablesen'),i),[['Abbrechen',false],['OK',true,'pri']]);
+      const mm=num(i.value);
+      if(ok&&mm>0)ref=Object.assign(s,{mm});
+    }else segs.push(s);
+    upd();
+  });
+  upd();
+  const close=()=>o.remove();
+  const o=h('div',{class:'ov',style:{zIndex:70,flexDirection:'column',gap:'8px',background:'#000d'}},info,cv,listEl,
+    h('div',{class:'row'},
+      h('button',{class:'btn s',onclick:()=>{pend.length?pend.pop():segs.length?segs.pop():(ref=null);upd()}},'↶ Zurück'),
+      h('span',{class:'grow'}),
+      h('button',{class:'btn',onclick:close},'Abbrechen'),
+      h('button',{class:'btn pri',onclick:()=>{
+        if(!ref||!segs.length){toast('Erst Referenz und mindestens eine Strecke markieren');return}
+        const out=document.createElement('canvas');out.width=W;out.height=H;draw(out.getContext('2d'));
+        out.toBlob(b=>{close();done({blob:b,ref:ref.mm,mm:segs.map(mmOf)})},'image/jpeg',0.85);
+      }},'Speichern')));
+  document.body.append(o);
+}
+
+/* ====================== Texterkennung, Typenschild, Vorher/Nachher ====================== */
+async function ocrRun(blob,digits){
+  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const pre=(await scanPage(blob,'grau')).blob;
+  const w=await Tesseract.createWorker(digits?'eng':'deu+eng');
+  try{
+    if(digits)await w.setParameters({tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'11'});
+    else await w.setParameters({tessedit_pageseg_mode:'11'});
+    const r=await w.recognize(pre);return r.data.text||'';
+  }finally{try{await w.terminate()}catch(e){}}
+}
+function parseSchild(text,el){
+  const lines=String(text||'').split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>1);
+  const out={lines,fill:{}};
+  if(el.nrFeld){
+    let best='';
+    for(const l of lines)for(const m of l.matchAll(/\d[\d ]{5,16}\d/g)){const d=m[0].replace(/\s+/g,'');if(d.length>=7&&d.length<=14&&d.length>best.length)best=d}
+    if(best)out.fill[el.nrFeld]=best;
+  }
+  for(const ln of String(el.ziele||'').split('\n')){
+    const i=ln.indexOf('=');if(i<1)continue;
+    const pat=ln.slice(0,i).trim(),key=ln.slice(i+1).trim();if(!pat||!key)continue;
+    let re;try{re=new RegExp(pat,'i')}catch(e){continue}
+    for(const l of lines){const m=re.exec(l);if(m){out.fill[key]=((m[1]!==undefined?m[1]:l.slice(m.index+m[0].length)).replace(/^[\s:.\-]+/,'').trim())||m[0];break}}
+  }
+  return out;
+}
+function readDigits(text){
+  const seen=new Set(),out=[];
+  for(const m of String(text||'').matchAll(/\d+(?:[.,]\d+)?/g)){
+    const s=m[0];if(s.replace(/\D/g,'').length<3||seen.has(s))continue;seen.add(s);out.push(s);
+  }
+  return out.sort((a,b)=>b.replace(/\D/g,'').length-a.replace(/\D/g,'').length);
+}
+function vnWidget(a,b){
+  const w=h('div',{style:{position:'relative',maxWidth:'440px',overflow:'hidden',borderRadius:'12px',background:'#000',touchAction:'pan-y'}});
+  const ia=h('img',{style:{display:'block',width:'100%'}});
+  const ib=h('img',{style:{position:'absolute',left:0,top:0,width:'100%',height:'100%',objectFit:'cover',clipPath:'inset(0 0 0 50%)'}});
+  const bar=h('div',{style:{position:'absolute',top:0,bottom:0,left:'50%',width:'3px',background:'#fff',boxShadow:'0 0 4px #000'}});
+  const tag=(t,side)=>h('span',{style:{position:'absolute',top:'6px',[side]:'8px',background:'#000a',color:'#fff',padding:'2px 8px',borderRadius:'8px',fontSize:'13px'}},t);
+  const rg=h('input',{type:'range',min:0,max:100,value:50,style:{position:'absolute',left:'0',right:'0',bottom:'4px',width:'100%',margin:0}});
+  rg.addEventListener('input',()=>{ib.style.clipPath='inset(0 0 0 '+rg.value+'%)';bar.style.left=rg.value+'%'});
+  photoDisplay(a).then(u=>{if(u)ia.src=u});photoDisplay(b).then(u=>{if(u)ib.src=u});
+  w.append(ia,ib,bar,tag('Vorher','left'),tag('Nachher','right'),rg);
+  return w;
+}
+
 /* ====================== Feld-Steuerelemente (Ausfüllen) ====================== */
 let hooks=[];
 window.addEventListener('online',()=>{hooks.forEach(f=>f());syncAll(true);pullForms(true);pullAllLists(true)});
@@ -1093,6 +1234,107 @@ function makeCtl(el,ctx){
       h('div',{class:'row',style:{marginTop:'6px'}},h('button',{type:'button',class:'btn',onclick:exp},'📤 Als Excel teilen / speichern'),
         h('button',{type:'button',class:'btn s danger',onclick:()=>{if(cur().length&&confirm('Alle Codes löschen?')){emit([]);show([])}}},'Liste leeren')));
     set=show;
+  }else if(t==='mass'){
+    const st=h('div',{class:'st',style:{color:'var(--mut)'}}),th=h('div',{class:'thumbs'}),lst=h('div');
+    const u=el.einheit||'cm';
+    const cur=()=>{const v=ctx.rep.values[k];return v&&typeof v==='object'?v:{}};
+    const show=v=>{
+      v=v&&typeof v==='object'?v:{};th.innerHTML='';lst.innerHTML='';
+      if(v.foto){const im=h('img',{class:'th',style:{width:'150px',height:'150px'}});photoURL(v.foto.id).then(x=>{if(x)im.src=x});im.onclick=()=>openLB([v.foto],0);th.append(im)}
+      String(v.text||'').split('\n').filter(Boolean).forEach(l=>lst.append(h('div',{},l)));
+    };
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    cam.addEventListener('change',async()=>{
+      const f=cam.files[0];cam.value='';if(!f)return;
+      const b=await shrink(f,2000);
+      massEditor(b,el,async r=>{
+        const id=uid();await pPut(id,r.blob);if(cur().foto)pDel(cur().foto.id);
+        const text=['Referenz: '+String(r.ref).replace('.',',')+' mm'].concat(r.mm.map((m,i)=>'Länge '+(i+1)+': '+fmtLen(m,u))).join('\n');
+        const v={foto:{id,name:'massfoto_'+k+'.jpg',t:Date.now()},text,mm:r.mm};
+        emit(v);show(v);
+        if(el.zielFeld&&ctx.form.elements.some(e=>e.key===el.zielFeld)){const d=u==='mm'?1:u==='m'?1000:10;ctx.setVal(el.zielFeld,String(Math.round(r.mm[r.mm.length-1]/d*10)/10).replace('.',','))}
+        st.textContent='';
+      });
+    });
+    node=h('div',{},h('div',{class:'row'},h('button',{type:'button',class:'btn pri',onclick:()=>cam.click()},'📏 Foto aufnehmen und messen'),cam),th,lst,st,
+      h('div',{class:'mut'},'Genau ist es nur, wenn die Strecke in derselben Ebene liegt wie die Referenz und du gerade von vorn fotografierst (Abweichung etwa 2–3 %).'));
+    set=show;
+  }else if(t==='typenschild'){
+    const st=h('div',{class:'st',style:{color:'var(--mut)'}}),chips=h('div',{class:'row',style:{flexWrap:'wrap',marginTop:'6px'}}),th=h('div',{class:'thumbs'});
+    const cur=()=>{const v=ctx.rep.values[k];return v&&typeof v==='object'?v:{}};
+    const targets=()=>(ctx.form.elements||[]).filter(e=>['text','area','number','barcode','select'].includes(e.type)&&e.key);
+    const show=v=>{
+      v=v&&typeof v==='object'?v:{};th.innerHTML='';chips.innerHTML='';
+      if(v.foto){const im=h('img',{class:'th'});photoURL(v.foto.id).then(u=>{if(u)im.src=u});im.onclick=()=>openLB([v.foto],0);th.append(im)}
+      String(v.text||'').split('\n').filter(Boolean).forEach(l=>chips.append(h('button',{type:'button',class:'btn s',onclick:async()=>{
+        const sl=h('select',{},...targets().map(e=>h('option',{value:e.key},e.label)));
+        if(await modal('„'+l+'“ übernehmen in …',sl,[['Abbrechen',false],['Übernehmen',true,'pri']]))ctx.setVal(sl.value,l);
+      }},l)));
+    };
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    cam.addEventListener('change',async()=>{
+      const f=cam.files[0];cam.value='';if(!f)return;
+      st.style.color='var(--mut)';st.textContent='Lese Typenschild … (beim ersten Mal wird die Texterkennung geladen, dafür ist Internet nötig)';
+      const b=await shrink(f,2000);const id=uid();await pPut(id,b);
+      let text='';
+      try{text=await ocrRun(b,false)}catch(e){st.style.color='var(--err)';st.textContent='Texterkennung nicht möglich ('+(e.message||e)+'). Foto ist gespeichert.'}
+      const res=parseSchild(text,el);
+      const v={foto:{id,name:'typenschild_'+k+'.jpg',t:Date.now()},text:res.lines.join('\n')};
+      if(cur().foto)pDel(cur().foto.id);
+      emit(v);show(v);
+      let n=0;for(const key in res.fill)if(ctx.form.elements.some(e=>e.key===key)){ctx.setVal(key,res.fill[key]);n++}
+      if(text){st.style.color='var(--ok)';st.textContent=res.lines.length+' Zeilen erkannt'+(n?', '+n+' Feld(er) gefüllt – bitte prüfen':'')+'. Tippe eine Zeile, um sie in ein Feld zu übernehmen.'}
+    });
+    node=h('div',{},h('div',{class:'row'},h('button',{type:'button',class:'btn pri',onclick:()=>cam.click()},'📷 Typenschild lesen'),cam),th,st,chips);
+    set=show;
+  }else if(t==='zstand'){
+    const i=h('input',{inputmode:'decimal',placeholder:'Zählerstand'});
+    const warn=h('div',{class:'st'}),chips=h('div',{class:'row',style:{flexWrap:'wrap',marginTop:'6px'}}),st=h('div',{class:'st',style:{color:'var(--mut)'}});
+    const prev=()=>{
+      const rs=S.reports.filter(r=>r.caseId===ctx.rep.caseId&&r.id!==ctx.rep.id&&!isEmpty(r.values[k])&&!isNaN(num(r.values[k]))).sort((a,b)=>b.updated-a.updated);
+      return rs.length?num(rs[0].values[k]):null;
+    };
+    const check=()=>{
+      warn.textContent='';const n=num(i.value),p=prev();
+      if(!i.value.trim()||isNaN(n))return;
+      if(p==null){warn.style.color='var(--mut)';warn.textContent='Kein früherer Stand in diesem Vorgang.';return}
+      const d=Math.round((n-p)*1000)/1000;
+      if(d<0){warn.style.color='var(--err)';warn.textContent='⚠ Kleiner als der letzte Stand ('+String(p).replace('.',',')+').'}
+      else if(el.maxAbw&&d>+el.maxAbw){warn.style.color='var(--err)';warn.textContent='⚠ Differenz zum letzten Stand '+String(d).replace('.',',')+' – über der Grenze '+el.maxAbw+'.'}
+      else{warn.style.color='var(--ok)';warn.textContent='Plausibel: '+(d>=0?'+':'')+String(d).replace('.',',')+' gegenüber dem letzten Stand.'}
+    };
+    i.addEventListener('input',()=>{emit(i.value);check()});
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    cam.addEventListener('change',async()=>{
+      const f=cam.files[0];cam.value='';if(!f)return;
+      st.style.color='var(--mut)';st.textContent='Lese Display … (beim ersten Mal wird die Texterkennung geladen, dafür ist Internet nötig)';chips.innerHTML='';
+      try{
+        const c=readDigits(await ocrRun(await shrink(f,2000),true));
+        if(!c.length){st.style.color='var(--err)';st.textContent='Keine Ziffern erkannt – näher ran, Spiegelung vermeiden oder eintippen.';return}
+        c.slice(0,6).forEach(s=>chips.append(h('button',{type:'button',class:'btn s',onclick:()=>{i.value=s;emit(s);check()}},s)));
+        i.value=c[0];emit(c[0]);check();
+        st.style.color='var(--ok)';st.textContent='Erkannt: '+c[0]+' – bitte mit dem Display vergleichen. Andere Treffer zum Antippen:';
+      }catch(e){st.style.color='var(--err)';st.textContent='Texterkennung nicht möglich ('+(e.message||e)+'). Bitte eintippen.'}
+    });
+    node=h('div',{},h('div',{class:'row'},h('div',{class:(el.unit?'with ':'')+'grow'},i,el.unit?h('span',{class:'unit'},el.unit):null),h('button',{type:'button',class:'btn',onclick:()=>cam.click()},'📷 Ablesen'),cam),st,chips,warn);
+    set=v=>{i.value=v==null?'':v;check()};lock=b=>{i.disabled=b};
+  }else if(t==='vn'){
+    const box=h('div',{style:{marginTop:'6px'}});
+    const cur=()=>{const v=ctx.rep.values[k];return v&&typeof v==='object'?v:{}};
+    const show=v=>{
+      v=v&&typeof v==='object'?v:{};box.innerHTML='';
+      if(v.a&&v.b)box.append(vnWidget(v.a,v.b));
+      else for(const [s,l] of [['a','Vorher'],['b','Nachher']])if(v[s]){const im=h('img',{class:'th'});photoDisplay(v[s]).then(u=>{if(u)im.src=u});box.append(h('div',{},l+':'),im)}
+    };
+    const fi={a:h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true}),b:h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true})};
+    for(const s of ['a','b'])fi[s].addEventListener('change',async()=>{
+      const f=fi[s].files[0];fi[s].value='';if(!f)return;
+      const b=await shrink(f,1600),id=uid();await pPut(id,b);
+      const v=Object.assign({},cur());if(v[s])pDel(v[s].id);
+      v[s]={id,name:(s==='a'?'vorher_':'nachher_')+k+'.jpg',t:Date.now()};emit(v);show(v);
+    });
+    node=h('div',{},h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>fi.a.click()},'📷 Vorher'),h('button',{type:'button',class:'btn',onclick:()=>fi.b.click()},'📷 Nachher'),fi.a,fi.b),box,h('div',{class:'mut'},'Mit dem Regler vergleichst du beide Fotos.'));
+    set=show;
   }else if(t==='geo'){
     const info=h('div',{class:'mut',style:{marginTop:'6px'}}),mapw=h('div',{class:'thumbs'});
     const b=h('button',{type:'button',class:'btn pri'},'📍 Standort holen');
@@ -1270,7 +1512,7 @@ function makeCtl(el,ctx){
       const cs=S.cases.find(c=>c.id===ctx.rep.caseId)||{};
       const base=location.href.split('#')[0].split('?')[0];
       const q='aktion='+encodeURIComponent(as.value)+'&vorgang='+encodeURIComponent(cs.nr||'')+'&bericht='+encodeURIComponent(ctx.rep.id)+'&feld='+encodeURIComponent(k)+'&rueck='+encodeURIComponent(base);
-      save();location.href=el.appUrl+(el.appUrl.includes('?')?'&':'?')+q;
+      save();const au=el.appUrl||'../zaehlerauslesung/';location.href=au+(au.includes('?')?'&':'?')+q;
     }},'↗ Auslese-App öffnen');
     const fi=h('input',{type:'file',multiple:true,hidden:true});
     fi.addEventListener('change',async()=>{
@@ -1278,7 +1520,7 @@ function makeCtl(el,ctx){
       for(const f of [...fi.files]){const id=uid();await pPut(id,f);files.push({id,name:f.name})}
       fi.value='';upd({files});
     });
-    node=h('div',{},h('div',{class:'row'},conn,as,run,el.appUrl?appBtn:null),h('div',{class:'row',style:{marginTop:'6px'}},h('button',{type:'button',class:'btn s',onclick:()=>fi.click()},'📎 Ergebnisdatei anhängen'),fi),st,res);
+    node=h('div',{},h('div',{class:'row'},conn,as,run,appBtn),h('div',{class:'row',style:{marginTop:'6px'}},h('button',{type:'button',class:'btn s',onclick:()=>fi.click()},'📎 Ergebnisdatei anhängen'),fi),st,res);
     set=show;lock=d=>{run.disabled=d};
   }
   return {node,set,lock};
@@ -1308,7 +1550,7 @@ function formRunner(form,rep,onSave,opts){
   let curI=Math.max(0,Math.min(rep.sec||0,secs.length-1));
   const seen=new Set([curI]);
   const rings=h('div',{class:'rings'}),navw=h('div',{class:'navw'});
-  const ctx={rep,
+  const ctx={rep,form,
     put:(k,v)=>{rep.values[k]=v;if(ctl[k])ctl[k].set(v)},
     change:(k,v)=>{rep.values[k]=v;run();onSave&&onSave()},
     setVal:(k,v)=>{ctx.put(k,v);ctx.change(k,v)}};
@@ -1466,7 +1708,8 @@ function reportHtml(form,cs,rep,werte,fotos,rt){
     if(!hasVal(el.type))continue;
     const v=werte[el.key],fl=(fotos[el.key]||[]).map(link).join('<br>');
     let c;
-    if(el.type==='photo'||el.type==='sign'||el.type==='scan')c=fl||'–';
+    if(el.type==='photo'||el.type==='sign'||el.type==='scan'||el.type==='vn')c=fl||'–';
+    else if(el.type==='typenschild'||el.type==='mass')c=(v?e(String(v)).replace(/\n/g,'<br>'):'–')+(fl?'<br>'+fl:'');
     else if(el.type==='geo')c=v&&v.lat!=null?e(v.addr||'')+' ('+v.lat.toFixed(5)+', '+v.lon.toFixed(5)+') <a href="https://www.openstreetmap.org/?mlat='+v.lat+'&mlon='+v.lon+'#map=18/'+v.lat+'/'+v.lon+'">Karte</a>'+((fotos[el.key+'_karte']||[]).length?'<br>'+fotos[el.key+'_karte'].map(link).join('<br>'):''):'–';
     else if(el.type==='meter')c=v&&v.aktion?e([v.aktion,v.status,v.dev].filter(Boolean).join(' · '))+(fl?'<br>'+fl:''):(fl||'–');
     else if(el.type==='yesno')c=v==='ja'?'Ja':v==='nein'?'Nein':'–';
@@ -1517,6 +1760,8 @@ async function syncReport(rep){
     if(el.type==='sign')v=(typeof v==='string'&&v.startsWith('data:image'))?'[Unterschrift]':v;
     if(el.type==='geo'&&v&&typeof v==='object')v={lat:v.lat,lon:v.lon,acc:v.acc,addr:v.addr||''};
     if(el.type==='scan')v=(v&&v.pages)?{seiten:v.pages.length}:'';
+    if(el.type==='typenschild'||el.type==='mass')v=(v&&v.text)||'';
+    if(el.type==='vn')v=(v&&(v.a||v.b))?{vorher:!!v.a,nachher:!!v.b}:'';
     if(el.type==='meter'&&v&&typeof v==='object')v={aktion:v.aktion||'',status:v.status||'',dev:v.dev||'',t:v.t||0,ergebnis:v.ergebnis||''};
     werte[el.key]=v;
   }
@@ -1576,6 +1821,8 @@ async function fetchCase(nr){
       const el=form&&form.elements.find(e=>e.key===k);
       if(el&&el.type==='sign'){if(list[0])values[k]=await signData(S.remote[list[0].id]);continue}
       if(el&&el.type==='scan'){values[k]=list[0]?{pages:[],pdf:list[0]}:'';continue}
+      if(el&&(el.type==='typenschild'||el.type==='mass')){values[k]={text:typeof values[k]==='string'?values[k]:'',foto:list[0]};continue}
+      if(el&&el.type==='vn'){values[k]={a:list.find(p=>/^vorher/.test(p.name)),b:list.find(p=>/^nachher/.test(p.name))};continue}
       if(el&&el.type==='meter'){values[k]=Object.assign({},values[k]&&typeof values[k]==='object'?values[k]:{},{files:list});continue}
       values[k]=list;
     }
@@ -1683,7 +1930,7 @@ const flat=v=>{
   if(v==null)return '';
   if(typeof v==='string')return v.startsWith('data:image')?'[Unterschrift]':v;
   if(Array.isArray(v))return v.map(x=>x&&x.name?x.name:x).join(' | ');
-  if(typeof v==='object')return v.pages?'Scan, '+v.pages.length+' Seite(n)':v.lat!=null?v.lat+','+v.lon+(v.addr?' '+v.addr:''):JSON.stringify(v);
+  if(typeof v==='object')return v.text!==undefined&&v.foto!==undefined?String(v.text).replace(/\n/g,' | '):(v.a||v.b)?'Vorher/Nachher':v.pages?'Scan, '+v.pages.length+' Seite(n)':v.lat!=null?v.lat+','+v.lon+(v.addr?' '+v.addr:''):JSON.stringify(v);
   return String(v);
 };
 function csvAll(){
@@ -1873,6 +2120,16 @@ function disp(el,v){
     if(!v||!v.pdf)return '–';
     return h('div',{},(v.pages&&v.pages.length?v.pages.length+' Seite(n) · ':'Scan · '),h('button',{type:'button',class:'btn s',onclick:()=>openPdf(v.pdf.id)},'PDF öffnen'));
   }
+  if(el.type==='vn'){
+    if(!v||(!v.a&&!v.b))return '–';
+    if(v.a&&v.b)return vnWidget(v.a,v.b);
+    const g=h('div',{class:'thumbs'});[v.a,v.b].filter(Boolean).forEach(p=>{const im=h('img',{class:'th'});photoDisplay(p).then(u=>{if(u)im.src=u});g.append(im)});return g;
+  }
+  if(el.type==='typenschild'||el.type==='mass'){
+    if(!v||(!v.text&&!v.foto))return '–';
+    const im=v.foto?h('img',{class:'th'}):null;if(im){photoDisplay(v.foto).then(u=>{if(u)im.src=u});im.onclick=()=>openLB([v.foto],0)}
+    return h('div',{},v.text?h('pre',{style:{whiteSpace:'pre-wrap',margin:'4px 0'}},v.text):null,im);
+  }
   if(el.type==='yesno')return v==='ja'?'Ja':v==='nein'?'Nein':'–';
   if(Array.isArray(v))return v.join(', ')||'–';
   if(isEmpty(v))return '–';
@@ -1993,10 +2250,14 @@ function propsOf(el,form,touch,redrawList){
     h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.series!==false,onchange:e=>up('series',e.target.checked)}),'Kamera bleibt offen, Seite um Seite'));
   if(t==='source')out.push(F('Name der SharePoint-Liste',T('liste','z. B. Kunden'),'Der Flow „liste“ muss diese Liste kennen (siehe Anleitung).'),F('Spalte für die Anzeige',T('spalte','z. B. Name')),F('Zusatzspalte in der Trefferliste (optional)',T('info','z. B. Ort')),
     F('Andere Felder füllen (je Zeile Spalte=feldname)',h('textarea',{rows:4,value:el.ziele||'',placeholder:'Strasse=strasse\nOrt=ort',oninput:e=>up('ziele',e.target.value)}),'Links der Spaltenname der Liste, rechts der interne Name des Felds.'));
-  if(t==='meter')out.push(F('Adresse deiner Zählerauslese-App (optional)',T('appUrl','https://…/zaehlerauslesung.html'),'Dann erscheint „Auslese-App öffnen“. Die App bekommt aktion, vorgang, bericht, feld und rueck als Parameter und kommt zurück mit #rueck=1&bericht=…&feld=…&aktion=…&status=ok&text=…'));
+  if(t==='meter')out.push(F('Adresse der Auslese-App (leer = Zählerauslesung aus der Toolbox)',T('appUrl','../zaehlerauslesung/'),'Der Knopf „Auslese-App öffnen“ startet sie. „Auslese-App öffnen“. Die App bekommt aktion, vorgang, bericht, feld und rueck als Parameter und kommt zurück mit #rueck=1&bericht=…&feld=…&aktion=…&status=ok&text=…'));
   if(t==='sign')out.push(h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.autosign!==false,onchange:e=>up('autosign',e.target.checked)}),'Gespeicherte Profil-Unterschrift automatisch einsetzen'));
   if(t==='meter')out.push(F('Aktionen (eine pro Zeile, leer = Standard)',h('textarea',{rows:5,value:el.opts||'',placeholder:'Zählerstand lesen\nLastgang lesen\nVerrechnungsdaten lesen\nUhrzeit stellen',oninput:e=>up('opts',e.target.value)})),
     F('Hersteller / Treiber',sel([['','automatisch'],['L+G','L+G'],['EMH','EMH'],['Elster','Elster'],['Metcom','Metcom']],el.hersteller,v=>up('hersteller',v)),'Die Treiber für das Sprechen mit dem Zähler (IEC 62056-21) sind noch nicht eingebaut. Bis dahin lässt sich die Ergebnisdatei anhängen.'));
+  if(t==='mass')out.push(F('Einheit',sel([['mm','Millimeter'],['cm','Zentimeter'],['m','Meter']],el.einheit||'cm',v=>up('einheit',v))),F('Voreinstellung Referenzlänge (mm)',T('refLen','85,6 = Kreditkarte')),F('Letzte Länge in Feld eintragen (Feldschlüssel, optional)',T('zielFeld','z. B. breite'),'Das Zielfeld bekommt die zuletzt gemessene Länge in der gewählten Einheit.'));
+  if(t==='typenschild')out.push(F('Feld für die erkannte Nummer (Feldschlüssel, optional)',T('nrFeld','z. B. zaehlernr'),'Es wird die längste Zahl mit 7–14 Ziffern eingetragen.'),
+    F('Weitere Zuordnungen (je Zeile Muster=feldname)',h('textarea',{rows:4,value:el.ziele||'',placeholder:'Typ\\s*(.+)=typ\nHersteller\\s*(.+)=hersteller',oninput:e=>up('ziele',e.target.value)}),'Links ein Suchmuster (Regex), rechts der Feldschlüssel. Was in Klammern steht oder hinter dem Treffer folgt, wird übernommen.'));
+  if(t==='zstand')out.push(F('Einheit',T('unit','z. B. kWh')),F('Warnung, wenn die Differenz größer ist als',T('maxAbw','z. B. 5000'),'Verglichen wird mit dem letzten Stand dieses Felds im selben Vorgang.'));
   if(t==='barlist')out.push(F('Code-Art',sel(CODE_TYPES,el.codeType,v=>up('codeType',v))),F('Länge mindestens',T('lenMin')),F('Länge höchstens',T('lenMax')),F('Höchstzahl Codes',T('maxCodes'),'Leer = 200'),h('label',{class:'ck'},h('input',{type:'checkbox',checked:!!el.dups,onchange:e=>up('dups',e.target.checked)}),'Doppelte Codes erlauben'));
   if(t==='barcode')out.push(F('Code-Art',sel(CODE_TYPES,el.codeType,v=>up('codeType',v))),F('Länge mindestens',T('lenMin')),F('Länge höchstens',T('lenMax'),'Gleiche Zahl bei beiden = feste Länge, z. B. 12'));
   if(t==='geo'){

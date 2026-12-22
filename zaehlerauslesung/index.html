@@ -2324,5 +2324,26 @@ $$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   if(S.transport==='ble'&&S.bleId&&!IOS)Promise.race([BleT.remembered(),sleep(2500).then(()=>null)]).then(r=>{if(r&&!window._lastBle){window._lastBle=r;log('INFO','Gespeicherter Kopf gefunden: '+(r.dev.name||r.dev.id));}});$('#bleInfo').textContent=S.bleName?'gespeichert: '+S.bleName:'';
   if(!navigator.bluetooth&&!('serial' in navigator))status('Dieser Browser kann weder Bluetooth noch COM-Port – Chrome (Android/PC) oder Edge verwenden. Demo und Import gehen trotzdem.','warn');})();
 </script>
+<script>
+/* Rückkehr zu Formwerk: erscheint nur, wenn die Auslese-App von dort geöffnet wurde (?rueck=…) */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search),r=q.get('rueck');
+    if(r){sessionStorage.setItem('fw_rueck',JSON.stringify({rueck:r,bericht:q.get('bericht')||'',feld:q.get('feld')||'',aktion:q.get('aktion')||'',vorgang:q.get('vorgang')||''}))}
+    var c=JSON.parse(sessionStorage.getItem('fw_rueck')||'null');
+    if(!c)return;
+    var bar=document.createElement('div');
+    bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111;color:#fff;padding:8px 10px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 -2px 8px #0006';
+    var info=document.createElement('span');info.textContent='Formwerk'+(c.vorgang?' · '+c.vorgang:'')+(c.aktion?' · '+c.aktion:'');info.style.flex='none';
+    var inp=document.createElement('input');inp.placeholder='Ergebnis / Notiz (optional)';inp.style.cssText='flex:1;min-width:0;padding:6px;border-radius:6px;border:0';
+    var b=document.createElement('button');b.textContent='↩ Zurück zu Formwerk';b.style.cssText='flex:none;padding:8px 12px;border:0;border-radius:8px;background:#22c55e;color:#000;font-weight:700';
+    b.onclick=function(){
+      sessionStorage.removeItem('fw_rueck');
+      location.href=c.rueck+'#rueck=1&bericht='+encodeURIComponent(c.bericht)+'&feld='+encodeURIComponent(c.feld)+'&aktion='+encodeURIComponent(c.aktion)+'&status=ok&text='+encodeURIComponent(inp.value);
+    };
+    bar.append(info,inp,b);document.body.append(bar);document.body.style.paddingBottom='56px';
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
