@@ -914,6 +914,27 @@ function makeCtl(el,ctx){
     i.addEventListener('input',()=>emit(i.value));
     node=(el.unit&&t==='number')?h('div',{class:'with'},i,h('span',{class:'unit'},el.unit)):i;
     set=v=>{i.value=v==null?'':v};lock=b=>{i.disabled=b};
+    // Diktieren (Spracherkennung des Handys)
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if((t==='text'||t==='area')&&SR){
+      let rec=null;
+      const mic=h('button',{type:'button',class:'btn s',title:'Diktieren',style:{flex:'none'}},'🎤');
+      const stop=()=>{try{rec&&rec.stop()}catch(e){}rec=null;mic.textContent='🎤';mic.classList.remove('pri')};
+      mic.addEventListener('click',()=>{
+        if(rec){stop();return}
+        rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=false;
+        rec.onresult=e=>{
+          const add=Array.from(e.results).slice(e.resultIndex).filter(r=>r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
+          if(!add)return;
+          i.value=(i.value&&!/\s$/.test(i.value)?i.value+' ':i.value)+add;emit(i.value);
+        };
+        rec.onerror=e=>{stop();toast(e.error==='not-allowed'?'Mikrofon nicht erlaubt':e.error==='network'?'Diktieren braucht Internet':'Diktieren nicht möglich')};
+        rec.onend=()=>stop();
+        try{rec.start();mic.textContent='⏹';mic.classList.add('pri')}catch(e){stop()}
+      });
+      const base=lock;lock=b=>{base(b);mic.disabled=b};
+      node=h('div',{style:{display:'flex',gap:'6px',alignItems:t==='area'?'flex-start':'center'}},h('div',{style:{flex:'1'}},node),mic);
+    }
   }else if(t==='calc'){
     const i=h('input',{readonly:true});
     node=h('div',{class:'with'},i,el.unit?h('span',{class:'unit'},el.unit):null);
