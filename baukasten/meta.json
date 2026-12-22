@@ -1,5 +1,5 @@
 {
-  "title": "Baukasten",
-  "description": "Eigene Formulare bauen und ausfüllen (Ersatz für smapOne): Abschnitte, Logik, Fotos, Scan, Sync mit Google. Editor: editor.html",
+  "title": "Formwerk",
+  "description": "Eigene Formulare bauen und ausfüllen: Abschnitte, Logik, Fotos, Dokument-Scan, Barcode-Liste mit Excel-Export, Sync mit Google. Editor in den Einstellungen",
   "icon": "icon-192.png"
 }

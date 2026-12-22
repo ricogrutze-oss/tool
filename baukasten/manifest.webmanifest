@@ -1,6 +1,6 @@
 {
- "name": "Baukasten",
- "short_name": "Baukasten",
+ "name": "Formwerk",
+ "short_name": "Formwerk",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

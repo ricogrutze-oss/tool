@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Baukasten Editor</title>
+<title>Formwerk Editor</title>
 <link rel="manifest" href="manifest-editor.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -355,6 +355,30 @@ function stdBarcodes(){
   add('barlist','Barcodes','codes',{maxCodes:'200'});
   return f;
 }
+function stdStundenzettel(){
+  const f=mkForm('std_stundenzettel','Stundenzettel'),add=mkAdd(f);f.version=1;
+  add('date','Datum','datum',{def:'{heute}',required:true});
+  add('text','Ort / Auftrag','ort',{required:true});
+  add('time','Beginn','beginn',{required:true});
+  add('time','Ende','ende',{required:true});
+  add('number','Pause','pause',{unit:'min',def:'30'});
+  add('calc','Arbeitszeit','dauer',{formula:'({ende}-{beginn})-{pause}/60',unit:'h'});
+  add('area','Bemerkung','bemerkung');
+  return f;
+}
+function stdFotodoku(){
+  const f=mkForm('std_fotodoku','Fotodokumentation'),add=mkAdd(f);f.version=1;
+  add('text','Bezeichnung','bez',{required:true});
+  add('geo','Standort holen','standort',{tStrasse:'strasse',tHnr:'hausnr',tPlz:'plz',tOrt:'ort'});
+  add('text','Straße','strasse');add('text','Hausnummer','hausnr');add('text','PLZ','plz');add('text','Ort','ort');
+  add('photo','Fotos','fotos',{required:true});
+  add('area','Notiz','notiz');
+  return f;
+}
+if(!S.settings.std3){
+  for(const mk of [stdStundenzettel,stdFotodoku]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
+  S.settings.std3=true;save();
+}
 if(!S.settings.std2){
   for(const mk of [stdDokScan,stdBarcodes]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
   S.settings.std2=true;save();
@@ -422,7 +446,7 @@ function evalLogic(form,values){
 function calcVal(el,values){
   try{
     let f=String(el.formula||'');if(!f.trim())return '';
-    f=f.replace(/\{([^}]+)\}/g,(_,k)=>{const n=num(values[k]);return isNaN(n)?'0':'('+n+')'});
+    f=f.replace(/\{([^}]+)\}/g,(_,k)=>{const tm=/^(\d{1,2}):(\d{2})$/.exec(String(values[k]==null?'':values[k]).trim());const n=tm?(+tm[1]+tm[2]/60):num(values[k]);return isNaN(n)?'0':'('+n+')'});
     const ok=['round','min','max','abs','sqrt','floor','ceil','pow','PI'];
     if((f.match(/[a-zA-Z_]+/g)||[]).some(i=>!ok.includes(i)))return 'Formel?';
     if(!/^[0-9a-zA-Z_+\-*/().,\s<>=!&|?:%]*$/.test(f))return 'Formel?';
@@ -1668,7 +1692,7 @@ function profileView(){
 function topbar(){
   const nav=(n,t)=>h('button',{class:V.n===n?'on':'',onclick:()=>go(n)},t);
   const c=openCount();
-  return h('header',{class:'top'},h('b',{},APP_MODE==='editor'?'Baukasten Editor':'Baukasten'),nav('home','Vorgänge'),(S.settings.userMode||APP_MODE==='nutzer')?null:nav('forms','Formulare'),nav('profile','Profil'),nav('settings','Einstellungen'),
+  return h('header',{class:'top'},h('b',{},APP_MODE==='editor'?'Formwerk Editor':'Formwerk'),nav('home','Vorgänge'),(S.settings.userMode||APP_MODE==='nutzer')?null:nav('forms','Formulare'),nav('profile','Profil'),nav('settings','Einstellungen'),
     h('button',{onclick:()=>syncAll(false)},'⇅ Senden',c?h('span',{class:'badge'},c):null));
 }
 function render(){

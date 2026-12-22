@@ -1,6 +1,6 @@
 {
- "name": "Baukasten Editor",
- "short_name": "Baukasten Editor",
+ "name": "Formwerk Editor",
+ "short_name": "Formwerk Editor",
  "start_url": "editor.html",
  "scope": "./",
  "display": "standalone",
