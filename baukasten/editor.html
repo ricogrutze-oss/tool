@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Baukasten Editor</title>
+<link rel="manifest" href="manifest-editor.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f5f8;--card:#fff;--tx:#1b2430;--mut:#6b7686;--pri:#0b6bcb;--pri2:#e6f0fb;--ok:#1a7f45;--err:#c62828;--bd:#d6dce4;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+[hidden]{display:none!important}
+header.top{position:sticky;top:0;z-index:30;background:#0f2742;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
+header.top b{font-size:17px;margin-right:auto}
+header.top button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+header.top button.on{background:#ffffff26}
+header.top .badge{background:#f5a623;color:#222;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:12px}
+h2{margin:6px 0 10px}h3{margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.end{justify-content:flex-end;margin-top:12px}.grow{flex:1;min-width:0}
+.btn{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:inherit;color:var(--tx);cursor:pointer}
+.btn:hover{background:#f0f3f7}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.danger{color:var(--err)}.btn.s{padding:4px 8px;font-size:13px}
+.btn:disabled{opacity:.5}
+.mut{color:var(--mut);font-size:13px}
+input,select,textarea{font:inherit;color:inherit}
+input:not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e8ecf1}.chip.ok{background:#d6f1de;color:var(--ok)}.chip.warn{background:#ffe9bf}
+.item{display:flex;gap:10px;align-items:center;cursor:pointer}.item:hover{background:#f7f9fc}
+/* Designer */
+.dz{display:grid;grid-template-columns:190px 1fr 320px;gap:12px;align-items:start;margin-top:10px}
+@media(max-width:900px){.dz{grid-template-columns:1fr}}
+.pal button{display:block;width:100%;text-align:left;margin:4px 0}
+.list .li{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px;margin:6px 0;cursor:pointer}
+.list .li.sel{border-color:var(--pri);background:var(--pri2)}
+.pf{margin:8px 0}.pf>label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.ck{display:flex;gap:6px;align-items:center;margin:6px 0}
+/* Formular */
+.frm .fld{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin:8px 0}
+.frm .fld.t-heading,.frm .fld.t-info{background:transparent;border:0;padding:2px 4px}
+.lb{display:block;font-weight:600;margin-bottom:4px}
+.fld .rq{display:none;color:var(--err)}.fld.req .rq{display:inline}
+.fld.bad{border-color:var(--err)}.err{color:var(--err);font-size:13px}.help{color:var(--mut);font-size:13px;margin-top:3px}
+.with{display:flex;gap:6px;align-items:center}.unit{color:var(--mut)}
+.chk label{display:flex;gap:8px;align-items:center;margin:4px 0}
+.tg{padding:8px 18px;border:1px solid var(--bd);background:#fff;border-radius:8px;font:inherit;margin-right:6px;cursor:pointer}.tg.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tw{position:relative}
+.th{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);cursor:zoom-in;background:#eee}
+.xs{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:var(--err);color:#fff;cursor:pointer}
+.sig{width:100%;max-width:420px;height:140px;border:1px dashed var(--mut);border-radius:8px;background:#fff;touch-action:none;display:block;margin-bottom:6px}
+.msgs .msg{background:#fff4d6;border:1px solid #e8c766;border-radius:8px;padding:8px;margin:6px 0}
+.st{font-size:13px;margin-top:4px}
+.vr{display:grid;grid-template-columns:200px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.vl{color:var(--mut)}.sigv{max-width:260px;border:1px solid var(--bd)}
+/* Dialog, Toast, Lightbox */
+.ov{position:fixed;inset:0;background:#0008;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px}
+.md{background:#fff;border-radius:12px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto}.md label{display:block;margin:8px 0 3px;font-size:13px;color:var(--mut)}.md label.ck{display:flex;color:var(--tx);font-size:15px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99;max-width:90vw}
+.lb-ov{position:fixed;inset:0;background:#000e;z-index:80;display:flex;align-items:center;justify-content:center}.lb-ov img{max-width:96vw;max-height:90vh}
+.lbx,.lbn{position:absolute;background:#0007;color:#fff;border:0;font-size:28px;padding:8px 16px;cursor:pointer;border-radius:8px}.lbx{top:10px;right:10px}.lbn{top:50%}.lbn.l{left:6px}.lbn.r{right:6px}.lbc{position:absolute;bottom:12px;color:#fff}
+/* Logik-Editor */
+.lgwrap{overflow:auto;border:1px solid var(--bd);border-radius:10px;background:#fafbfd;height:68vh;margin-top:8px}
+.lgin{position:relative;width:2400px;height:1600px;background-image:radial-gradient(#d3d9e2 1px,transparent 1px);background-size:20px 20px}
+.lgsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.edge{fill:none;stroke:#0b6bcb;stroke-width:3;pointer-events:stroke;cursor:pointer}.edge:hover{stroke:var(--err)}
+.node{position:absolute;width:260px;background:#fff;border:2px solid var(--bd);border-radius:10px;box-shadow:0 2px 6px #0002}
+.node .nh{padding:6px 10px;border-radius:8px 8px 0 0;font-weight:600;display:flex;justify-content:space-between;cursor:move;touch-action:none;user-select:none}
+.n-cond .nh{background:#dbeafe}.n-and .nh,.n-or .nh,.n-not .nh{background:#fde8c8}.n-action .nh{background:#d6f1de}
+.node .nb{padding:8px;display:grid;gap:6px}.node .x{border:0;background:transparent;cursor:pointer}
+.port{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--pri);cursor:pointer}
+.port.in{left:-13px}.port.out{right:-13px}.port.act{background:var(--pri)}
+.ar{display:grid;gap:4px;padding:4px;background:#f6f8fa;border-radius:6px}
+/* ===== Insta-Stil ===== */
+:root{--bg:#fafafa;--pri:#8a3ab9;--pri2:#f5ebfb;--bd:#ebebeb;--r:18px;--grad:linear-gradient(45deg,#feda75,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5)}
+body{background:#fafafa;color:#262626}
+header.top{background:#fff;color:#262626;border-bottom:1px solid #ebebeb;box-shadow:0 1px 8px #0000000d;padding:10px 14px}
+header.top b{font-size:23px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.3px}
+header.top button{color:#262626;border:1px solid #dbdbdb;border-radius:20px;padding:6px 13px}
+header.top button.on{background:var(--grad);color:#fff;border-color:transparent}
+header.top .badge{background:#ed4956;color:#fff}
+.card{border:1px solid #ebebeb;border-radius:18px;box-shadow:0 2px 10px #00000008;padding:14px}
+.btn{border-radius:12px;border:1px solid #dbdbdb}
+.btn.pri{background:var(--grad);border:0;color:#fff;font-weight:600;box-shadow:0 2px 8px #d6297644}
+.btn.s{border-radius:10px}
+input:not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea{border-radius:12px;border:1px solid #dbdbdb;background:#fafafa}
+input:focus,select:focus,textarea:focus{outline:2px solid #d6297655;border-color:#d62976}
+.frm .fld{border:1px solid #ebebeb;border-radius:18px;box-shadow:0 2px 10px #00000008;padding:14px}
+.frm .fld.t-heading,.frm .fld.t-info{box-shadow:none}
+.lb{font-weight:700}
+.th{border-radius:14px}
+.tg{border-radius:20px}.tg.on{background:var(--grad);border-color:transparent}
+.chip{border-radius:12px}.chip.ok{background:#dcfce7;color:#15803d}
+.item:hover{background:#fafafa}
+.av{width:48px;height:48px;border-radius:50%;padding:3px;background:var(--grad);flex:none;display:flex}
+.av span{flex:1;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#262626;font-size:16px}
+.rings{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;margin:0 -2px}
+.ringb{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:62px;font:inherit;color:#8e8e8e}
+.rg{width:56px;height:56px;border-radius:50%;padding:3px;background:#dbdbdb;display:flex}
+.ri{flex:1;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#8e8e8e}
+.rl{font-size:12px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ringb.cur .rg{background:var(--grad)}.ringb.cur .ri{color:#262626}.ringb.cur .rl{color:#262626;font-weight:700}
+.ringb.done .rg{background:#22c55e}.ringb.done .ri{color:#16a34a;background:#f0fdf4}
+.navw{margin:14px 0 30px}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#ffffff66;cursor:pointer}
+.ed{position:absolute;top:-6px;left:-6px;border:0;border-radius:50%;width:24px;height:24px;background:#262626;color:#fff;cursor:pointer}
+.cdot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 1px #888}.cdot.on{box-shadow:0 0 0 3px #d62976}
+.list .li.sec{border-left:5px solid #d62976;background:#fdf2f8;font-weight:700}
+.tiles{display:flex;gap:14px;overflow-x:auto;padding:8px 2px 14px}.tile{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font:inherit;min-width:78px;max-width:96px}.tile .rg{width:66px;height:66px;background:var(--grad)}.tile .ri{font-size:30px;color:#d62976;font-weight:300}.tile .rl{font-size:12px;white-space:normal;text-align:center;max-width:92px;color:#262626;font-weight:600}
+.srcbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.srcopt{text-align:left}
+.autor{margin-top:18px;padding-top:12px;border-top:2px solid #ebebeb}
+
+@media print{header.top,.noprint{display:none!important}body{background:#fff}.card{border:0}.th{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const APP_MODE='editor';
+/* ====================== Helfer ====================== */
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+function h(tag,a,...kids){
+  const e=document.createElement(tag);
+  for(const k in (a||{})){
+    const v=a[k]; if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='style'&&typeof v==='object')Object.assign(e.style,v);
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='value')e.value=v;
+    else if(k==='checked')e.checked=!!v;
+    else if(k==='selected')e.selected=!!v;
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}
+  return e;
+}
+const sel=(opts,val,fn)=>{
+  const s=h('select',{},...opts.map(([v,t])=>h('option',{value:v,selected:String(v)===String(val==null?'':val)},t)));
+  if(fn)s.addEventListener('change',()=>fn(s.value));
+  return s;
+};
+const toast=m=>{const t=h('div',{class:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),3400)};
+const fmtD=ts=>new Date(ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+const slug=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'feld';
+const num=v=>parseFloat(String(v==null?'':v).replace(',','.'));
+const isEmpty=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
+function download(name,text,mime){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:mime||'text/plain'})),download:name});document.body.append(a);a.click();a.remove()}
+function modal(title,body,buttons){
+  return new Promise(res=>{
+    const o=h('div',{class:'ov'},h('div',{class:'md'},h('h3',{style:{marginTop:0}},title),body,
+      h('div',{class:'row end'},...buttons.map(([t,v,c])=>h('button',{class:'btn '+(c||''),onclick:()=>{o.remove();res(v)}},t)))));
+    document.body.append(o);
+  });
+}
+
+/* ====================== Speicher ====================== */
+const LS='sb_v1';
+const emptyState=()=>({forms:[],cases:[],reports:[],settings:{device:'',flowUrl:'',photoUrl:'',lookupUrl:'',defUrl:'',userMode:false},remote:{},profile:{vorname:'',nachname:'',standort:'',adresse:'',sign:''}});
+let S=(()=>{try{const x=JSON.parse(localStorage.getItem(LS)||'null');return x?Object.assign(emptyState(),x):emptyState()}catch(e){return emptyState()}})();
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speicher voll – bitte synchronisieren und alte Berichte löschen')}}
+window.addEventListener('pagehide',save);
+
+// Fotos liegen als Blobs in IndexedDB (Fallback: Arbeitsspeicher)
+const MEM=new Map();
+const DB=(typeof indexedDB!=='undefined')?new Promise((res,rej)=>{const r=indexedDB.open('sb_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}):null;
+async function pTx(mode,fn){
+  if(!DB)return fn({put:(b,i)=>MEM.set(i,b),get:i=>({result:MEM.get(i)}),delete:i=>MEM.delete(i)}).result;
+  const db=await DB;
+  return new Promise((res,rej)=>{const t=db.transaction('p',mode);const r=fn(t.objectStore('p'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+}
+const pPut=(id,blob)=>pTx('readwrite',s=>s.put(blob,id));
+const pGet=id=>pTx('readonly',s=>s.get(id));
+const pDel=id=>pTx('readwrite',s=>s.delete(id));
+const urlCache={};
+async function photoURL(id){
+  const r=S.remote&&S.remote[id];
+  if(r){
+    if(!String(r).startsWith('gdrive:'))return r;
+    if(urlCache[id])return urlCache[id];
+    let b=await pGet(id);
+    if(!b){try{b=await gdriveBlob(String(r).slice(7));await pPut(id,b)}catch(e){return null}}
+    return urlCache[id]=URL.createObjectURL(b);
+  }
+  if(urlCache[id])return urlCache[id];
+  const b=await pGet(id);if(!b)return null;
+  return urlCache[id]=URL.createObjectURL(b);
+}
+function photoUsed(id){return S.reports.some(r=>Object.values(r.values).some(v=>Array.isArray(v)&&v.some(p=>p&&p.id===id)))}
+function dropPhoto(id){if(!photoUsed(id)){pDel(id);if(urlCache[id]){URL.revokeObjectURL(urlCache[id]);delete urlCache[id]}}}
+async function shrink(file,max=1600){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.82));
+  }catch(e){return file}
+}
+const b2b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(b)});
+
+/* ====================== Datenmodell ====================== */
+const TYPES={
+  section:['Abschnitt (Kreis oben)',0],heading:['Überschrift',0],info:['Infotext',0],text:['Text',1],area:['Mehrzeiliger Text',1],number:['Zahl',1],
+  date:['Datum',1],time:['Uhrzeit',1],select:['Auswahl',1],multi:['Mehrfachauswahl',1],yesno:['Ja / Nein',1],
+  photo:['Foto (Serie, Editor)',1],barcode:['Barcode / QR (per Foto)',1],geo:['Standort + Adresse + Karte',1],sign:['Unterschrift',1],calc:['Berechnung',1],meter:['Zählerauslesung',1],source:['Auswahl aus Liste (SharePoint / Google)',1],scan:['Dokument scannen (PDF)',1]
+};
+const hasVal=t=>TYPES[t][1]===1;
+const optList=el=>String(el.opts||'').split('\n').map(s=>s.trim()).filter(Boolean);
+function uniqueKey(form,base,except){
+  let k=base,i=2;
+  while(form.elements.some(e=>e!==except&&e.key===k))k=base+'_'+(i++);
+  return k;
+}
+function newEl(form,type){
+  const el={id:uid(),type,label:TYPES[type][0],key:'',required:false,hidden:false,def:'',opts:'',unit:'',min:'',max:'',dec:2,formula:'',codeType:'',lenMin:'',lenMax:'',pattern:'',help:'',maxPhotos:10,series:true,autosign:true,hersteller:'',liste:'',spalte:'',info:'',ziele:'',appUrl:'',tStrasse:'',tHnr:'',tPlz:'',tOrt:'',tText:''};
+  el.key=uniqueKey(form,slug(el.label),el);
+  return el;
+}
+function renameKey(form,old,nw){
+  const fix=a=>{if(a&&a.target===old)a.target=nw};
+  for(const n of (form.logic?form.logic.nodes:[])){if(n.f&&n.f.field===old)n.f.field=nw;fix(n.thenA);fix(n.elseA)}
+  for(const e of form.elements){
+    for(const k of ['tStrasse','tHnr','tPlz','tOrt','tText'])if(e[k]===old)e[k]=nw;
+    if(e.formula)e.formula=e.formula.split('{'+old+'}').join('{'+nw+'}');
+  }
+}
+function mkForm(id,name){return {id,name,version:Date.now(),mailTo:'',elements:[],logic:{nodes:[],edges:[]}}}
+function mkAdd(f){return (type,label,key,o)=>{const e=newEl(f,type);e.label=label;e.key=key;Object.assign(e,o||{});f.elements.push(e);return e}}
+function demoZP(){
+  const f=mkForm('demo_zp','Beispiel: Zählerprüfung'),add=mkAdd(f);
+  add('section','Standort','s_standort');
+  add('geo','Standort holen','standort',{tStrasse:'strasse',tHnr:'hausnr',tPlz:'plz',tOrt:'ort'});
+  add('text','Straße','strasse');add('text','Hausnummer','hausnr');add('text','PLZ','plz');add('text','Ort','ort');
+  add('section','Zähler','s_zaehler');
+  add('barcode','Zählernummer (Barcode)','zaehlernr',{required:true,lenMin:'10',lenMax:'12',help:'Foto vom Typenschild – die App liest den Code.'});
+  add('select','Zählertyp','zaehlertyp',{opts:'Ferraris\nelektronisch\nWandlerzähler'});
+  add('yesno','Plombe in Ordnung?','plombe_ok');
+  add('text','Plombennummer','plombe_nr',{hidden:true});
+  add('section','Messwerte','s_mess');
+  add('number','Spannung','u',{unit:'V'});add('number','Strom','i',{unit:'A'});
+  add('calc','Scheinleistung','s',{formula:'round({u}*{i},1)',unit:'VA'});
+  add('section','Abschluss','s_ende');
+  add('photo','Fotos','fotos');
+  add('area','Bemerkung','bemerkung');
+  add('sign','Unterschrift','unterschrift');
+  const n1={id:uid(),type:'cond',x:30,y:30,f:{field:'plombe_ok',op:'=',val:'nein'}};
+  const n2={id:uid(),type:'action',x:360,y:20,thenA:{t:'show',target:'plombe_nr',val:''},elseA:{t:'hide',target:'plombe_nr',val:''}};
+  const n3={id:uid(),type:'action',x:360,y:190,thenA:{t:'require',target:'fotos',val:''},elseA:{t:'optional',target:'fotos',val:''}};
+  const n4={id:uid(),type:'action',x:360,y:340,thenA:{t:'msg',target:'',val:'Plombe fehlt oder defekt – bitte Foto machen und Nummer notieren.'},elseA:{t:'none',target:'',val:''}};
+  f.logic.nodes.push(n1,n2,n3,n4);
+  f.logic.edges.push({id:uid(),from:n1.id,to:n2.id},{id:uid(),from:n1.id,to:n3.id},{id:uid(),from:n1.id,to:n4.id});
+  return f;
+}
+function demoVIB(){
+  const f=mkForm('demo_vib','Beispiel: Vor- und Inbetriebnahme'),add=mkAdd(f);
+  add('section','Standort','s_standort');
+  add('geo','Standort holen','standort',{tStrasse:'strasse',tHnr:'hausnr',tPlz:'plz',tOrt:'ort'});
+  add('text','Straße','strasse');add('text','Hausnummer','hausnr');add('text','PLZ','plz');add('text','Ort','ort');
+  add('text','Ansprechpartner vor Ort','ansprech');
+  add('section','Vorbefund','s_vor');
+  add('barcode','Zählernummer alt','nr_alt',{lenMin:'8',lenMax:'14'});
+  add('number','Zählerstand alt','stand_alt',{unit:'kWh'});
+  add('yesno','Plombe in Ordnung?','plombe_ok');
+  add('text','Plombennummer','plombe_nr',{hidden:true});
+  add('photo','Fotos Vorbefund','fotos_vor');
+  add('section','Vor-Inbetriebnahme','s_vib');
+  add('select','Anlagenart','anlage',{opts:'Bezug\nEinspeisung (PV)\nWandlermessung'});
+  add('number','Spannung L1','u1',{unit:'V',min:'0',max:'500'});add('number','Spannung L2','u2',{unit:'V',min:'0',max:'500'});add('number','Spannung L3','u3',{unit:'V',min:'0',max:'500'});
+  add('calc','Mittelwert Spannung','u_mittel',{formula:'round(({u1}+{u2}+{u3})/3,1)',unit:'V'});
+  add('number','Strom (Prüflast)','i1',{unit:'A'});
+  add('yesno','Drehfeld rechts?','drehfeld');
+  add('yesno','Sichtprüfung in Ordnung?','sicht');
+  add('area','Bemerkung Vor-Inbetriebnahme','bem_vor');
+  add('section','Inbetriebnahme','s_ibn');
+  add('barcode','Zählernummer neu','nr_neu',{required:true,lenMin:'8',lenMax:'14'});
+  add('number','Zählerstand neu','stand_neu',{unit:'kWh'});
+  add('meter','Zähler auslesen','auslesung',{help:'Aktion wählen. Ohne Treiber: Ergebnisdatei aus dem Auslese-Tool anhängen.'});
+  add('photo','Fotos Inbetriebnahme','fotos_ibn');
+  add('section','Abschluss','s_ende');
+  add('area','Bemerkung','bemerkung');
+  add('sign','Unterschrift','unterschrift');
+  const n1={id:uid(),type:'cond',x:30,y:30,f:{field:'plombe_ok',op:'=',val:'nein'}};
+  const n2={id:uid(),type:'action',x:360,y:20,thenA:{t:'show',target:'plombe_nr',val:''},elseA:{t:'hide',target:'plombe_nr',val:''}};
+  const n3={id:uid(),type:'action',x:360,y:190,thenA:{t:'require',target:'fotos_vor',val:''},elseA:{t:'optional',target:'fotos_vor',val:''}};
+  const n4={id:uid(),type:'cond',x:30,y:360,f:{field:'drehfeld',op:'=',val:'nein'}};
+  const n5={id:uid(),type:'action',x:360,y:360,thenA:{t:'msg',target:'',val:'Drehfeld falsch – Phasen prüfen, bevor der Zähler in Betrieb geht.'},elseA:{t:'none',target:'',val:''}};
+  f.logic.nodes.push(n1,n2,n3,n4,n5);
+  f.logic.edges.push({id:uid(),from:n1.id,to:n2.id},{id:uid(),from:n1.id,to:n3.id},{id:uid(),from:n4.id,to:n5.id});
+  return f;
+}
+if(!S.settings.v2&&APP_MODE==='editor'){
+  S.forms=S.forms.filter(f=>!(f.name==='Beispiel: Zählerprüfung'&&f.id!=='demo_zp'&&!S.reports.some(r=>r.formId===f.id)));
+  for(const mk of [demoZP,demoVIB]){const f=mk();if(!S.forms.some(x=>x.id===f.id))S.forms.push(f)}
+  S.settings.v2=true;save();
+}
+
+/* ====================== Logik-Auswertung ====================== */
+function cmp(v,op,w){
+  const e=isEmpty(v);
+  if(op==='leer')return e; if(op==='nichtleer')return !e;
+  if(Array.isArray(v)){const has=v.map(String).includes(String(w));return op==='≠'?!has:has}
+  const s=String(v==null?'':v),t=String(w==null?'':w);
+  if(op==='enthält')return s.toLowerCase().includes(t.toLowerCase());
+  const a=num(s),b=num(t),numeric=!isNaN(a)&&!isNaN(b)&&/^-?[\d.,]+$/.test(s.trim())&&/^-?[\d.,]+$/.test(t.trim());
+  switch(op){
+    case '=':return numeric?a===b:s.toLowerCase()===t.toLowerCase();
+    case '≠':return numeric?a!==b:s.toLowerCase()!==t.toLowerCase();
+    case '>':return numeric&&a>b; case '<':return numeric&&a<b;
+    case '≥':return numeric&&a>=b; case '≤':return numeric&&a<=b;
+  }
+  return false;
+}
+function evalLogic(form,values){
+  const L=form.logic||{nodes:[],edges:[]};
+  const rt={hidden:{},req:{},lock:{},msgs:[],sets:[]};
+  for(const e of form.elements){rt.hidden[e.key]=!!e.hidden;rt.req[e.key]=!!e.required;rt.lock[e.key]=false}
+  const nodes={};L.nodes.forEach(n=>nodes[n.id]=n);
+  const ins=id=>L.edges.filter(e=>e.to===id).map(e=>e.from);
+  const memo={};
+  const val=(id,stack)=>{
+    if(id in memo)return memo[id];
+    if(stack.includes(id))return false;
+    const n=nodes[id];if(!n)return false;
+    let r=false;
+    if(n.type==='cond')r=cmp(values[n.f.field],n.f.op,n.f.val);
+    else{
+      const iv=ins(id).map(i=>val(i,stack.concat(id)));
+      r=n.type==='and'?(iv.length>0&&iv.every(Boolean)):n.type==='or'?iv.some(Boolean):n.type==='not'?!iv[0]:false;
+    }
+    return memo[id]=r;
+  };
+  for(const n of L.nodes){
+    if(n.type!=='action')continue;
+    const src=ins(n.id)[0];if(!src)continue;
+    const v=val(src,[]);const a=v?n.thenA:n.elseA;const br=v?'t':'e';
+    if(!a||a.t==='none'){rt.sets.push({node:n.id,branch:br,key:null});continue}
+    if(a.t==='show')rt.hidden[a.target]=false;
+    else if(a.t==='hide')rt.hidden[a.target]=true;
+    else if(a.t==='require')rt.req[a.target]=true;
+    else if(a.t==='optional')rt.req[a.target]=false;
+    else if(a.t==='lock')rt.lock[a.target]=true;
+    else if(a.t==='msg'&&a.val)rt.msgs.push(a.val);
+    rt.sets.push({node:n.id,branch:br,key:a.t==='set'?a.target:null,val:a.val});
+  }
+  return rt;
+}
+function calcVal(el,values){
+  try{
+    let f=String(el.formula||'');if(!f.trim())return '';
+    f=f.replace(/\{([^}]+)\}/g,(_,k)=>{const n=num(values[k]);return isNaN(n)?'0':'('+n+')'});
+    const ok=['round','min','max','abs','sqrt','floor','ceil','pow','PI'];
+    if((f.match(/[a-zA-Z_]+/g)||[]).some(i=>!ok.includes(i)))return 'Formel?';
+    if(!/^[0-9a-zA-Z_+\-*/().,\s<>=!&|?:%]*$/.test(f))return 'Formel?';
+    const r=Function('round','min','max','abs','sqrt','floor','ceil','pow','PI','"use strict";return ('+f+')')(Math.round,Math.min,Math.max,Math.abs,Math.sqrt,Math.floor,Math.ceil,Math.pow,Math.PI);
+    if(typeof r==='number'){
+      if(!isFinite(r))return '';
+      const d=(el.dec===''||el.dec==null)?2:+el.dec;
+      return String(+r.toFixed(d)).replace('.',',');
+    }
+    return String(r);
+  }catch(e){return ''}
+}
+
+/* ====================== Barcode / Adresse ====================== */
+const CODE_TYPES=[['','Alle Codes'],['qr_code','QR-Code'],['ean_13','EAN-13'],['ean_8','EAN-8'],['code_128','Code 128'],['code_39','Code 39'],['data_matrix','Data Matrix'],['itf','ITF'],['upc_a','UPC-A']];
+function checkCode(el,v){
+  const n=String(v==null?'':v).length;if(!n)return '';
+  if(el.lenMin&&n<+el.lenMin)return 'Code zu kurz ('+n+' Zeichen, mind. '+el.lenMin+')';
+  if(el.lenMax&&n>+el.lenMax)return 'Code zu lang ('+n+' Zeichen, max. '+el.lenMax+')';
+  return '';
+}
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
+async function scanImage(file,el){
+  const bmp=await createImageBitmap(file);
+  if('BarcodeDetector' in window){
+    let d;try{d=new BarcodeDetector(el.codeType?{formats:[el.codeType]}:undefined)}catch(e){d=new BarcodeDetector()}
+    const r=await d.detect(bmp);
+    return r.map(x=>({text:x.rawValue,format:x.format}));
+  }
+  // Fallback für Browser ohne BarcodeDetector (braucht einmalig Internet)
+  if(!window.ZXing)await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+  const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const reader=new ZXing.MultiFormatReader();
+  const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);reader.setHints(hints);
+  try{
+    const bb=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
+    const r=reader.decode(bb);return [{text:r.getText(),format:''}];
+  }catch(e){return []}
+}
+async function revGeo(lat,lon){
+  const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=de&lat='+lat+'&lon='+lon);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(),a=j.address||{};
+  return {strasse:a.road||a.pedestrian||a.footway||a.path||'',hnr:a.house_number||'',plz:a.postcode||'',ort:a.city||a.town||a.village||a.municipality||'',text:j.display_name||''};
+}
+
+/* ====================== Bilder: Ebene, Editor, Kamera, Karte ====================== */
+window.MeterDrivers=window.MeterDrivers||{};   // Treiber: MeterDrivers['EMH']['Lastgang lesen']=async({device})=>({text:'…',files:[{name,blob}]})
+let BTDEV=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function myName(){const p=S.profile||{};return ((p.vorname||'')+' '+(p.nachname||'')).trim()}
+function authorSnap(){const p=S.profile||{};return {name:myName()||S.settings.device||'',vorname:p.vorname||'',nachname:p.nachname||'',standort:p.standort||'',adresse:p.adresse||'',sign:p.sign||''}}
+function filesOf(el,v){
+  if(el.type==='photo')return Array.isArray(v)?v:[];
+  if(el.type==='geo')return v&&v.map?[v.map]:[];
+  if(el.type==='meter')return v&&Array.isArray(v.files)?v.files:[];
+  if(el.type==='scan')return v&&v.pdf?[v.pdf]:[];
+  return [];
+}
+const fileKey=el=>el.type==='geo'?el.key+'_karte':el.key;
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src});
+
+function drawShapes(g,W,H,shapes){
+  const lw=Math.max(3,W*0.006);
+  g.lineCap='round';g.lineJoin='round';
+  for(const s of shapes||[]){
+    g.strokeStyle=g.fillStyle=s.c||'#e11d48';g.lineWidth=lw;
+    if(s.t==='pen'){
+      g.beginPath();s.pts.forEach((p,i)=>i?g.lineTo(p[0]*W,p[1]*W):g.moveTo(p[0]*W,p[1]*W));g.stroke();
+    }else if(s.t==='arrow'){
+      const ax=s.a[0]*W,ay=s.a[1]*W,bx=s.b[0]*W,by=s.b[1]*W,an=Math.atan2(by-ay,bx-ax),hl=lw*6;
+      g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+      g.beginPath();g.moveTo(bx,by);g.lineTo(bx-hl*Math.cos(an-0.45),by-hl*Math.sin(an-0.45));g.lineTo(bx-hl*Math.cos(an+0.45),by-hl*Math.sin(an+0.45));g.closePath();g.fill();
+    }else if(s.t==='circle'){
+      const cx=(s.a[0]+s.b[0])/2*W,cy=(s.a[1]+s.b[1])/2*W,rx=Math.abs(s.b[0]-s.a[0])/2*W,ry=Math.abs(s.b[1]-s.a[1])/2*W;
+      g.beginPath();g.ellipse(cx,cy,Math.max(rx,2),Math.max(ry,2),0,0,Math.PI*2);g.stroke();
+    }else if(s.t==='text'){
+      const fs=Math.round(W*0.04);g.font='bold '+fs+'px system-ui,sans-serif';g.textBaseline='top';
+      const x=s.p[0]*W,y=s.p[1]*W;g.lineWidth=fs/6;g.strokeStyle='#fff';g.strokeText(s.s,x,y);g.fillText(s.s,x,y);
+    }
+  }
+}
+async function composite(p){
+  const img=await loadImg(await photoURL(p.id));
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const g=c.getContext('2d');g.drawImage(img,0,0);drawShapes(g,c.width,c.height,p.ann);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+}
+const compCache={};
+async function photoDisplay(p){
+  const base=await photoURL(p.id);if(!base)return null;
+  if(!p.ann||!p.ann.length)return base;
+  const key=p.id+':'+JSON.stringify(p.ann).length;
+  if(compCache[key])return compCache[key];
+  try{return compCache[key]=URL.createObjectURL(await composite(p))}catch(e){return base}
+}
+async function editPhoto(p,done){
+  const src=await photoURL(p.id);if(!src){toast('Bild nicht verfügbar');return}
+  let img;try{img=await loadImg(src)}catch(e){toast('Bild konnte nicht geladen werden');return}
+  const shapes=JSON.parse(JSON.stringify(p.ann||[]));
+  const W=img.naturalWidth,H=img.naturalHeight;
+  let tool='pen',color='#e11d48',cur=null;
+  const cv=h('canvas',{width:W,height:H,style:{maxWidth:'100%',maxHeight:'62vh',touchAction:'none',display:'block',margin:'0 auto',background:'#000',borderRadius:'12px'}});
+  const g=cv.getContext('2d');
+  const redraw=()=>{g.clearRect(0,0,W,H);g.drawImage(img,0,0);drawShapes(g,W,H,cur?shapes.concat([cur]):shapes)};
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height*H/W]};
+  cv.addEventListener('pointerdown',async e=>{
+    e.preventDefault();const q=pt(e);
+    if(tool==='text'){
+      const inp=h('input',{placeholder:'Hinweistext'});
+      if(await modal('Text einfügen',inp,[['Abbrechen',false],['OK',true,'pri']])&&inp.value.trim()){shapes.push({t:'text',p:q,s:inp.value.trim(),c:color});redraw()}
+      return;
+    }
+    try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    cur=tool==='pen'?{t:'pen',pts:[q],c:color}:{t:tool,a:q,b:q,c:color};redraw();
+  });
+  cv.addEventListener('pointermove',e=>{if(!cur)return;const q=pt(e);if(cur.t==='pen')cur.pts.push(q);else cur.b=q;redraw()});
+  const end=()=>{if(!cur)return;shapes.push(cur);cur=null;redraw()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const tools=[['pen','✏ Zeichnen'],['arrow','➜ Pfeil'],['circle','◯ Kreis'],['text','T Text']];
+  const tb=h('div',{class:'row',style:{justifyContent:'center'}}),cb=h('div',{class:'row',style:{justifyContent:'center'}});
+  const upd=()=>{
+    tb.innerHTML='';cb.innerHTML='';
+    tools.forEach(([t,n])=>tb.append(h('button',{type:'button',class:'btn s'+(tool===t?' pri':''),onclick:()=>{tool=t;upd()}},n)));
+    ['#e11d48','#facc15','#2563eb','#16a34a','#ffffff','#000000'].forEach(c=>cb.append(h('button',{type:'button',class:'cdot'+(color===c?' on':''),style:{background:c},onclick:()=>{color=c;upd()}})));
+  };
+  upd();redraw();
+  const close=()=>o.remove();
+  const o=h('div',{class:'ov',style:{zIndex:70,flexDirection:'column',gap:'8px',background:'#000d'}},cv,tb,cb,
+    h('div',{class:'row'},
+      h('button',{class:'btn s',onclick:()=>{shapes.pop();redraw()}},'↶ Rückgängig'),
+      h('button',{class:'btn s',onclick:()=>{shapes.length=0;redraw()}},'Alles löschen'),
+      h('span',{class:'grow'}),
+      h('button',{class:'btn',onclick:close},'Abbrechen'),
+      h('button',{class:'btn pri',onclick:()=>{p.ann=shapes;close();done&&done()}},'Speichern')));
+  document.body.append(o);
+}
+async function cameraSeries(maxN,onShot){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false})}catch(e){return false}
+  return new Promise(res=>{
+    const v=h('video',{autoplay:true,playsinline:true,muted:true,style:{maxWidth:'100%',maxHeight:'66vh',background:'#000',borderRadius:'12px'}});
+    v.srcObject=stream;v.muted=true;
+    let n=0;
+    const cnt=h('div',{style:{color:'#fff'}},'0 Fotos');
+    const strip=h('div',{class:'thumbs',style:{justifyContent:'center'}});
+    const close=()=>{stream.getTracks().forEach(t=>t.stop());o.remove();res(true)};
+    const shoot=h('button',{type:'button',class:'shutter',onclick:async()=>{
+      if(!v.videoWidth)return;
+      const sc=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
+      const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+      try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+      await onShot(b);n++;
+      cnt.textContent=n+(n===1?' Foto':' Fotos')+(maxN<999?' (noch '+(maxN-n)+' möglich)':'');
+      strip.append(h('img',{class:'th',style:{width:'48px',height:'48px'},src:URL.createObjectURL(b)}));
+      if(n>=maxN)close();
+    }});
+    const o=h('div',{class:'lb-ov',style:{flexDirection:'column',gap:'10px'}},v,cnt,strip,h('div',{class:'row'},shoot,h('button',{type:'button',class:'btn pri',onclick:close},'Fertig')));
+    document.body.append(o);
+  });
+}
+async function mapBlob(lat,lon,acc){
+  const z=17,n=Math.pow(2,z),xf=(lon+180)/360*n,la=lat*Math.PI/180,yf=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
+  const T=256,Wd=800,Hd=800,c=document.createElement('canvas');c.width=Wd;c.height=Hd;
+  const g=c.getContext('2d');g.fillStyle='#e8e8e8';g.fillRect(0,0,Wd,Hd);
+  let ok=0;const jobs=[];
+  for(let tx=Math.floor(xf-Wd/2/T);tx<=Math.floor(xf+Wd/2/T);tx++)for(let ty=Math.floor(yf-Hd/2/T);ty<=Math.floor(yf+Hd/2/T);ty++){
+    const x=Wd/2+(tx-xf)*T,y=Hd/2+(ty-yf)*T;
+    jobs.push(loadImg('https://tile.openstreetmap.org/'+z+'/'+tx+'/'+ty+'.png').then(im=>{g.drawImage(im,x,y,T,T);ok++}).catch(()=>{}));
+  }
+  await Promise.all(jobs);
+  if(!ok)throw new Error('keine Kartenkacheln');
+  g.fillStyle='#e11d48';g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(Wd/2,Hd/2,14,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,Hd-36,Wd,36);g.fillStyle='#fff';g.font='bold 20px system-ui,sans-serif';g.textBaseline='middle';
+  g.fillText(lat.toFixed(5)+', '+lon.toFixed(5)+' (±'+Math.round(acc||0)+' m)   © OpenStreetMap',10,Hd-18);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+}
+function sigPad(init,onChange){
+  const c=h('canvas',{class:'sig',width:600,height:200});
+  const g=c.getContext('2d');g.lineWidth=3;g.lineCap='round';g.strokeStyle='#111';
+  let down=false;
+  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);g.beginPath();const p=pt(e);g.moveTo(p[0],p[1])});
+  c.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);g.lineTo(p[0],p[1]);g.stroke()});
+  c.addEventListener('pointerup',()=>{if(!down)return;down=false;onChange(c.toDataURL('image/png'))});
+  const set=v=>{g.clearRect(0,0,c.width,c.height);if(v){const im=new Image();im.onload=()=>g.drawImage(im,0,0);im.src=v}};
+  set(init);
+  return {node:c,set};
+}
+
+/* ====================== Dokument scannen: Seiten bearbeiten und PDF bauen ====================== */
+async function scanPage(blob,mode){
+  const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});
+  const sc=Math.min(1,1800/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*sc),hh=Math.round(bmp.height*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=hh;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,w,hh);
+  if(mode!=='farbe'){
+    const img=g.getImageData(0,0,w,hh),d=img.data,n=w*hh,gray=new Uint8ClampedArray(n);
+    for(let i=0,j=0;i<n;i++,j+=4)gray[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000;
+    if(mode==='sw'){
+      // Hintergrund = stark verkleinerte und wieder aufgezogene Graustufenkopie, so verschwinden Schatten
+      const gi=g.createImageData(w,hh);
+      for(let i=0,j=0;i<n;i++,j+=4){gi.data[j]=gi.data[j+1]=gi.data[j+2]=gray[i];gi.data[j+3]=255}
+      g.putImageData(gi,0,0);
+      const s=document.createElement('canvas');s.width=Math.max(8,w>>4);s.height=Math.max(8,hh>>4);
+      const sg=s.getContext('2d');sg.imageSmoothingEnabled=true;sg.drawImage(c,0,0,s.width,s.height);
+      g.imageSmoothingEnabled=true;g.drawImage(s,0,0,w,hh);
+      const bg=g.getImageData(0,0,w,hh).data;
+      for(let i=0,j=0;i<n;i++,j+=4){const v=gray[i]>bg[j]*0.88?255:0;d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}
+    }else{
+      const hist=new Uint32Array(256);for(let i=0;i<n;i++)hist[gray[i]]++;
+      let acc=0,lo=0,hi=255;
+      for(let v=0;v<256;v++){acc+=hist[v];if(acc>n*0.02){lo=v;break}}
+      acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*0.02){hi=v;break}}
+      const span=Math.max(1,hi-lo);
+      for(let i=0,j=0;i<n;i++,j+=4){const v=Math.max(0,Math.min(255,(gray[i]-lo)*255/span));d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}
+    }
+    g.putImageData(img,0,0);
+  }
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',0.8));
+  return {blob:out,w,h:hh};
+}
+async function buildPdf(items){
+  const enc=new TextEncoder(),parts=[],offs=[];let pos=0;
+  const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);pos+=u.length};
+  const obj=(id,body)=>{offs[id]=pos;push(id+' 0 obj\n'+body+'\nendobj\n')};
+  const n=items.length;
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+items.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+  for(let i=0;i<n;i++){
+    const it=items[i],sc=842/Math.max(it.w,it.h),pw=Math.round(it.w*sc),ph=Math.round(it.h*sc);
+    const pid=3+3*i,cid=4+3*i,iid=5+3*i;
+    obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Contents '+cid+' 0 R /Resources << /XObject << /Im0 '+iid+' 0 R >> >> >>');
+    const cs='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q';
+    obj(cid,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    const bytes=new Uint8Array(await it.blob.arrayBuffer());
+    offs[iid]=pos;
+    push(iid+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+it.w+' /Height '+it.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');
+    push(bytes);push('\nendstream\nendobj\n');
+  }
+  const xr=pos,total=3+3*n;
+  let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(let id=1;id<total;id++)x+=String(offs[id]).padStart(10,'0')+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function openPdf(id){
+  const u=await photoURL(id);
+  if(!u){toast('PDF nicht verfügbar');return}
+  window.open(u,'_blank');
+}
+const realUrl=u=>String(u||'').startsWith('gdrive:')?'https://drive.google.com/file/d/'+String(u).slice(7)+'/view':u;
+const isG=u=>/script\.google(usercontent)?\.com/.test(u||'');
+const urlPhoto=()=>S.settings.photoUrl||(isG(S.settings.flowUrl)?S.settings.flowUrl:'');
+const urlLook=()=>S.settings.lookupUrl||(isG(S.settings.flowUrl)?S.settings.flowUrl:'');
+async function gdriveBlob(fid){
+  const j=await post(urlLook(),{typ:'datei_holen',id:fid});
+  const bin=atob(j.inhaltBase64),a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  return new Blob([a],{type:j.mime||'image/jpeg'});
+}
+async function gdriveData(fid){
+  const j=await post(urlLook(),{typ:'datei_holen',id:fid});
+  return 'data:'+(j.mime||'image/png')+';base64,'+j.inhaltBase64;
+}
+
+const signData=async u=>String(u).startsWith('gdrive:')?await gdriveData(String(u).slice(7)):u;
+/* ====================== Feld-Steuerelemente (Ausfüllen) ====================== */
+let hooks=[];
+window.addEventListener('online',()=>{hooks.forEach(f=>f());syncAll(true);pullForms(true);pullAllLists(true)});
+
+function makeCtl(el,ctx){
+  const k=el.key,t=el.type;
+  const emit=v=>ctx.change(k,v);
+  let node,set=()=>{},lock=()=>{};
+  if(['text','area','date','time','number'].includes(t)){
+    const i=h(t==='area'?'textarea':'input',{type:t==='area'?null:(t==='number'?'text':t),inputmode:t==='number'?'decimal':null,rows:t==='area'?3:null});
+    i.addEventListener('input',()=>emit(i.value));
+    node=(el.unit&&t==='number')?h('div',{class:'with'},i,h('span',{class:'unit'},el.unit)):i;
+    set=v=>{i.value=v==null?'':v};lock=b=>{i.disabled=b};
+  }else if(t==='calc'){
+    const i=h('input',{readonly:true});
+    node=h('div',{class:'with'},i,el.unit?h('span',{class:'unit'},el.unit):null);
+    set=v=>{i.value=v==null?'':v};
+  }else if(t==='select'){
+    const s=h('select',{},h('option',{value:''},'– bitte wählen –'),...optList(el).map(o=>h('option',{value:o},o)));
+    s.addEventListener('change',()=>emit(s.value));
+    node=s;set=v=>{s.value=v==null?'':v};lock=b=>{s.disabled=b};
+  }else if(t==='multi'){
+    const boxes=optList(el).map(o=>{const c=h('input',{type:'checkbox',value:o});c.addEventListener('change',()=>emit(boxes.filter(b=>b.checked).map(b=>b.value)));return c});
+    node=h('div',{class:'chk'},...boxes.map(b=>h('label',{},b,b.value)));
+    set=v=>{const a=Array.isArray(v)?v:[];boxes.forEach(b=>b.checked=a.includes(b.value))};
+    lock=d=>boxes.forEach(b=>b.disabled=d);
+  }else if(t==='yesno'){
+    const bj=h('button',{type:'button',class:'tg'},'Ja'),bn=h('button',{type:'button',class:'tg'},'Nein');
+    const upd=v=>{bj.classList.toggle('on',v==='ja');bn.classList.toggle('on',v==='nein')};
+    bj.onclick=()=>{const nv=ctx.rep.values[k]==='ja'?'':'ja';upd(nv);emit(nv)};
+    bn.onclick=()=>{const nv=ctx.rep.values[k]==='nein'?'':'nein';upd(nv);emit(nv)};
+    node=h('div',{},bj,bn);set=upd;lock=b=>{bj.disabled=bn.disabled=b};
+  }else if(t==='photo'){
+    const grid=h('div',{class:'thumbs'});
+    const draw=()=>{
+      grid.innerHTML='';const list=ctx.rep.values[k]||[];
+      list.forEach((p,i)=>{
+        const img=h('img',{class:'th',alt:p.name||''});
+        photoDisplay(p).then(u=>{if(u)img.src=u});
+        img.onclick=()=>openLB(list,i);
+        grid.append(h('div',{class:'tw'},img,
+          S.remote[p.id]?null:h('button',{type:'button',class:'ed',title:'Bearbeiten',onclick:()=>editPhoto(p,()=>{emit(list.slice());draw()})},'✎'),
+          h('button',{type:'button',class:'xs',onclick:()=>{
+            if(!confirm('Foto entfernen?'))return;
+            emit(list.filter(x=>x!==p));dropPhoto(p.id);draw();
+          }},'✕')));
+      });
+    };
+    const left=()=>(el.maxPhotos?+el.maxPhotos:999)-(ctx.rep.values[k]||[]).length;
+    const addBlob=async b=>{
+      const cur=ctx.rep.values[k]||[],id=uid();
+      await pPut(id,b);
+      emit(cur.concat([{id,name:'foto_'+(cur.length+1)+'_'+id.slice(0,4)+'.jpg',t:Date.now()}]));
+    };
+    const add=async files=>{
+      for(const f of files){
+        if(left()<=0){toast('Maximal '+el.maxPhotos+' Fotos');break}
+        await addBlob(await shrink(f));
+      }
+      draw();
+    };
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    const gal=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+    cam.addEventListener('change',()=>{const f=[...cam.files];cam.value='';add(f)});
+    gal.addEventListener('change',()=>{const f=[...gal.files];gal.value='';add(f)});
+    const serie=h('button',{type:'button',class:'btn pri',onclick:async()=>{
+      if(left()<=0){toast('Maximal '+el.maxPhotos+' Fotos');return}
+      const ok=await cameraSeries(left(),addBlob);
+      if(!ok)cam.click();else draw();
+    }},'📷 Fotoserie');
+    node=h('div',{},h('div',{class:'row'},
+      el.series!==false?serie:h('button',{type:'button',class:'btn pri',onclick:()=>cam.click()},'📷 Foto aufnehmen'),
+      h('button',{type:'button',class:'btn',onclick:()=>gal.click()},'🖼 Aus Galerie'),cam,gal),grid);
+    set=draw;
+  }else if(t==='barcode'){
+    const i=h('input',{placeholder:'Code scannen oder eintippen'});
+    const st=h('div',{class:'st'});
+    const hint=()=>{const m=checkCode(el,i.value);st.textContent=m;st.style.color=m?'var(--err)':'var(--ok)'};
+    i.addEventListener('input',()=>{emit(i.value);hint()});
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    cam.addEventListener('change',async()=>{
+      const f=cam.files[0];cam.value='';if(!f)return;
+      st.style.color='var(--mut)';st.textContent='Suche Code im Foto …';
+      try{
+        const codes=await scanImage(f,el);
+        if(!codes.length){st.style.color='var(--err)';st.textContent='Kein Code erkannt – bitte näher ran und nochmal fotografieren.';return}
+        const good=codes.find(c=>!checkCode(el,c.text));
+        if(!good){st.style.color='var(--err)';st.textContent='Code erkannt ('+codes[0].text+'), aber '+checkCode(el,codes[0].text).toLowerCase()+'. Bitte neu scannen.';return}
+        i.value=good.text;emit(good.text);hint();
+      }catch(e){st.style.color='var(--err)';st.textContent='Scan nicht möglich ('+(e.message||e)+'). Code bitte eintippen.'}
+    });
+    node=h('div',{},h('div',{class:'row'},h('div',{class:'grow'},i),h('button',{type:'button',class:'btn',onclick:()=>cam.click()},'📷 Scannen'),cam),st);
+    set=v=>{i.value=v==null?'':v;hint()};lock=b=>{i.disabled=b};
+  }else if(t==='geo'){
+    const info=h('div',{class:'mut',style:{marginTop:'6px'}}),mapw=h('div',{class:'thumbs'});
+    const b=h('button',{type:'button',class:'btn pri'},'📍 Standort holen');
+    const mb=h('button',{type:'button',class:'btn'},'🗺 Kartenbild neu');
+    const show=v=>{
+      info.textContent=!v?'Noch kein Standort':v.lat.toFixed(5)+', '+v.lon.toFixed(5)+' (±'+Math.round(v.acc||0)+' m)'+(v.addr?' – '+v.addr:v.open?' – Adresse folgt, sobald online':'');
+      mapw.innerHTML='';
+      if(v&&v.map){
+        const im=h('img',{class:'th',style:{width:'150px',height:'150px'}});
+        photoDisplay(v.map).then(u=>{if(u)im.src=u});
+        im.onclick=()=>openLB([v.map],0);
+        mapw.append(h('div',{class:'tw'},im,S.remote[v.map.id]?null:h('button',{type:'button',class:'ed',title:'Karte bearbeiten',onclick:()=>editPhoto(v.map,()=>{emit(Object.assign({},ctx.rep.values[k]));show(ctx.rep.values[k])})},'✎')));
+      }
+    };
+    const makeMap=async()=>{
+      const v=ctx.rep.values[k];
+      if(!v){toast('Erst Standort holen');return}
+      if(!navigator.onLine){toast('Das Kartenbild braucht Netz');return}
+      mb.disabled=true;
+      try{
+        const blob=await mapBlob(v.lat,v.lon,v.acc),id=uid();await pPut(id,blob);
+        const nv=Object.assign({},ctx.rep.values[k],{map:{id,name:'karte_'+id.slice(0,4)+'.jpg',t:Date.now()}});
+        emit(nv);show(nv);
+      }catch(e){toast('Kartenbild nicht möglich ('+(e.message||e)+')')}
+      mb.disabled=false;
+    };
+    mb.onclick=makeMap;
+    const resolve=async()=>{
+      const v=ctx.rep.values[k];if(!v||!v.open||!navigator.onLine)return;
+      try{
+        const a=await revGeo(v.lat,v.lon);
+        for(const [tk,val] of [['tStrasse',a.strasse],['tHnr',a.hnr],['tPlz',a.plz],['tOrt',a.ort],['tText',a.text]])if(el[tk])ctx.setVal(el[tk],val);
+        const nv=Object.assign({},ctx.rep.values[k],{open:false,addr:a.text});emit(nv);show(nv);
+      }catch(e){}
+    };
+    hooks.push(resolve);
+    b.onclick=()=>{
+      if(!navigator.geolocation){toast('Dieser Browser hat keinen Standortzugriff');return}
+      b.disabled=true;info.textContent='Suche Standort …';
+      navigator.geolocation.getCurrentPosition(p=>{
+        b.disabled=false;
+        const nv={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now(),open:true};
+        emit(nv);show(nv);resolve();makeMap();
+      },err=>{b.disabled=false;info.textContent='Standort nicht verfügbar ('+err.message+')'},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+    };
+    node=h('div',{},h('div',{class:'row'},b,mb),info,mapw);
+    set=v=>{show(v);if(v&&v.open)setTimeout(resolve,500)};lock=d=>{b.disabled=d};
+  }else if(t==='sign'){
+    const c=h('canvas',{class:'sig',width:600,height:200});
+    const g=c.getContext('2d');g.lineWidth=3;g.lineCap='round';g.strokeStyle='#111';
+    let down=false;
+    const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+    c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);g.beginPath();const p=pt(e);g.moveTo(p[0],p[1])});
+    c.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);g.lineTo(p[0],p[1]);g.stroke()});
+    c.addEventListener('pointerup',()=>{if(!down)return;down=false;emit(c.toDataURL('image/png'))});
+    set=v=>{g.clearRect(0,0,c.width,c.height);if(v){const im=new Image();im.onload=()=>g.drawImage(im,0,0);im.src=v}};
+    node=h('div',{},c,h('button',{type:'button',class:'btn s',onclick:()=>{set('');emit('')}},'Löschen'));
+  }else if(t==='scan'){
+    const grid=h('div',{class:'thumbs'}),st=h('div',{class:'st',style:{color:'var(--mut)'}}),pdfRow=h('div',{style:{marginTop:'6px'}});
+    let busy=false,curMode=el.def||'grau';
+    const get=()=>ctx.rep.values[k]&&typeof ctx.rep.values[k]==='object'?ctx.rep.values[k]:{pages:[],mode:curMode};
+    const modes=[['farbe','Farbe'],['grau','Grau + Kontrast'],['sw','Schwarzweiß']];
+    const modeSel=sel(modes,curMode,v=>{curMode=v;if(get().pages.length)commit({mode:v})});
+    const show=v=>{
+      v=v&&typeof v==='object'?v:{pages:[]};
+      grid.innerHTML='';pdfRow.innerHTML='';
+      (v.pages||[]).forEach((p,i)=>{
+        const im=h('img',{class:'th',alt:'Seite '+(i+1)});
+        photoURL(p.id).then(u=>{if(u)im.src=u});
+        im.onclick=()=>openLB(v.pages,i);
+        grid.append(h('div',{class:'tw'},im,h('button',{type:'button',class:'xs',onclick:()=>{
+          if(!confirm('Seite '+(i+1)+' entfernen?'))return;
+          pDel(p.id);commit({pages:v.pages.filter(x=>x!==p)});
+        }},'✕')));
+      });
+      if(v.pdf)pdfRow.append(h('button',{type:'button',class:'btn s',onclick:()=>openPdf(v.pdf.id)},'📄 PDF ansehen ('+(v.pages||[]).length+' Seiten)'));
+      if(v.mode&&v.mode!==curMode){curMode=v.mode;modeSel.value=v.mode}
+    };
+    const commit=async o=>{
+      if(busy)return;busy=true;
+      const v=Object.assign({pages:[]},get(),{mode:curMode},o);
+      try{
+        if(v.pages.length){
+          st.textContent='Erstelle PDF …';
+          const items=[];
+          for(const p of v.pages){const b=await pGet(p.id);if(b)items.push(await scanPage(b,v.mode))}
+          const pdf=await buildPdf(items);
+          if(v.pdf)await pDel(v.pdf.id);
+          const id=uid();await pPut(id,pdf);
+          v.pdf={id,name:'scan_'+k+'.pdf',t:Date.now(),size:pdf.size};
+          st.textContent=v.pages.length+' Seite(n) · PDF '+Math.round(pdf.size/1024)+' KB';
+        }else{
+          if(v.pdf)await pDel(v.pdf.id);
+          v.pdf=null;st.textContent='';
+        }
+      }catch(e){st.textContent='PDF nicht möglich: '+(e.message||e)}
+      busy=false;
+      emit(v.pages.length?v:'');show(v);
+    };
+    const left=()=>(el.maxPhotos?+el.maxPhotos:999)-(get().pages||[]).length;
+    const addFiles=async files=>{
+      const add=[];
+      for(const f of files){if(left()-add.length<=0){toast('Maximal '+el.maxPhotos+' Seiten');break}const id=uid();await pPut(id,await shrink(f,2400));add.push({id,t:Date.now()})}
+      if(add.length)commit({pages:(get().pages||[]).concat(add)});
+    };
+    const cam=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true});
+    const gal=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+    cam.addEventListener('change',()=>{const f=[...cam.files];cam.value='';addFiles(f)});
+    gal.addEventListener('change',()=>{const f=[...gal.files];gal.value='';addFiles(f)});
+    const scanBtn=h('button',{type:'button',class:'btn pri',onclick:async()=>{
+      if(left()<=0){toast('Maximal '+el.maxPhotos+' Seiten');return}
+      if(el.series===false){cam.click();return}
+      const add=[];
+      const ok=await cameraSeries(left(),async b=>{const id=uid();await pPut(id,b);add.push({id,t:Date.now()})});
+      if(!ok){cam.click();return}
+      if(add.length)commit({pages:(get().pages||[]).concat(add)});
+    }},'📄 Seiten scannen');
+    node=h('div',{},h('div',{class:'row'},scanBtn,h('button',{type:'button',class:'btn',onclick:()=>gal.click()},'🖼 Aus Galerie'),modeSel,cam,gal),grid,pdfRow,st);
+    set=show;
+  }else if(t==='source'){
+    const inp=h('input',{placeholder:'Suchen und auswählen …',autocomplete:'off'}),box=h('div',{class:'srcbox'}),st=h('div',{class:'st',style:{color:'var(--mut)'}});
+    const rows=()=>((DATA[el.liste]||{}).rows)||[];
+    const label=r=>String(r[el.spalte]!=null?r[el.spalte]:'');
+    const targets=()=>String(el.ziele||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf('=');return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:null}).filter(Boolean);
+    const draw=()=>{
+      box.innerHTML='';
+      const all=rows();
+      if(!DATA[el.liste]){st.textContent='Liste „'+el.liste+'“ ist noch nicht geladen (einmal mit Netz öffnen, danach geht es auch offline).';return}
+      st.textContent=all.length+' Einträge · Stand '+fmtD(DATA[el.liste].t);
+      const q=inp.value.toLowerCase().split(/\s+/).filter(Boolean);
+      all.filter(r=>q.every(w=>Object.values(r).some(v=>String(v).toLowerCase().includes(w)))).slice(0,8)
+        .forEach(r=>box.append(h('button',{type:'button',class:'btn s srcopt',onclick:()=>pick(r)},label(r)+(el.info&&r[el.info]!=null?' – '+r[el.info]:''))));
+    };
+    const pick=r=>{
+      inp.value=label(r);emit(label(r));
+      for(const [col,key] of targets())if(key)ctx.setVal(key,r[col]==null?'':r[col]);
+      box.innerHTML='';
+    };
+    inp.addEventListener('input',()=>{emit(inp.value);draw()});
+    inp.addEventListener('focus',draw);
+    node=h('div',{},inp,box,st);
+    set=v=>{inp.value=v==null?'':v;draw();box.innerHTML=''};lock=b=>{inp.disabled=b};
+  }else if(t==='meter'){
+    const acts=optList(el).length?optList(el):['Zählerstand lesen','Lastgang lesen','Verrechnungsdaten lesen','Uhrzeit stellen'];
+    const as=sel(acts.map(a=>[a,a]),acts[0]);
+    const st=h('div',{class:'st'}),res=h('div',{class:'mut',style:{marginTop:'6px'}});
+    const get=()=>ctx.rep.values[k]||{};
+    const show=v=>{
+      res.innerHTML='';v=v||{};
+      const head=[v.aktion,v.status,v.dev].filter(Boolean).join(' · ');
+      if(head)res.append(h('div',{},head+(v.t?' ('+fmtD(v.t)+')':'')));
+      if(v.ergebnis)res.append(h('pre',{style:{whiteSpace:'pre-wrap',margin:'4px 0'}},v.ergebnis));
+      (v.files||[]).forEach(f=>res.append(h('div',{},'📎 '+f.name+' ',h('button',{type:'button',class:'btn s',onclick:()=>{
+        const files=get().files||[];emit(Object.assign({},get(),{files:files.filter(x=>x!==f)}));show(get());pDel(f.id);
+      }},'✕'))));
+    };
+    const upd=o=>{const nv=Object.assign({},get(),o);emit(nv);show(nv)};
+    const conn=h('button',{type:'button',class:'btn',onclick:async()=>{
+      if(!navigator.bluetooth){st.textContent='Bluetooth ist in diesem Browser nicht verfügbar (Chrome oder Edge auf Android nötig).';return}
+      try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});BTDEV=d;upd({dev:d.name||d.id});st.textContent='Verbunden: '+(d.name||d.id)}
+      catch(e){st.textContent='Keine Verbindung: '+(e.message||e)}
+    }},'🔌 Tastkopf verbinden');
+    const run=h('button',{type:'button',class:'btn pri',onclick:async()=>{
+      const drv=(window.MeterDrivers||{})[el.hersteller||'auto'];const fn=drv&&drv[as.value];
+      if(!fn){st.textContent='Für „'+as.value+'“ ('+(el.hersteller||'auto')+') ist noch kein Treiber eingebaut. Hänge unten die Ergebnisdatei aus deinem Auslese-Tool an.';upd({aktion:as.value,status:'kein Treiber',t:Date.now()});return}
+      try{
+        st.textContent='Läuft …';
+        const r=await fn({device:BTDEV})||{};
+        const files=(get().files||[]).slice();
+        for(const f of (r.files||[])){const id=uid();await pPut(id,f.blob);files.push({id,name:f.name})}
+        upd({aktion:as.value,status:'ok',t:Date.now(),ergebnis:r.text||'',files});st.textContent='Fertig';
+      }catch(e){upd({aktion:as.value,status:'Fehler',t:Date.now()});st.textContent='Fehler: '+(e.message||e)}
+    }},'▶ Ausführen');
+    const appBtn=h('button',{type:'button',class:'btn',onclick:()=>{
+      const cs=S.cases.find(c=>c.id===ctx.rep.caseId)||{};
+      const base=location.href.split('#')[0].split('?')[0];
+      const q='aktion='+encodeURIComponent(as.value)+'&vorgang='+encodeURIComponent(cs.nr||'')+'&bericht='+encodeURIComponent(ctx.rep.id)+'&feld='+encodeURIComponent(k)+'&rueck='+encodeURIComponent(base);
+      save();location.href=el.appUrl+(el.appUrl.includes('?')?'&':'?')+q;
+    }},'↗ Auslese-App öffnen');
+    const fi=h('input',{type:'file',multiple:true,hidden:true});
+    fi.addEventListener('change',async()=>{
+      const files=(get().files||[]).slice();
+      for(const f of [...fi.files]){const id=uid();await pPut(id,f);files.push({id,name:f.name})}
+      fi.value='';upd({files});
+    });
+    node=h('div',{},h('div',{class:'row'},conn,as,run,el.appUrl?appBtn:null),h('div',{class:'row',style:{marginTop:'6px'}},h('button',{type:'button',class:'btn s',onclick:()=>fi.click()},'📎 Ergebnisdatei anhängen'),fi),st,res);
+    set=show;lock=d=>{run.disabled=d};
+  }
+  return {node,set,lock};
+}
+
+function defVal(el){
+  const d=el.def;
+  if(el.type==='date'&&d==='{heute}')return new Date().toISOString().slice(0,10);
+  if(el.type==='time'&&d==='{jetzt}')return new Date().toTimeString().slice(0,5);
+  return d;
+}
+
+function sectionsOf(form){
+  const secs=[];let cur=null;
+  for(const el of form.elements){
+    if(el.type==='section'){cur={id:el.id,label:el.label,els:[]};secs.push(cur)}
+    else{if(!cur){cur={id:'_0',label:'Allgemein',els:[]};secs.push(cur)}cur.els.push(el)}
+  }
+  return secs;
+}
+function formRunner(form,rep,onSave,opts){
+  opts=opts||{};
+  rep.last=rep.last||{};const last=rep.last;
+  const root=h('div',{class:'frm'}),ctl={},wr={},msgs=h('div',{class:'msgs'});
+  const secs=sectionsOf(form),multi=secs.length>1,secOf={};
+  secs.forEach((s,i)=>s.els.forEach(e=>{secOf[e.key]=i}));
+  let curI=Math.max(0,Math.min(rep.sec||0,secs.length-1));
+  const seen=new Set([curI]);
+  const rings=h('div',{class:'rings'}),navw=h('div',{class:'navw'});
+  const ctx={rep,
+    put:(k,v)=>{rep.values[k]=v;if(ctl[k])ctl[k].set(v)},
+    change:(k,v)=>{rep.values[k]=v;run();onSave&&onSave()},
+    setVal:(k,v)=>{ctx.put(k,v);ctx.change(k,v)}};
+  for(const el of form.elements){
+    const w=h('div',{class:'fld t-'+el.type});
+    if(el.type==='section'){w.hidden=true}
+    else if(el.type==='heading')w.append(h('h3',{style:{margin:'8px 0 0'}},el.label));
+    else if(el.type==='info')w.append(h('p',{class:'mut',style:{fontSize:'15px'}},el.label));
+    else{
+      const c=makeCtl(el,ctx);ctl[el.key]=c;
+      w.append(h('label',{class:'lb'},el.label,h('span',{class:'rq'},' *')),c.node,el.help?h('div',{class:'help'},el.help):null,h('div',{class:'err'}));
+      c.set(rep.values[el.key]);
+    }
+    wr[el.key]=w;root.append(w);
+  }
+  let rt=null;
+  function complete(i){
+    const s=secs[i];let any=false,fields=false;
+    for(const el of s.els){
+      if(!hasVal(el.type)||el.type==='calc'||rt.hidden[el.key])continue;
+      fields=true;
+      if(!isEmpty(rep.values[el.key]))any=true;
+      else if(rt.req[el.key])return false;
+    }
+    return fields?any:(seen.has(i)&&i<curI);
+  }
+  function drawRings(){
+    rings.innerHTML='';
+    secs.forEach((s,i)=>{
+      const done=complete(i);
+      rings.append(h('button',{type:'button',class:'ringb'+(i===curI?' cur':'')+(done?' done':''),onclick:()=>jump(i)},
+        h('span',{class:'rg'},h('span',{class:'ri'},done?'✓':String(i+1))),h('span',{class:'rl'},s.label)));
+    });
+  }
+  const btn=(t,fn,c)=>h('button',{type:'button',class:'btn '+(c||''),onclick:fn},t);
+  function drawNav(){
+    navw.innerHTML='';
+    const row=h('div',{class:'row'});
+    if(multi&&curI>0)row.append(btn('← Zurück',()=>jump(curI-1)));
+    row.append(h('span',{class:'grow'}));
+    if(opts.onLeave)row.append(btn('Speichern & zurück',opts.onLeave));
+    if(multi&&curI<secs.length-1)row.append(btn('Weiter →',()=>jump(curI+1),'pri'));
+    else row.append(btn(opts.finishLabel||'Abschließen',()=>finish(),'pri'));
+    navw.append(row);
+  }
+  function jump(i){
+    curI=Math.max(0,Math.min(i,secs.length-1));rep.sec=curI;seen.add(curI);
+    run();drawNav();
+    try{window.scrollTo(0,0)}catch(e){}
+  }
+  function run(){
+    let n=0,ch;
+    do{
+      ch=false;
+      for(const el of form.elements)if(el.type==='calc'){
+        const r=calcVal(el,rep.values);
+        if(String(rep.values[el.key]==null?'':rep.values[el.key])!==String(r)){rep.values[el.key]=r;ctl[el.key].set(r)}
+      }
+      rt=evalLogic(form,rep.values);
+      for(const a of rt.sets){
+        if(last[a.node]!==a.branch){
+          last[a.node]=a.branch;
+          if(a.key&&ctl[a.key]){ctx.put(a.key,a.val);ch=true}
+        }
+      }
+    }while(ch&&++n<4);
+    for(const el of form.elements){
+      const w=wr[el.key],k=el.key;
+      if(el.type==='section'){w.hidden=true;continue}
+      w.hidden=!!rt.hidden[k]||(multi&&secOf[k]!==curI);
+      w.classList.toggle('req',!!rt.req[k]&&hasVal(el.type)&&el.type!=='calc');
+      if(ctl[k])ctl[k].lock(!!rt.lock[k]);
+    }
+    msgs.innerHTML='';rt.msgs.forEach(m=>msgs.append(h('div',{class:'msg'},m)));
+    if(multi)drawRings();
+  }
+  function validate(){
+    run();const errs=[];
+    for(const el of form.elements){
+      if(!hasVal(el.type)||el.type==='calc')continue;
+      const k=el.key,v=rep.values[k],w=wr[k];
+      w.classList.remove('bad');w.querySelector('.err').textContent='';
+      if(rt.hidden[k])continue;
+      let m='';
+      if(isEmpty(v)){if(rt.req[k])m='Pflichtfeld'}
+      else{
+        if(el.type==='barcode')m=checkCode(el,v);
+        if(el.type==='text'||el.type==='area'){
+          const n=String(v).length;
+          if(el.lenMin&&n<+el.lenMin)m='mindestens '+el.lenMin+' Zeichen';
+          else if(el.lenMax&&n>+el.lenMax)m='höchstens '+el.lenMax+' Zeichen';
+          else if(el.pattern){try{if(!new RegExp('^(?:'+el.pattern+')$').test(v))m='Format passt nicht'}catch(e){}}
+        }
+        if(el.type==='number'){
+          const x=num(v);
+          if(isNaN(x))m='keine Zahl';
+          else if(el.min!==''&&el.min!=null&&x<+el.min)m='mindestens '+el.min;
+          else if(el.max!==''&&el.max!=null&&x>+el.max)m='höchstens '+el.max;
+        }
+      }
+      if(m){errs.push(k);w.classList.add('bad');w.querySelector('.err').textContent=m}
+    }
+    return errs;
+  }
+  function finish(){
+    const errs=validate();
+    if(errs.length){
+      const k=errs[0];
+      if(multi&&secOf[k]!==undefined&&secOf[k]!==curI)jump(secOf[k]);
+      toast('Bitte prüfen: '+errs.length+' Feld(er)');
+      const w=wr[k];if(w&&w.scrollIntoView)setTimeout(()=>w.scrollIntoView({behavior:'smooth',block:'center'}),60);
+      return false;
+    }
+    opts.onFinish&&opts.onFinish();
+    return true;
+  }
+  run();drawNav();
+  return {node:root,rings:multi?rings:null,nav:navw,msgs,run,validate,finish,wraps:wr,ctl,jump};
+}
+
+/* ====================== Lightbox ====================== */
+function openLB(list,i){
+  let idx=i;
+  const o=h('div',{class:'lb-ov'}),img=h('img',{}),cnt=h('div',{class:'lbc'});
+  const show=async()=>{cnt.textContent=(idx+1)+' / '+list.length;img.src=(await photoDisplay(list[idx]))||''};
+  const nav=d=>{idx=(idx+d+list.length)%list.length;show()};
+  const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')nav(1);if(e.key==='ArrowLeft')nav(-1)};
+  const close=()=>{o.remove();document.removeEventListener('keydown',key)};
+  document.addEventListener('keydown',key);
+  let sx=0;
+  o.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  o.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)nav(dx<0?1:-1)});
+  o.addEventListener('click',e=>{if(e.target===o)close()});
+  o.append(h('button',{class:'lbx',onclick:close},'✕'),h('button',{class:'lbn l',onclick:()=>nav(-1)},'‹'),img,h('button',{class:'lbn r',onclick:()=>nav(1)},'›'),cnt);
+  document.body.append(o);show();
+}
+
+/* ====================== Synchronisation (Power Automate) ====================== */
+async function post(url,body){
+  if(S.settings.key)body=Object.assign({key:S.settings.key},body);
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  let j=null;try{j=await r.json()}catch(e){}
+  if(j&&j.error)throw new Error(j.error);
+  return j;
+}
+function reportHtml(form,cs,rep,werte,fotos,rt){
+  const e=esc;
+  const link=l=>{const u=l&&(l.markiertUrl||l.url);return u?'<a href="'+e(u)+'">'+e(l.name)+'</a>':e(l&&l.name||'')};
+  let out='<h2>'+e(form.name)+'</h2><p>Vorgang <b>'+e(cs.nr)+'</b> '+e(cs.titel)+'<br>'+e(fmtD(rep.updated))+' · '+e((rep.autor&&rep.autor.name)||'')+'</p>';
+  out+='<table cellpadding="6" style="border-collapse:collapse;font-family:Segoe UI,Arial,sans-serif;font-size:14px">';
+  for(const el of form.elements){
+    if(rt.hidden[el.key])continue;
+    if(el.type==='section'||el.type==='heading'){out+='<tr><td colspan="2" style="padding-top:14px"><b>'+e(el.label)+'</b></td></tr>';continue}
+    if(!hasVal(el.type))continue;
+    const v=werte[el.key],fl=(fotos[el.key]||[]).map(link).join('<br>');
+    let c;
+    if(el.type==='photo'||el.type==='sign'||el.type==='scan')c=fl||'–';
+    else if(el.type==='geo')c=v&&v.lat!=null?e(v.addr||'')+' ('+v.lat.toFixed(5)+', '+v.lon.toFixed(5)+') <a href="https://www.openstreetmap.org/?mlat='+v.lat+'&mlon='+v.lon+'#map=18/'+v.lat+'/'+v.lon+'">Karte</a>'+((fotos[el.key+'_karte']||[]).length?'<br>'+fotos[el.key+'_karte'].map(link).join('<br>'):''):'–';
+    else if(el.type==='meter')c=v&&v.aktion?e([v.aktion,v.status,v.dev].filter(Boolean).join(' · '))+(fl?'<br>'+fl:''):(fl||'–');
+    else if(el.type==='yesno')c=v==='ja'?'Ja':v==='nein'?'Nein':'–';
+    else c=isEmpty(v)?'–':e(Array.isArray(v)?v.join(', '):v)+((el.type==='number'||el.type==='calc')&&el.unit?' '+e(el.unit):'');
+    out+='<tr><td style="color:#666;border-bottom:1px solid #eee">'+e(el.label)+'</td><td style="border-bottom:1px solid #eee">'+c+'</td></tr>';
+  }
+  return out+'</table>';
+}
+async function syncReport(rep){
+  const form=S.forms.find(f=>f.id===rep.formId),cs=S.cases.find(c=>c.id===rep.caseId);
+  if(!form||!cs)return;
+  rep.up=rep.up||{};const fotos={},werte={};
+  const U=u=>(u&&u!=='ok')?u:'';
+  const upload=async(key,id,name,mime,b64)=>{
+    if(rep.up[id])return rep.up[id];
+    if(!urlPhoto())return '';
+    const j=await post(urlPhoto(),{vorgangNr:cs.nr,vorgangTitel:cs.titel,berichtId:rep.id,formular:form.name,formularId:form.id,feld:key,dateiname:name,mime,inhaltBase64:b64});
+    rep.up[id]=(j&&j.url)||'ok';save();return rep.up[id];
+  };
+  for(const el of form.elements){
+    const v=rep.values[el.key];
+    if(el.type==='sign'&&typeof v==='string'&&v.startsWith('data:image')){
+      const u=await upload(el.key,'sig:'+el.key+':'+v.length,'unterschrift_'+el.key+'.png','image/png',v.split(',')[1]);
+      fotos[el.key]=[{name:'unterschrift_'+el.key+'.png',url:U(u)}];
+      continue;
+    }
+    const key=fileKey(el);
+    for(const p of filesOf(el,v)){
+      if(S.remote[p.id]){(fotos[key]=fotos[key]||[]).push({name:p.name,url:realUrl(S.remote[p.id])});continue}
+      const blob=await pGet(p.id);if(!blob)continue;
+      const u=await upload(key,p.id,p.name,blob.type||'application/octet-stream',await b2b64(blob));
+      const ent={name:p.name,url:U(u)};
+      if(p.ann&&p.ann.length&&urlPhoto()){
+        const mk=await composite(p);
+        const mu=await upload(key,p.id+'m'+JSON.stringify(p.ann).length,p.name.replace(/(\.\w+)?$/,'_markiert.jpg'),'image/jpeg',await b2b64(mk));
+        ent.markiertUrl=U(mu);
+      }
+      (fotos[key]=fotos[key]||[]).push(ent);
+    }
+  }
+  const autor=rep.autor?Object.assign({},rep.autor):null;
+  if(autor&&autor.sign&&autor.sign.startsWith('data:image')){
+    const u=await upload('_bearbeiter','asig:'+autor.sign.length,'unterschrift_bearbeiter.png','image/png',autor.sign.split(',')[1]);
+    fotos._bearbeiter=[{name:'unterschrift_bearbeiter.png',url:U(u)}];autor.sign='';
+  }
+  for(const el of form.elements.filter(e=>hasVal(e.type)&&e.type!=='photo')){
+    let v=rep.values[el.key];if(v==null)v='';
+    if(el.type==='sign')v=(typeof v==='string'&&v.startsWith('data:image'))?'[Unterschrift]':v;
+    if(el.type==='geo'&&v&&typeof v==='object')v={lat:v.lat,lon:v.lon,acc:v.acc,addr:v.addr||''};
+    if(el.type==='scan')v=(v&&v.pages)?{seiten:v.pages.length}:'';
+    if(el.type==='meter'&&v&&typeof v==='object')v={aktion:v.aktion||'',status:v.status||'',dev:v.dev||'',t:v.t||0,ergebnis:v.ergebnis||''};
+    werte[el.key]=v;
+  }
+  const sp=[cs.nr,cs.titel];
+  Object.values(werte).forEach(v=>{if(typeof v==='string'&&v!=='[Unterschrift]')sp.push(v);else if(v&&v.addr)sp.push(v.addr);else if(Array.isArray(v))sp.push(v.join(' '))});
+  const suchtext=sp.filter(Boolean).join(' ').toLowerCase().slice(0,250);
+  const body={typ:'bericht',version:2,vorgangNr:cs.nr,vorgangTitel:cs.titel,berichtId:rep.id,formular:form.name,formularId:form.id,status:rep.status,
+    erstellt:new Date(rep.created).toISOString(),geaendert:new Date(rep.updated).toISOString(),geraet:S.settings.device||'',
+    bearbeiter:autor||{name:S.settings.device||''},suchtext,werte,fotos,empfaenger:form.mailTo||'',mailVersand:!!form.mailTo&&!rep.mailed};
+  body.berichtHtml=reportHtml(form,cs,rep,werte,fotos,evalLogic(form,rep.values));
+  await post(S.settings.flowUrl,body);
+  if(form.mailTo)rep.mailed=true;
+  rep.synced=Date.now();save();
+}
+let syncing=false;
+async function syncAll(quiet){
+  if(syncing)return;
+  if(!S.settings.flowUrl){if(!quiet)toast('Erst in den Einstellungen die Flow-URL eintragen');return}
+  if(!navigator.onLine){if(!quiet)toast('Kein Netz – wird später gesendet');return}
+  const open=S.reports.filter(r=>r.status==='fertig'&&!r.synced);
+  if(!open.length){if(!quiet)toast('Alles gesendet');return}
+  syncing=true;let ok=0,bad=0,last='';
+  for(const r of open){try{await syncReport(r);ok++}catch(e){bad++;last=e.message||String(e)}}
+  syncing=false;
+  toast(bad?ok+' gesendet, '+bad+' fehlgeschlagen ('+last+')':ok+' Bericht(e) gesendet');
+  if(V.n==='home'||V.n==='case')render();
+}
+const openCount=()=>S.reports.filter(r=>r.status==='fertig'&&!r.synced).length;
+
+/* ====================== Vorgang aus SharePoint laden ====================== */
+const hid=s=>{let x=5381;for(const c of String(s))x=((x<<5)+x+c.charCodeAt(0))|0;return 'r'+(x>>>0).toString(36)};
+async function fetchCase(nr){
+  nr=String(nr||'').trim();if(!nr)return null;
+  if(!urlLook()){toast('Erst in den Einstellungen die Abfrage-URL eintragen');return null}
+  if(!navigator.onLine){toast('Kein Netz – Laden nur online möglich');return null}
+  let j;
+  try{j=await post(urlLook(),{typ:'abfrage',version:1,vorgangNr:nr})}catch(e){toast('Abfrage fehlgeschlagen: '+(e.message||e));return null}
+  if(!j||!Array.isArray(j.berichte)||!j.berichte.length){toast('Zu „'+nr+'“ wurde nichts gefunden');return null}
+  let cs=S.cases.find(c=>c.nr===nr);
+  if(!cs){cs={id:uid(),nr,titel:j.vorgangTitel||'',created:Date.now(),updated:Date.now()};S.cases.push(cs)}
+  else if(!cs.titel&&j.vorgangTitel)cs.titel=j.vorgangTitel;
+  let neu=0,upd=0,noForm=0;
+  for(const b of j.berichte){
+    if(!b||!b.berichtId)continue;
+    const form=S.forms.find(f=>f.id===b.formularId);
+    const t=Date.parse(b.geaendert)||Date.now();
+    const ex=S.reports.find(r=>r.id===b.berichtId);
+    if(ex&&(ex.status!=='fertig'||!ex.synced||ex.updated>=t))continue;
+    let w=b.werte;if(typeof w==='string'){try{w=JSON.parse(w)}catch(e){w={}}}
+    let fo=b.fotos;if(typeof fo==='string'){try{fo=JSON.parse(fo)}catch(e){fo={}}}
+    const values=Object.assign({},w||{});
+    let autor=b.bearbeiter&&typeof b.bearbeiter==='object'?Object.assign({},b.bearbeiter):null;
+    for(const k in (fo||{})){
+      const list=(fo[k]||[]).filter(p=>p&&(p.url||p.markiertUrl)).map(p=>{const u0=p.markiertUrl||p.url,gm=/drive\.google\.com\/file\/d\/([^/?#]+)/.exec(u0),u=gm?'gdrive:'+gm[1]:u0,id=hid(u);S.remote[id]=u;return {id,name:p.name||'datei',t}});
+      if(k==='_bearbeiter'){if(autor&&list[0])autor.sign=await signData(S.remote[list[0].id]);continue}
+      if(k.endsWith('_karte')){const bk=k.slice(0,-6);if(values[bk]&&typeof values[bk]==='object'&&list[0])values[bk]=Object.assign({},values[bk],{map:list[0]});continue}
+      const el=form&&form.elements.find(e=>e.key===k);
+      if(el&&el.type==='sign'){if(list[0])values[k]=await signData(S.remote[list[0].id]);continue}
+      if(el&&el.type==='scan'){values[k]=list[0]?{pages:[],pdf:list[0]}:'';continue}
+      if(el&&el.type==='meter'){values[k]=Object.assign({},values[k]&&typeof values[k]==='object'?values[k]:{},{files:list});continue}
+      values[k]=list;
+    }
+    const rep={id:b.berichtId,caseId:cs.id,formId:b.formularId,status:'fertig',created:Date.parse(b.erstellt)||t,updated:t,values,last:{},synced:Date.now(),up:{},mailed:true,
+      von:(autor&&autor.name)||b.geraet||'',autor};
+    if(form){for(const a of evalLogic(form,values).sets)rep.last[a.node]=a.branch}else noForm++;
+    if(ex){Object.assign(ex,rep);upd++}else{S.reports.push(rep);neu++}
+  }
+  cs.updated=Date.now();save();
+  toast(neu+' neu, '+upd+' aktualisiert'+(noForm?' – '+noForm+' ohne passendes Formular (Formulare importieren)':''));
+  return cs;
+}
+function loadCaseDialog(){
+  const inp=h('input',{placeholder:'Vorgangsnummer oder Straße / Ort'}),res=h('div',{style:{marginTop:'8px'}});
+  const open=async nr=>{const cs=await fetchCase(nr);if(cs){o.remove();go('case',{cid:cs.id})}};
+  async function search(){
+    const text=inp.value.trim();if(!text)return;
+    if(!urlLook()){toast('Erst in den Einstellungen die Abfrage-URL eintragen');return}
+    if(!navigator.onLine){toast('Kein Netz');return}
+    res.textContent='Suche …';
+    try{
+      const j=await post(urlLook(),{typ:'suche',version:1,text});
+      const t=(j&&j.treffer)||[];res.innerHTML='';
+      if(!t.length)res.append(h('p',{class:'mut'},'Nichts gefunden.'));
+      t.forEach(x=>res.append(h('div',{class:'card item',onclick:()=>open(x.vorgangNr)},h('div',{class:'grow'},h('b',{},x.vorgangNr),' ',x.vorgangTitel||'',x.info?h('div',{class:'mut'},x.info):null))));
+    }catch(e){res.innerHTML='';toast('Suche fehlgeschlagen: '+(e.message||e))}
+  }
+  const o=h('div',{class:'ov'},h('div',{class:'md'},h('h3',{style:{marginTop:0}},'Vorgang laden'),inp,
+    h('p',{class:'mut'},'Holt alle gesendeten Berichte aus SharePoint, auch von anderen Geräten und Kollegen.'),
+    h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>open(inp.value)},'Nummer laden'),h('button',{class:'btn',onclick:search},'Online suchen'),h('button',{class:'btn',onclick:()=>o.remove()},'Schließen')),res));
+  document.body.append(o);inp.focus();
+}
+
+/* ====================== Formulare und Listen vom Server ====================== */
+let DATA=(()=>{try{return JSON.parse(localStorage.getItem('sb_data')||'{}')}catch(e){return {}}})();
+const saveData=()=>{try{localStorage.setItem('sb_data',JSON.stringify(DATA))}catch(e){toast('Datenliste zu groß für den Speicher')}};
+function listNames(){const n=new Set();S.forms.forEach(f=>f.elements.forEach(e=>{if(e.type==='source'&&e.liste)n.add(e.liste)}));return [...n]}
+async function pullForms(quiet){
+  if(!urlLook()){if(!quiet)toast('Erst die Abfrage-URL in den Einstellungen eintragen');return 0}
+  if(!navigator.onLine){if(!quiet)toast('Kein Netz');return 0}
+  try{
+    const j=await post(urlLook(),{typ:'formulare',version:1});
+    const list=((j&&j.forms)||[]).map(x=>typeof x==='string'?JSON.parse(x):x).filter(Boolean);
+    const n=importForms({forms:list});
+    if(!quiet||n)toast(n+' Formular(e) aktualisiert');
+    if(n&&(V.n==='home'||V.n==='forms'))render();
+    return n;
+  }catch(e){if(!quiet)toast('Formulare laden fehlgeschlagen: '+(e.message||e));return 0}
+}
+async function publishForm(f){
+  if(!urlLook()){toast('Erst die Abfrage-URL in den Einstellungen eintragen');return}
+  try{
+    await post(urlLook(),{typ:'formular_speichern',version:1,formId:f.id,name:f.name,formVersion:f.version||0,formJson:JSON.stringify(f)});
+    toast('„'+f.name+'“ ist veröffentlicht – alle Geräte holen es sich beim nächsten Start');
+  }catch(e){toast('Veröffentlichen fehlgeschlagen: '+(e.message||e))}
+}
+async function pullList(name,quiet){
+  if(!urlLook()||!navigator.onLine)return false;
+  try{
+    const j=await post(urlLook(),{typ:'liste',version:1,liste:name});
+    DATA[name]={t:Date.now(),rows:(j&&(j.zeilen||j.rows))||[]};saveData();return true;
+  }catch(e){if(!quiet)toast('Liste „'+name+'“: '+(e.message||e));return false}
+}
+async function pullAllLists(quiet){
+  let n=0;for(const l of listNames())if(await pullList(l,quiet))n++;
+  if(!quiet)toast(n+' Liste(n) geladen');
+  return n;
+}
+function rueckHandler(){
+  try{
+    const hp=new URLSearchParams(location.hash.slice(1));
+    if(!hp.get('rueck'))return;
+    const rep=S.reports.find(r=>r.id===hp.get('bericht'));
+    if(rep){
+      const k=hp.get('feld'),old=rep.values[k]&&typeof rep.values[k]==='object'?rep.values[k]:{};
+      rep.values[k]=Object.assign({},old,{aktion:hp.get('aktion')||old.aktion||'',status:hp.get('status')||'ok',t:Date.now(),ergebnis:hp.get('text')||old.ergebnis||''});
+      rep.updated=Date.now();if(rep.status==='fertig')rep.synced=0;save();V={n:'report',rid:rep.id};
+    }
+    history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
+}
+
+/* ====================== Import / Export ====================== */
+function importForms(obj){
+  const list=obj.forms||(obj.elements?[obj]:[]);let n=0;
+  for(const f of list){
+    if(!f.id||!Array.isArray(f.elements))continue;
+    f.logic=f.logic||{nodes:[],edges:[]};
+    const i=S.forms.findIndex(x=>x.id===f.id);
+    if(i<0){S.forms.push(f);n++}
+    else if((f.version||0)>(S.forms[i].version||0)){S.forms[i]=f;n++}
+  }
+  save();return n;
+}
+async function loadDefUrl(quiet){
+  if(!S.settings.defUrl)return;
+  try{
+    const r=await fetch(S.settings.defUrl);if(!r.ok)throw new Error('HTTP '+r.status);
+    const n=importForms(await r.json());
+    if(!quiet||n)toast(n+' Formular(e) aktualisiert');
+    if(n&&(V.n==='forms'||V.n==='home'))render();
+  }catch(e){if(!quiet)toast('Laden fehlgeschlagen: '+e.message)}
+}
+const flat=v=>{
+  if(v==null)return '';
+  if(typeof v==='string')return v.startsWith('data:image')?'[Unterschrift]':v;
+  if(Array.isArray(v))return v.map(x=>x&&x.name?x.name:x).join(' | ');
+  if(typeof v==='object')return v.pages?'Scan, '+v.pages.length+' Seite(n)':v.lat!=null?v.lat+','+v.lon+(v.addr?' '+v.addr:''):JSON.stringify(v);
+  return String(v);
+};
+function csvAll(){
+  const keys=[];
+  S.forms.forEach(f=>f.elements.filter(e=>hasVal(e.type)).forEach(e=>{if(!keys.includes(e.key))keys.push(e.key)}));
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=S.reports.map(r=>{
+    const c=S.cases.find(x=>x.id===r.caseId)||{},f=S.forms.find(x=>x.id===r.formId)||{};
+    return [c.nr,c.titel,f.name,r.status,new Date(r.created).toISOString()].concat(keys.map(k=>flat(r.values[k])));
+  });
+  return '\ufeff'+[['Vorgang','Titel','Formular','Status','Erstellt'].concat(keys)].concat(rows).map(r=>r.map(q).join(';')).join('\r\n');
+}
+
+/* ====================== Router ====================== */
+let V={n:'home'};
+function go(n,p){V=Object.assign({n},p||{});render();window.scrollTo(0,0)}
+function profileView(){
+  const p=S.profile;
+  const T=(k,l,ph)=>h('div',{class:'pf'},h('label',{},l),h('input',{value:p[k]||'',placeholder:ph||'',oninput:e=>{p[k]=e.target.value;save()}}));
+  const pad=sigPad(p.sign,v=>{p.sign=v;save()});
+  return h('main',{},h('h2',{},'Mein Profil'),
+    h('p',{class:'mut'},'Name, Standort und Unterschrift erscheinen automatisch unter deinen Berichten und in der Historie. Das ist eine Angabe, keine Anmeldung.'),
+    h('div',{class:'card'},T('vorname','Vorname'),T('nachname','Nachname'),T('standort','Standort / Dienststelle'),T('adresse','Adresse','Straße Nr, PLZ Ort'),
+      h('div',{class:'pf'},h('label',{},'Unterschrift'),pad.node,h('button',{class:'btn s',onclick:()=>{pad.set('');p.sign='';save()}},'Löschen'))),
+    h('div',{class:'row end'},h('button',{class:'btn pri',onclick:()=>{save();go('home')}},'Fertig')));
+}
+function topbar(){
+  const nav=(n,t)=>h('button',{class:V.n===n?'on':'',onclick:()=>go(n)},t);
+  const c=openCount();
+  return h('header',{class:'top'},h('b',{},APP_MODE==='editor'?'Baukasten Editor':'Baukasten'),nav('home','Vorgänge'),(S.settings.userMode||APP_MODE==='nutzer')?null:nav('forms','Formulare'),nav('profile','Profil'),nav('settings','Einstellungen'),
+    h('button',{onclick:()=>syncAll(false)},'⇅ Senden',c?h('span',{class:'badge'},c):null));
+}
+function render(){
+  hooks=[];
+  if(APP_MODE==='nutzer'&&(V.n==='forms'||V.n==='designer'))V={n:'home'};
+  const app=$('#app');app.innerHTML='';
+  const views={profile:profileView,home:homeView,case:caseView,report:reportEdit,rview:reportView,forms:formsView,designer:designerView,settings:settingsView};
+  app.append(topbar(),(views[V.n]||homeView)());
+}
+
+/* ====================== Vorgänge ====================== */
+function caseParts(c){
+  const parts=[];
+  for(const r of S.reports.filter(r=>r.caseId===c.id)){
+    for(const v of Object.values(r.values)){
+      if(typeof v==='string'&&!v.startsWith('data:'))parts.push(v);
+      else if(v&&typeof v==='object'&&!Array.isArray(v)&&v.addr)parts.push(v.addr);
+      else if(Array.isArray(v)&&typeof v[0]==='string')parts.push(v.join(' '));
+    }
+  }
+  return parts.filter(Boolean);
+}
+async function startFormDialog(f){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const nr=h('input',{value:'V-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(S.cases.length+1)}),ti=h('input',{placeholder:'z. B. Straße / Auftrag'});
+  if(!await modal(f.name,h('div',{},h('label',{},'Vorgangsnummer'),nr,h('label',{},'Titel (Straße / Auftrag)'),ti),[['Abbrechen',false],['Starten',true,'pri']]))return;
+  const c={id:uid(),nr:nr.value.trim()||uid(),titel:ti.value.trim(),created:Date.now(),updated:Date.now()};
+  S.cases.push(c);save();go('report',{rid:newReport(c.id,f.id,'',false).id});
+}
+function homeView(){
+  const list=h('div'),q=h('input',{placeholder:'Suchen: Nummer, Straße, Ort, Zählernummer …'});
+  const draw=()=>{
+    list.innerHTML='';
+    const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const rows=[];
+    for(const c of S.cases){
+      const parts=caseParts(c),hay=[c.nr,c.titel].concat(parts).join(' \n ').toLowerCase();
+      if(words.every(w=>hay.includes(w)))rows.push({c,hit:words.length?parts.find(p=>p.toLowerCase().includes(words[0])):''});
+    }
+    rows.sort((a,b)=>b.c.updated-a.c.updated);
+    if(!rows.length)list.append(h('p',{class:'mut'},words.length?'Lokal nichts gefunden – „Vorgang laden“ sucht online.':'Noch keine Vorgänge.'));
+    for(const {c,hit} of rows){
+      const rs=S.reports.filter(r=>r.caseId===c.id),open=rs.filter(r=>r.status==='fertig'&&!r.synced).length;
+      list.append(h('div',{class:'card item',onclick:()=>go('case',{cid:c.id})},
+        h('span',{class:'av'},h('span',{},(c.titel||c.nr||'?').trim().charAt(0).toUpperCase())),
+        h('div',{class:'grow'},h('b',{},c.nr),' ',c.titel,h('div',{class:'mut'},rs.length+' Bericht(e) · '+fmtD(c.updated)),hit?h('div',{class:'mut'},'… '+String(hit).slice(0,80)):null),
+        open?h('span',{class:'chip warn'},open+' ungesendet'):null));
+    }
+  };
+  q.addEventListener('input',draw);draw();
+  const tiles=h('div',{class:'tiles'},S.forms.map(f=>h('button',{type:'button',class:'tile',onclick:()=>startFormDialog(f)},h('span',{class:'rg'},h('span',{class:'ri'},'+')),h('span',{class:'rl'},f.name.replace(/^Beispiel: /,'')))));
+  return h('main',{},
+    S.forms.length?h('div',{},h('h2',{style:{marginBottom:'2px'}},'Neuer Bericht'),tiles):h('p',{class:'mut'},APP_MODE==='editor'?'Noch kein Formular – im Menü Formulare anlegen.':'Noch keine Formulare – Einstellungen: Abfrage-URL eintragen und „Formulare aktualisieren“.'),
+    h('div',{class:'row'},h('h2',{class:'grow'},'Vorgänge'),h('button',{class:'btn',onclick:loadCaseDialog},'⇩ Vorgang laden'),h('button',{class:'btn pri',onclick:newCaseDialog},'+ Neuer Vorgang')),
+    q,list,
+    h('div',{class:'row',style:{marginTop:'14px'}},h('button',{class:'btn s',onclick:()=>download('berichte.csv',csvAll(),'text/csv')},'Alle Berichte als CSV')));
+}
+async function newCaseDialog(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const nr=h('input',{value:'V-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+p(S.cases.length+1)}),ti=h('input',{placeholder:'z. B. Straße / Auftrag'});
+  const ok=await modal('Neuer Vorgang',h('div',{},h('label',{},'Vorgangsnummer'),nr,h('label',{},'Titel'),ti),[['Abbrechen',false],['Anlegen',true,'pri']]);
+  if(!ok)return;
+  const c={id:uid(),nr:nr.value.trim()||uid(),titel:ti.value.trim(),created:Date.now(),updated:Date.now()};
+  S.cases.push(c);save();go('case',{cid:c.id});
+}
+function newReport(caseId,formId,fromId,withPhotos){
+  const form=S.forms.find(f=>f.id===formId);
+  const rep={id:uid(),caseId,formId,status:'entwurf',created:Date.now(),updated:Date.now(),values:{},last:{},synced:0,up:{}};
+  const src=fromId&&S.reports.find(r=>r.id===fromId);
+  for(const el of form.elements.filter(e=>hasVal(e.type)&&e.type!=='calc')){
+    if(src&&el.key in src.values&&el.type!=='sign'){
+      if(el.type==='photo'&&!withPhotos)continue;
+      rep.values[el.key]=JSON.parse(JSON.stringify(src.values[el.key]));
+    }else{const d=defVal(el);if(d!==''&&d!=null)rep.values[el.key]=d}
+  }
+  for(const el of form.elements.filter(e=>e.type==='sign'&&e.autosign!==false)){if(S.profile.sign)rep.values[el.key]=S.profile.sign}
+  rep.von=myName()||S.settings.device||'';
+  S.reports.push(rep);save();return rep;
+}
+async function newReportDialog(cs){
+  if(!S.forms.length){toast(APP_MODE==='editor'?'Erst ein Formular anlegen (Menü Formulare)':'Noch keine Formulare – Einstellungen: Abfrage-URL eintragen, dann „Formulare aktualisieren“');return}
+  const fs=sel(S.forms.map(f=>[f.id,f.name]),S.forms[0].id);
+  const prev=S.reports.filter(r=>r.caseId===cs.id).sort((a,b)=>b.updated-a.updated);
+  const fname=id=>(S.forms.find(f=>f.id===id)||{name:'?'}).name;
+  const ps=sel([['','– leer starten –']].concat(prev.map(r=>[r.id,fname(r.formId)+' vom '+fmtD(r.created)])),prev[0]?prev[0].id:'');
+  const ph=h('input',{type:'checkbox',checked:true});
+  const ok=await modal('Neuer Bericht',h('div',{},h('label',{},'Formular'),fs,h('label',{},'Daten übernehmen aus'),ps,h('label',{class:'ck'},ph,'Fotos mitnehmen (werden nur verknüpft)')),[['Abbrechen',false],['Anlegen',true,'pri']]);
+  if(!ok)return;
+  go('report',{rid:newReport(cs.id,fs.value,ps.value,ph.checked).id});
+}
+function caseView(){
+  const cs=S.cases.find(c=>c.id===V.cid);if(!cs){go('home');return h('main')}
+  const touch=()=>{cs.updated=Date.now();save()};
+  const rs=S.reports.filter(r=>r.caseId===cs.id).sort((a,b)=>b.created-a.created);
+  const fname=id=>(S.forms.find(f=>f.id===id)||{name:'(Formular fehlt)'}).name;
+  return h('main',{},
+    h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>go('home')},'← Vorgänge'),h('span',{class:'grow'}),
+      h('button',{class:'btn s',onclick:async()=>{if(await fetchCase(cs.nr))render()}},'⇩ Aktualisieren'),
+      h('button',{class:'btn s danger',onclick:()=>{
+        if(!confirm('Vorgang mit allen Berichten löschen?'))return;
+        const ids=rs.map(r=>r.id);S.reports=S.reports.filter(r=>!ids.includes(r.id));S.cases=S.cases.filter(c=>c!==cs);
+        save();rs.forEach(r=>Object.values(r.values).forEach(v=>Array.isArray(v)&&v.forEach(p=>p&&p.id&&dropPhoto(p.id))));go('home');
+      }},'Vorgang löschen')),
+    h('div',{class:'card'},h('div',{class:'row'},h('div',{class:'grow'},h('label',{class:'mut'},'Nummer'),h('input',{value:cs.nr,oninput:e=>{cs.nr=e.target.value;touch()}})),
+      h('div',{class:'grow'},h('label',{class:'mut'},'Titel'),h('input',{value:cs.titel,oninput:e=>{cs.titel=e.target.value;touch()}})))),
+    h('div',{class:'row'},h('h3',{class:'grow'},'Berichte'),h('button',{class:'btn pri',onclick:()=>newReportDialog(cs)},'+ Neuer Bericht')),
+    rs.length?rs.map(r=>h('div',{class:'card item',onclick:()=>go(r.status==='fertig'?'rview':'report',{rid:r.id})},
+      h('div',{class:'grow'},h('b',{},fname(r.formId)),h('div',{class:'mut'},fmtD(r.created)+(r.von&&r.von!==(myName()||S.settings.device)?' · von '+r.von:''))),
+      h('span',{class:'chip '+(r.status==='fertig'?'ok':'')},r.status==='fertig'?'fertig':'Entwurf'),
+      r.status==='fertig'?h('span',{class:'chip '+(r.synced?'ok':'warn')},r.synced?'gesendet':'ungesendet'):null,
+      h('button',{class:'btn s',onclick:e=>{e.stopPropagation();go('report',{rid:r.id})}},'Bearbeiten'),
+      h('button',{class:'btn s danger',onclick:e=>{
+        e.stopPropagation();if(!confirm('Bericht löschen?'))return;
+        S.reports=S.reports.filter(x=>x!==r);save();Object.values(r.values).forEach(v=>Array.isArray(v)&&v.forEach(p=>p&&p.id&&dropPhoto(p.id)));render();
+      }},'✕'))):h('p',{class:'mut'},'Noch kein Bericht in diesem Vorgang.'));
+}
+function reportEdit(){
+  const rep=S.reports.find(r=>r.id===V.rid),form=rep&&S.forms.find(f=>f.id===rep.formId),cs=rep&&S.cases.find(c=>c.id===rep.caseId);
+  if(!rep||!form||!cs){go('home');return h('main')}
+  let t;
+  const onSave=()=>{rep.updated=Date.now();cs.updated=rep.updated;if(rep.status==='fertig')rep.synced=0;clearTimeout(t);t=setTimeout(save,300)};
+  const done=()=>{rep.status='fertig';rep.updated=Date.now();rep.synced=0;rep.autor=authorSnap();save();go('case',{cid:cs.id});syncAll(true)};
+  const run=formRunner(form,rep,onSave,{onFinish:done,onLeave:()=>{save();go('case',{cid:cs.id})}});
+  return h('main',{},
+    h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>{save();go('case',{cid:cs.id})}},'← '+cs.nr),h('span',{class:'mut grow'},cs.titel),
+      h('span',{class:'chip'},rep.status==='fertig'?'fertig':'Entwurf')),
+    h('h2',{},form.name),run.rings,run.msgs,run.node,run.nav);
+}
+function autorBlock(rep){
+  const a=rep.autor;if(!a)return null;
+  return h('div',{class:'autor'},h('div',{class:'mut'},'Bearbeiter'),h('b',{},a.name||''),a.standort?h('div',{},a.standort):null,a.adresse?h('div',{},a.adresse):null,
+    h('div',{class:'mut'},fmtD(rep.updated)),a.sign?h('img',{src:a.sign,class:'sigv'}):null);
+}
+function disp(el,v){
+  if(el.type==='photo'){
+    const l=v||[];if(!l.length)return '–';
+    const g=h('div',{class:'thumbs'});
+    l.forEach((p,i)=>{const im=h('img',{class:'th'});im.onclick=()=>openLB(l,i);photoDisplay(p).then(u=>{if(u)im.src=u});g.append(im)});
+    return g;
+  }
+  if(el.type==='sign')return v?h('img',{src:v,class:'sigv'}):'–';
+  if(el.type==='geo'){
+    if(!v)return '–';
+    const box=h('div',{},v.lat.toFixed(5)+', '+v.lon.toFixed(5)+' (±'+Math.round(v.acc||0)+' m)'+(v.addr?' – '+v.addr:'')+' ',
+      h('a',{href:'https://www.openstreetmap.org/?mlat='+v.lat+'&mlon='+v.lon+'#map=18/'+v.lat+'/'+v.lon,target:'_blank',rel:'noopener'},'Karte'));
+    if(v.map){const im=h('img',{class:'th',style:{width:'170px',height:'170px'}});photoDisplay(v.map).then(u=>{if(u)im.src=u});im.onclick=()=>openLB([v.map],0);box.append(h('div',{class:'thumbs'},im))}
+    return box;
+  }
+  if(el.type==='meter'){
+    if(!v||(!v.aktion&&!(v.files||[]).length))return '–';
+    return h('div',{},[v.aktion,v.status,v.dev].filter(Boolean).join(' · ')+(v.t?' ('+fmtD(v.t)+')':''),
+      v.ergebnis?h('pre',{style:{whiteSpace:'pre-wrap',margin:'4px 0'}},v.ergebnis):null,
+      (v.files||[]).map(f=>S.remote[f.id]?h('div',{},h('a',{href:realUrl(S.remote[f.id]),target:'_blank',rel:'noopener'},f.name)):h('div',{},'📎 '+f.name)));
+  }
+  if(el.type==='scan'){
+    if(!v||!v.pdf)return '–';
+    return h('div',{},(v.pages&&v.pages.length?v.pages.length+' Seite(n) · ':'Scan · '),h('button',{type:'button',class:'btn s',onclick:()=>openPdf(v.pdf.id)},'PDF öffnen'));
+  }
+  if(el.type==='yesno')return v==='ja'?'Ja':v==='nein'?'Nein':'–';
+  if(Array.isArray(v))return v.join(', ')||'–';
+  if(isEmpty(v))return '–';
+  return String(v)+((el.type==='number'||el.type==='calc')&&el.unit?' '+el.unit:'');
+}
+function reportView(){
+  const rep=S.reports.find(r=>r.id===V.rid),form=rep&&S.forms.find(f=>f.id===rep.formId),cs=rep&&S.cases.find(c=>c.id===rep.caseId);
+  if(!rep||!form||!cs){go('home');return h('main')}
+  const rt=evalLogic(form,rep.values),rows=[];
+  for(const el of form.elements){
+    if(rt.hidden[el.key])continue;
+    if(el.type==='heading'||el.type==='section'){rows.push(h('h3',{},el.label));continue}
+    if(!hasVal(el.type))continue;
+    rows.push(h('div',{class:'vr'},h('div',{class:'vl'},el.label),h('div',{},disp(el,rep.values[el.key]))));
+  }
+  return h('main',{},
+    h('div',{class:'row noprint'},h('button',{class:'btn s',onclick:()=>go('case',{cid:cs.id})},'← '+cs.nr),h('span',{class:'grow'}),
+      h('button',{class:'btn s',onclick:()=>go('report',{rid:rep.id})},'Bearbeiten'),h('button',{class:'btn s pri',onclick:()=>window.print()},'Drucken / als PDF')),
+    h('div',{class:'card'},h('h2',{style:{marginTop:0}},form.name),h('div',{class:'mut'},'Vorgang '+cs.nr+' · '+cs.titel+' · '+fmtD(rep.created)),h('div',{},rows),autorBlock(rep)));
+}
+
+/* ====================== Formulare & Designer ====================== */
+function formsView(){
+  const file=h('input',{type:'file',accept:'.json,application/json',hidden:true});
+  file.addEventListener('change',async()=>{
+    try{const n=importForms(JSON.parse(await file.files[0].text()));toast(n+' Formular(e) importiert');render()}catch(e){toast('Datei nicht lesbar')}
+  });
+  return h('main',{},
+    h('div',{class:'row'},h('h2',{class:'grow'},'Formulare'),
+      h('button',{class:'btn',onclick:()=>file.click()},'Importieren'),file,
+      h('button',{class:'btn',onclick:()=>loadDefUrl(false)},'Von URL laden'),
+      h('button',{class:'btn',onclick:()=>pullForms(false)},'Vom Flow holen'),
+      h('button',{class:'btn pri',onclick:async()=>{
+        const n=h('input',{placeholder:'Name des Formulars'});
+        if(!await modal('Neues Formular',n,[['Abbrechen',false],['Anlegen',true,'pri']]))return;
+        const f={id:uid(),name:n.value.trim()||'Neues Formular',version:Date.now(),elements:[],logic:{nodes:[],edges:[]}};
+        S.forms.push(f);save();go('designer',{fid:f.id,tab:'felder'});
+      }},'+ Neues Formular')),
+    S.forms.length?S.forms.map(f=>h('div',{class:'card'},h('div',{class:'row'},
+      h('div',{class:'grow'},h('b',{},f.name),h('div',{class:'mut'},f.elements.length+' Felder · '+f.logic.nodes.length+' Logik-Blöcke')),
+      h('button',{class:'btn s pri',onclick:()=>go('designer',{fid:f.id,tab:'felder'})},'Öffnen'),
+      h('button',{class:'btn s',onclick:()=>{const c=JSON.parse(JSON.stringify(f));c.id=uid();c.name+=' (Kopie)';c.version=Date.now();S.forms.push(c);save();render()}},'Duplizieren'),
+      h('button',{class:'btn s pri',onclick:()=>publishForm(f)},'Veröffentlichen'),
+      h('button',{class:'btn s',onclick:()=>download(slug(f.name)+'.json',JSON.stringify({forms:[f]},null,1),'application/json')},'Export'),
+      h('button',{class:'btn s',onclick:async()=>{
+        const j=JSON.stringify({forms:[f]});const link=location.href.split('#')[0]+'#def='+btoa(unescape(encodeURIComponent(j)));
+        try{await navigator.clipboard.writeText(link);toast(link.length>8000?'Link kopiert (sehr lang – besser Export-Datei nutzen)':'Teilen-Link kopiert')}catch(e){prompt('Link kopieren:',link)}
+      }},'Link'),
+      h('button',{class:'btn s danger',onclick:()=>{if(confirm('Formular löschen? Vorhandene Berichte bleiben, lassen sich aber nicht mehr öffnen.')){S.forms=S.forms.filter(x=>x!==f);save();render()}}},'✕')))):h('p',{class:'mut'},'Noch kein Formular.'));
+}
+let D={sel:null};
+function designerView(){
+  const form=S.forms.find(f=>f.id===V.fid);if(!form){go('forms');return h('main')}
+  const tab=V.tab||'felder';
+  const touch=()=>{form.version=Date.now();save()};
+  const tabs=h('div',{class:'row'},h('button',{class:'btn s',onclick:()=>go('forms')},'← Formulare'),
+    h('input',{value:form.name,style:{maxWidth:'260px'},oninput:e=>{form.name=e.target.value;touch()}}),
+    [['felder','Felder'],['logik','Logik'],['vorschau','Vorschau']].map(([t,n])=>h('button',{class:'btn s'+(tab===t?' pri':''),onclick:()=>{save();go('designer',{fid:form.id,tab:t})}},n)));
+  const body=tab==='felder'?fieldsTab(form,touch):tab==='logik'?logicTab(form,touch):previewTab(form);
+  return h('main',{},tabs,body);
+}
+function fieldsTab(form,touch){
+  const els=form.elements,list=h('div',{class:'list'}),pp=h('div',{class:'card'});
+  const mv=(i,d)=>{const j=i+d;if(j<0||j>=els.length)return;[els[i],els[j]]=[els[j],els[i]];touch();redrawList()};
+  function redrawList(){
+    list.innerHTML='';
+    els.forEach((el,i)=>list.append(h('div',{class:'li'+(D.sel===el.id?' sel':'')+(el.type==='section'?' sec':''),onclick:()=>{D.sel=el.id;redrawList();redrawProps()}},
+      h('div',{class:'grow'},h('b',{},el.label||'(ohne Name)'),h('div',{class:'mut'},TYPES[el.type][0]+' · '+el.key+(el.required?' · Pflicht':'')+(el.hidden?' · anfangs aus':''))),
+      h('button',{class:'btn s',title:'nach oben',onclick:e=>{e.stopPropagation();mv(i,-1)}},'↑'),
+      h('button',{class:'btn s',title:'nach unten',onclick:e=>{e.stopPropagation();mv(i,1)}},'↓'),
+      h('button',{class:'btn s',title:'duplizieren',onclick:e=>{e.stopPropagation();const c=JSON.parse(JSON.stringify(el));c.id=uid();c.key=uniqueKey(form,el.key,null);c.label+=' (Kopie)';els.splice(i+1,0,c);touch();redrawList()}},'⧉'),
+      h('button',{class:'btn s danger',onclick:e=>{e.stopPropagation();if(!confirm('Feld löschen?'))return;els.splice(i,1);if(D.sel===el.id)D.sel=null;touch();redrawList();redrawProps()}},'✕'))));
+    if(!els.length)list.append(h('p',{class:'mut'},'Noch leer – links Bausteine hinzufügen.'));
+  }
+  function redrawProps(){
+    pp.innerHTML='';const el=els.find(e=>e.id===D.sel);
+    if(!el){pp.append(h('p',{class:'mut'},'Feld antippen, um es zu bearbeiten.'));return}
+    pp.append(propsOf(el,form,touch,redrawList));
+  }
+  const pal=h('div',{class:'card pal'},h('b',{},'Bausteine'),...Object.keys(TYPES).map(t=>h('button',{class:'btn s',onclick:()=>{
+    const el=newEl(form,t);const at=els.findIndex(e=>e.id===D.sel);
+    if(at>=0)els.splice(at+1,0,el);else els.push(el);
+    D.sel=el.id;touch();redrawList();redrawProps();
+  }},'+ '+TYPES[t][0])));
+  redrawList();redrawProps();
+  const mail=h('div',{class:'card'},h('div',{class:'pf',style:{margin:0}},h('label',{},'Feste E-Mail-Empfänger beim Abschließen (mehrere mit Komma)'),
+    h('input',{value:form.mailTo||'',placeholder:'name@firma.de, chef@firma.de',oninput:e=>{form.mailTo=e.target.value.trim();touch()}}),
+    h('div',{class:'mut'},'Der Versand läuft über den Flow für Berichte (siehe Anleitung).')));
+  return h('div',{},mail,h('div',{class:'dz'},pal,list,pp));
+}
+function propsOf(el,form,touch,redrawList){
+  const up=(k,v)=>{el[k]=v;touch();redrawList()};
+  const F=(lbl,inp,hint)=>h('div',{class:'pf'},h('label',{},lbl),inp,hint?h('div',{class:'mut'},hint):null);
+  const T=(k,ph)=>h('input',{value:el[k]==null?'':el[k],placeholder:ph||'',oninput:e=>up(k,e.target.value)});
+  const C=(k,txt)=>h('label',{class:'ck'},h('input',{type:'checkbox',checked:el[k],onchange:e=>up(k,e.target.checked)}),txt);
+  const t=el.type,out=[h('h3',{style:{marginTop:0}},TYPES[t][0])];
+  out.push(F(t==='heading'||t==='info'?'Text':'Beschriftung',T('label')));
+  out.push(F('Name (intern, für Logik & Formeln)',h('input',{value:el.key,onchange:e=>{
+    const nk=uniqueKey(form,slug(e.target.value),el),old=el.key;
+    if(nk!==old){renameKey(form,old,nk);el.key=nk;touch();redrawList()}
+    e.target.value=el.key;
+  }}),'Gleicher Name in mehreren Formularen = Daten werden beim Vorbefüllen übernommen.'));
+  if(hasVal(t)&&t!=='calc'){out.push(C('required','Pflichtfeld'))}
+  if(t!=='section')out.push(C('hidden','Anfangs ausgeblendet (per Logik einblendbar)'));
+  else out.push(h('p',{class:'mut'},'Alle Felder darunter gehören zu diesem Abschnitt, bis zum nächsten. Im Formular erscheint oben ein Kreis pro Abschnitt, grün sobald vollständig. Unten gibt es Zurück/Weiter.'));
+  if(hasVal(t))out.push(F('Hilfetext',T('help')));
+  if(t==='text'||t==='area'){
+    out.push(F('Standardwert',T('def')),F('Mindestlänge',T('lenMin')),F('Höchstlänge',T('lenMax')),F('Muster (Regex, optional)',T('pattern'),'z. B. [0-9]{10} für genau 10 Ziffern'));
+  }
+  if(t==='number')out.push(F('Einheit',T('unit','z. B. V')),F('Minimum',T('min')),F('Maximum',T('max')),F('Standardwert',T('def')));
+  if(t==='date')out.push(F('Standardwert',T('def'),'{heute} = aktuelles Datum'));
+  if(t==='time')out.push(F('Standardwert',T('def'),'{jetzt} = aktuelle Uhrzeit'));
+  if(t==='select'||t==='multi')out.push(F('Optionen (eine pro Zeile)',h('textarea',{rows:5,value:el.opts||'',oninput:e=>up('opts',e.target.value)})));
+  if(t==='select')out.push(F('Standardwert',T('def')));
+  if(t==='yesno')out.push(F('Standardwert',sel([['','–'],['ja','Ja'],['nein','Nein']],el.def,v=>up('def',v))));
+  if(t==='photo')out.push(F('Maximale Anzahl Fotos',T('maxPhotos')),h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.series!==false,onchange:e=>up('series',e.target.checked)}),'Fotoserie: Kamera bleibt offen, Foto um Foto'));
+  if(t==='scan')out.push(F('Maximale Seitenzahl',T('maxPhotos')),F('Voreinstellung',sel([['farbe','Farbe'],['grau','Grau + Kontrast'],['sw','Schwarzweiß']],el.def||'grau',v=>up('def',v)),'Schwarzweiß macht Schatten und Hintergrund weg und wirkt wie ein Kopierer.'),
+    h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.series!==false,onchange:e=>up('series',e.target.checked)}),'Kamera bleibt offen, Seite um Seite'));
+  if(t==='source')out.push(F('Name der SharePoint-Liste',T('liste','z. B. Kunden'),'Der Flow „liste“ muss diese Liste kennen (siehe Anleitung).'),F('Spalte für die Anzeige',T('spalte','z. B. Name')),F('Zusatzspalte in der Trefferliste (optional)',T('info','z. B. Ort')),
+    F('Andere Felder füllen (je Zeile Spalte=feldname)',h('textarea',{rows:4,value:el.ziele||'',placeholder:'Strasse=strasse\nOrt=ort',oninput:e=>up('ziele',e.target.value)}),'Links der Spaltenname der Liste, rechts der interne Name des Felds.'));
+  if(t==='meter')out.push(F('Adresse deiner Zählerauslese-App (optional)',T('appUrl','https://…/zaehlerauslesung.html'),'Dann erscheint „Auslese-App öffnen“. Die App bekommt aktion, vorgang, bericht, feld und rueck als Parameter und kommt zurück mit #rueck=1&bericht=…&feld=…&aktion=…&status=ok&text=…'));
+  if(t==='sign')out.push(h('label',{class:'ck'},h('input',{type:'checkbox',checked:el.autosign!==false,onchange:e=>up('autosign',e.target.checked)}),'Gespeicherte Profil-Unterschrift automatisch einsetzen'));
+  if(t==='meter')out.push(F('Aktionen (eine pro Zeile, leer = Standard)',h('textarea',{rows:5,value:el.opts||'',placeholder:'Zählerstand lesen\nLastgang lesen\nVerrechnungsdaten lesen\nUhrzeit stellen',oninput:e=>up('opts',e.target.value)})),
+    F('Hersteller / Treiber',sel([['','automatisch'],['L+G','L+G'],['EMH','EMH'],['Elster','Elster'],['Metcom','Metcom']],el.hersteller,v=>up('hersteller',v)),'Die Treiber für das Sprechen mit dem Zähler (IEC 62056-21) sind noch nicht eingebaut. Bis dahin lässt sich die Ergebnisdatei anhängen.'));
+  if(t==='barcode')out.push(F('Code-Art',sel(CODE_TYPES,el.codeType,v=>up('codeType',v))),F('Länge mindestens',T('lenMin')),F('Länge höchstens',T('lenMax'),'Gleiche Zahl bei beiden = feste Länge, z. B. 12'));
+  if(t==='geo'){
+    const txt=[['','– nicht befüllen –']].concat(form.elements.filter(e=>e.type==='text'||e.type==='area').map(e=>[e.key,e.label]));
+    out.push(h('p',{class:'mut'},'Adresse in diese Textfelder schreiben:'),F('Straße',sel(txt,el.tStrasse,v=>up('tStrasse',v))),F('Hausnummer',sel(txt,el.tHnr,v=>up('tHnr',v))),F('PLZ',sel(txt,el.tPlz,v=>up('tPlz',v))),F('Ort',sel(txt,el.tOrt,v=>up('tOrt',v))),F('Komplette Adresse',sel(txt,el.tText,v=>up('tText',v))));
+  }
+  if(t==='calc')out.push(F('Formel',h('textarea',{rows:3,value:el.formula||'',oninput:e=>up('formula',e.target.value)}),'Felder in {geschweiften Klammern}, z. B. round({u}*{i},1). Erlaubt: + - * / ( ), round, min, max, abs, sqrt, pow, floor, ceil.'),F('Nachkommastellen',T('dec')),F('Einheit',T('unit')));
+  return h('div',{},out);
+}
+function previewTab(form){
+  const rep={id:'preview',values:{},last:{}};
+  for(const el of form.elements.filter(e=>hasVal(e.type)&&e.type!=='calc')){const d=defVal(el);if(d)rep.values[el.key]=d}
+  const run=formRunner(form,rep,null,{finishLabel:'Prüfen',onFinish:()=>toast('Alles in Ordnung')});
+  return h('div',{},h('p',{class:'mut'},'Testmodus: nichts wird als Bericht gespeichert. Logik, Berechnungen und Abschnitte laufen wie im echten Formular.'),run.rings,run.msgs,run.node,run.nav);
+}
+
+/* ====================== Grafischer Logik-Editor ====================== */
+const OPS=[['=','ist gleich'],['≠','ist ungleich'],['>','größer als'],['<','kleiner als'],['≥','mindestens'],['≤','höchstens'],['enthält','enthält'],['leer','ist leer'],['nichtleer','ist ausgefüllt']];
+const ACTS=[['none','– nichts –'],['show','Feld anzeigen'],['hide','Feld ausblenden'],['require','Feld wird Pflicht'],['optional','Feld wird optional'],['set','Wert setzen'],['msg','Meldung anzeigen'],['lock','Feld sperren']];
+function logicTab(form,touch){
+  const L=form.logic||(form.logic={nodes:[],edges:[]});
+  const valEls=form.elements.filter(e=>hasVal(e.type)),allEls=form.elements.filter(e=>e.type!=='info');
+  let pending=null;
+  const inner=h('div',{class:'lgin'}),svg=document.createElementNS(NS,'svg'),ports={};
+  svg.setAttribute('class','lgsvg');
+  const wrap=h('div',{class:'lgwrap'},inner);
+  const pos=el=>{const r=el.getBoundingClientRect(),b=inner.getBoundingClientRect();return {x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2}};
+  const persist=()=>touch();
+  function drawEdges(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    for(const e of L.edges){
+      const a=ports[e.from+':out'],b=ports[e.to+':in'];if(!a||!b)continue;
+      const p=pos(a),q=pos(b),path=document.createElementNS(NS,'path');
+      path.setAttribute('d','M'+p.x+' '+p.y+' C'+(p.x+70)+' '+p.y+','+(q.x-70)+' '+q.y+','+q.x+' '+q.y);
+      path.setAttribute('class','edge');
+      path.addEventListener('click',()=>{if(confirm('Verbindung löschen?')){L.edges=L.edges.filter(x=>x!==e);persist();drawEdges()}});
+      svg.append(path);
+    }
+  }
+  function connect(from,to){
+    if(from===to)return;
+    const tn=L.nodes.find(n=>n.id===to);
+    if(tn.type==='action'||tn.type==='not')L.edges=L.edges.filter(e=>e.to!==to);
+    if(L.edges.some(e=>e.from===from&&e.to===to))return;
+    L.edges.push({id:uid(),from,to});persist();
+  }
+  function delNode(id){L.nodes=L.nodes.filter(n=>n.id!==id);L.edges=L.edges.filter(e=>e.from!==id&&e.to!==id);persist();draw()}
+  function actRow(label,a){
+    const row=h('div',{class:'ar'},h('b',{},label),sel(ACTS,a.t,v=>{a.t=v;persist();draw()}));
+    if(a.t!=='none'&&a.t!=='msg'){
+      const pool=(a.t==='show'||a.t==='hide')?allEls:valEls;
+      row.append(sel([['','– Feld –']].concat(pool.map(f=>[f.key,f.label])),a.target,v=>{a.target=v;persist()}));
+    }
+    if(a.t==='set'||a.t==='msg')row.append(h('input',{placeholder:a.t==='msg'?'Meldungstext':'Wert',value:a.val||'',oninput:e=>{a.val=e.target.value;persist()}}));
+    return row;
+  }
+  function nodeView(n){
+    const titles={cond:'WENN',and:'UND',or:'ODER',not:'NICHT',action:'DANN / SONST'};
+    const el=h('div',{class:'node n-'+n.type,style:{left:n.x+'px',top:n.y+'px'}});
+    const head=h('div',{class:'nh'},titles[n.type],h('button',{class:'x',title:'Block löschen',onclick:()=>delNode(n.id)},'✕'));
+    head.addEventListener('pointerdown',e=>{
+      if(e.target.tagName==='BUTTON')return;
+      const sx=e.clientX,sy=e.clientY,ox=n.x,oy=n.y;head.setPointerCapture(e.pointerId);
+      const mv=ev=>{n.x=Math.max(0,ox+ev.clientX-sx);n.y=Math.max(0,oy+ev.clientY-sy);el.style.left=n.x+'px';el.style.top=n.y+'px';drawEdges()};
+      const up=()=>{head.removeEventListener('pointermove',mv);head.removeEventListener('pointerup',up);persist()};
+      head.addEventListener('pointermove',mv);head.addEventListener('pointerup',up);
+    });
+    const body=h('div',{class:'nb'});
+    if(n.type==='cond'){
+      const fe=valEls.find(f=>f.key===n.f.field);
+      body.append(sel([['','– Feld –']].concat(valEls.map(f=>[f.key,f.label])),n.f.field,v=>{n.f.field=v;n.f.val='';persist();draw()}),
+        sel(OPS,n.f.op,v=>{n.f.op=v;persist();draw()}));
+      if(n.f.op!=='leer'&&n.f.op!=='nichtleer'){
+        if(fe&&(fe.type==='select'||fe.type==='multi'))body.append(sel([['','–']].concat(optList(fe).map(o=>[o,o])),n.f.val,v=>{n.f.val=v;persist()}));
+        else if(fe&&fe.type==='yesno')body.append(sel([['ja','Ja'],['nein','Nein']],n.f.val||'ja',v=>{n.f.val=v;persist()}));
+        else body.append(h('input',{placeholder:'Wert',value:n.f.val||'',oninput:e=>{n.f.val=e.target.value;persist()}}));
+      }
+    }else if(n.type==='action'){
+      body.append(actRow('Dann:',n.thenA),actRow('Sonst:',n.elseA));
+    }else{
+      body.append(h('div',{class:'mut'},n.type==='and'?'Wahr, wenn ALLE verbundenen Blöcke wahr sind.':n.type==='or'?'Wahr, wenn MINDESTENS EIN verbundener Block wahr ist.':'Dreht das Ergebnis um.'));
+    }
+    el.append(head,body);
+    if(n.type!=='cond'){
+      const p=h('span',{class:'port in',title:'Eingang'});
+      p.addEventListener('click',e=>{e.stopPropagation();if(pending&&pending!==n.id){connect(pending,n.id);pending=null;draw()}});
+      ports[n.id+':in']=p;el.append(p);
+    }
+    if(n.type!=='action'){
+      const p=h('span',{class:'port out'+(pending===n.id?' act':''),title:'Ausgang'});
+      p.addEventListener('click',e=>{e.stopPropagation();pending=(pending===n.id?null:n.id);draw()});
+      ports[n.id+':out']=p;el.append(p);
+    }
+    return el;
+  }
+  function draw(){
+    for(const k in ports)delete ports[k];
+    inner.innerHTML='';inner.append(svg);
+    L.nodes.forEach(n=>inner.append(nodeView(n)));
+    requestAnimationFrame(drawEdges);
+  }
+  const addNode=t=>{
+    const i=L.nodes.length,n={id:uid(),type:t,x:30+(i%3)*290,y:20+Math.floor(i/3)*190};
+    if(t==='cond')n.f={field:'',op:'=',val:''};
+    if(t==='action'){n.thenA={t:'none',target:'',val:''};n.elseA={t:'none',target:'',val:''}}
+    L.nodes.push(n);persist();draw();
+  };
+  const bar=h('div',{class:'row'},
+    [['cond','+ Wenn (Bedingung)'],['and','+ UND'],['or','+ ODER'],['not','+ NICHT'],['action','+ Dann / Sonst']].map(([t,n])=>h('button',{class:'btn s',onclick:()=>addNode(t)},n)));
+  draw();
+  return h('div',{},
+    h('p',{class:'mut'},'So geht\'s: „Wenn“-Block anlegen, dann „Dann / Sonst“-Block. Den Kreis rechts am Wenn-Block antippen, danach den Kreis links am Ziel – schon sind sie verbunden. Eine Linie antippen löscht sie. Blöcke per Kopfzeile verschieben. Mehrere Bedingungen verknüpfst du über UND / ODER.'),
+    bar,wrap);
+}
+
+/* ====================== Einstellungen ====================== */
+function settingsView(){
+  const st=S.settings;
+  const T=(k,lbl,ph,hint)=>h('div',{class:'pf'},h('label',{},lbl),h('input',{value:st[k]||'',placeholder:ph||'',oninput:e=>{st[k]=e.target.value.trim();save()}}),hint?h('div',{class:'mut'},hint):null);
+  const file=h('input',{type:'file',accept:'.json',hidden:true});
+  file.addEventListener('change',async()=>{try{Object.assign(S.settings,JSON.parse(await file.files[0].text()));save();toast('Einstellungen übernommen');render()}catch(e){toast('Datei nicht lesbar')}});
+  return h('main',{},h('h2',{},'Einstellungen'),
+    h('div',{class:'card'},
+      T('device','Gerätename','z. B. Rico Handy'),
+      T('flowUrl','Flow-URL für Berichte (Power Automate)','https://prod-…logic.azure.com/…','Die URL enthält einen geheimen Schlüssel. Sie wird nur auf diesem Gerät gespeichert, nicht in der Datei.'),
+      T('photoUrl','Flow-URL für Fotos (optional)','https://prod-…logic.azure.com/…'),
+      T('lookupUrl','Flow-URL für Abfragen (Vorgänge, Formulare, Listen)','https://prod-…logic.azure.com/…','Damit holt „Vorgang laden“ die Berichte aller Geräte aus SharePoint und sucht nach Straße, Ort oder Zählernummer.'),
+      T('key','Zugangsschlüssel (nur Google-Anbindung, optional)','','Derselbe Wert wie KEY im Apps-Script. Bei Google genügt oben bei „Berichte“ die eine Web-App-Adresse für alles.'),
+      T('defUrl','Adresse der Formular-Datei (optional)','https://…/formulare.json','Beim Start werden neuere Formulare von dort geholt.'),
+      APP_MODE!=='editor'?null:h('label',{class:'ck'},h('input',{type:'checkbox',checked:st.userMode,onchange:e=>{st.userMode=e.target.checked;save();render()}}),'Nutzermodus (Formular-Designer ausblenden)')),
+    h('div',{class:'card'},h('div',{class:'row'},
+      h('button',{class:'btn',onclick:()=>download('baukasten-einstellungen.json',JSON.stringify(st,null,1),'application/json')},'Einstellungen exportieren'),
+      h('button',{class:'btn',onclick:()=>file.click()},'Einstellungen importieren'),file,
+      h('button',{class:'btn',onclick:()=>syncAll(false)},'Jetzt senden')),
+      h('p',{class:'mut'},'Exportierte Einstellungen enthalten die geheimen Flow-URLs – nur privat weitergeben.')),
+    h('div',{class:'card'},h('b',{},'Daten vom Server'),
+      h('div',{class:'row',style:{marginTop:'8px'}},h('button',{class:'btn',onclick:()=>pullForms(false)},'Formulare aktualisieren'),h('button',{class:'btn',onclick:async()=>{await pullAllLists(false);render()}},'Listen aktualisieren')),
+      h('div',{class:'mut',style:{marginTop:'6px'}},listNames().length?listNames().map(n=>n+': '+(DATA[n]?DATA[n].rows.length+' Einträge, '+fmtD(DATA[n].t):'noch nicht geladen')).join(' · '):'Die Formulare nutzen keine Listen.')),
+    h('div',{class:'card'},h('b',{},'Hinweise'),h('ul',{class:'mut'},
+      h('li',{},'Barcode-Erkennung nutzt die Browser-Funktion BarcodeDetector (Chrome/Edge auf Android). Ohne sie lädt die App einmalig eine Bibliothek aus dem Netz.'),
+      h('li',{},'Adresse aus Standort kommt von OpenStreetMap (Nominatim) und braucht Netz. Offline werden nur die Koordinaten gespeichert, die Adresse wird nachgeholt.'))));
+}
+
+/* ====================== Start ====================== */
+(function boot(){
+  const m=location.hash.match(/#def=(.+)$/);
+  if(m){try{const n=importForms(JSON.parse(decodeURIComponent(escape(atob(m[1])))));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(n+' Formular(e) übernommen'),300);V={n:'forms'}}catch(e){}}
+  rueckHandler();
+  if(!S.profile.vorname&&!S.profile.nachname&&V.n==='home')V={n:'profile'};
+  render();
+  loadDefUrl(true);pullForms(true);pullAllLists(true);
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setTimeout(()=>syncAll(true),1500);
+})();
+</script>
+</body>
+</html>
