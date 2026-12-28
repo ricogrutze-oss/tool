@@ -468,7 +468,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.2</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.3</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -962,7 +962,7 @@ function buildPrintReport(){
         <div><span class="pr-pill ${f0.typ==='dienst'?'d':'p'}">${f0.typ==='dienst'?'Dienst':'Privat'}</span></div>
         <div class="km">${num(km(g))} km</div></div>`;
     }).join('');
-    html+=`<div class="pr-card"><div class="pr-mh"><div><div class="n">${esc(lbl)}${lockedMonths.includes(key)?'<span class="pr-lock">abgeschlossen</span>':''}</div><div class="s">Kilometerstand ${num(m0)} → ${num(m1)} km</div></div>
+    html+=`<div class="pr-card"><div class="pr-mh"><div><div class="n">${esc(lbl)}</div><div class="s">Kilometerstand ${num(m0)} → ${num(m1)} km</div></div>
       <div class="t">Dienst <b>${num(md)} km</b> · Privat <b>${num(mp)} km</b><br>Gesamt <b>${num(md+mp)} km</b></div></div>${rows}</div>`;
   });
   const nMan=fs.filter(f=>f.manuell).length;
