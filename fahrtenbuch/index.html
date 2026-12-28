@@ -357,8 +357,9 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .pr-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:600;text-align:center}
 .pr-pill.d{background:#e6f6ea;color:#1e7d32}.pr-pill.p{background:#fdecee;color:#c62836}
 .pr-sum{background:#fafafa;font-weight:700}
-.pr-sign{display:flex;gap:40px;margin-top:34px;padding:0 6px;break-inside:avoid}
-.pr-sign div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
+.pr-sigimg{position:absolute;left:4px;bottom:100%;max-height:56px;max-width:90%;margin-bottom:2px}
+.pr-sign{display:flex;gap:40px;margin-top:56px;padding:0 6px;break-inside:avoid}
+.pr-sign div{position:relative;flex:1;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
 .pr-src{font-size:9.5px;line-height:1.5;color:#737373;background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:10px 14px;margin-top:4px;break-inside:avoid}
 .pr-src b{color:#262626}
 .pr-lock{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#efefef;color:#737373;font-size:9px;font-weight:600;vertical-align:2px}
@@ -468,7 +469,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.3</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.8.0</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -476,6 +477,13 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     <div class="set-field"><label>Fahrzeug</label><input type="text" id="setFahrzeug" class="set-input" placeholder="Škoda Octavia" oninput="saveSettings()"></div>
     <div class="set-field"><label>Arbeitgeber</label><input type="text" id="setArbeitgeber" class="set-input" placeholder="Firma GmbH" oninput="saveSettings()"></div>
     <div class="set-saved" id="setSaved">✓ Gespeichert</div>
+    <div class="set-field" style="margin-top:14px"><label>Unterschrift Fahrer (wird auf den Bericht gedruckt)</label>
+      <canvas id="sigCanvas" width="600" height="200" style="width:100%;aspect-ratio:3/1;background:#fff;border:1px solid var(--border);border-radius:12px;touch-action:none;display:block"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <button type="button" class="set-input" style="width:auto;padding:8px 16px;cursor:pointer" onclick="sigClear()">Löschen</button>
+        <span id="sigState" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+    </div>
     <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px">Alle Daten werden nur lokal auf diesem Gerät gespeichert.</div>
 
   </div>
@@ -530,7 +538,7 @@ function isLocked(iso){return lockedMonths.includes(monthKey(iso));}
 
 window.onload=()=>{
   document.getElementById('urlaubDate').value=new Date().toISOString().split('T')[0];
-  initSwipe(); loadSettings(); renderAll();
+  initSwipe(); loadSettings(); renderAll(); sigInit();
   const dz=document.getElementById('dropZone');
   dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('drag');});
   dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
@@ -891,6 +899,25 @@ function renderMonthBlocks(fs){
 }
 
 // ── EINSTELLUNGEN ──
+let sigDrawing=false,sigDirty=false;
+function sigInit(){
+  const c=document.getElementById('sigCanvas');if(!c)return;
+  const ctx=c.getContext('2d');ctx.lineWidth=3.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';
+  let saved=null;try{saved=localStorage.getItem('fb_signatur');}catch(e){}
+  const st=document.getElementById('sigState');
+  if(saved){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.width,c.height);im.src=saved;st.textContent='Unterschrift gespeichert';}
+  else st.textContent='Mit dem Finger im Feld unterschreiben';
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);sigDrawing=true;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();});
+  c.addEventListener('pointermove',e=>{if(!sigDrawing)return;e.preventDefault();const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);sigDirty=true;});
+  const end=()=>{if(!sigDrawing)return;sigDrawing=false;try{localStorage.setItem('fb_signatur',c.toDataURL('image/png'));st.textContent='Unterschrift gespeichert ✓';}catch(e){st.textContent='Konnte nicht gespeichert werden';}};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+function sigClear(){
+  const c=document.getElementById('sigCanvas');c.getContext('2d').clearRect(0,0,c.width,c.height);
+  try{localStorage.removeItem('fb_signatur');}catch(e){}
+  document.getElementById('sigState').textContent='Unterschrift gelöscht';
+}
 function loadSettings(){
   document.getElementById('setFahrer').value     =settings.fahrer      ||'';
   document.getElementById('setKennzeichen').value=settings.kennzeichen ||'';
@@ -966,11 +993,12 @@ function buildPrintReport(){
       <div class="t">Dienst <b>${num(md)} km</b> · Privat <b>${num(mp)} km</b><br>Gesamt <b>${num(md+mp)} km</b></div></div>${rows}</div>`;
   });
   const nMan=fs.filter(f=>f.manuell).length;
+  let sig='';try{sig=localStorage.getItem('fb_signatur')||'';}catch(e){}
   html+=`<div class="pr-src"><b>Datenquelle:</b> Dieser Bericht wurde aus den Fahrzeugdaten erstellt (Fahrtenexport MyŠkoda, ${fs.length} Einzelfahrten). Kilometerstand = Tachostand laut Fahrzeug.
     <br><b>Einordnung:</b> Fahrten Mo–Fr mit Start vor 17 Uhr gelten als Dienst; Wochenenden, Urlaubstage und Fahrten ab 17 Uhr als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
     <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.
     <br><b>Prüfwert:</b> ${pruefwert(fs)} (berechnet aus ${fs.length} Fahrten: Datum, Kilometerstände, Kategorie)</div>
-    <div class="pr-sign"><div>Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
+    <div class="pr-sign"><div>${sig?`<img class="pr-sigimg" src="${sig}" alt="">`:''}Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
   el.innerHTML=html;
 }
 window.addEventListener('beforeprint',()=>{try{buildPrintReport();}catch(e){}});
