@@ -468,7 +468,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.1</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.2</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -913,6 +913,15 @@ function updatePrintHeader(){
   document.getElementById('printDate').textContent   =new Date().toLocaleDateString('de-AT');
 }
 
+function pruefwert(fs){
+  const str=fs.map(f=>[f.datum,f.kmStart,f.kmEnd,f.km,f.typ].join('|')).join(';');
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  const hex=n=>(n>>>0).toString(16).toUpperCase().padStart(8,'0');
+  const a=hex(h1)+hex(h2);return a.slice(0,4)+'-'+a.slice(4,8)+'-'+a.slice(8,12);
+}
 function buildPrintReport(){
   if(!currentPeriod)buildPeriods();
   const el=document.getElementById('printReport');
@@ -959,7 +968,8 @@ function buildPrintReport(){
   const nMan=fs.filter(f=>f.manuell).length;
   html+=`<div class="pr-src"><b>Datenquelle:</b> Dieser Bericht wurde aus den Fahrzeugdaten erstellt (Fahrtenexport MyŠkoda, ${fs.length} Einzelfahrten). Kilometerstand = Tachostand laut Fahrzeug.
     <br><b>Einordnung:</b> Fahrten Mo–Fr mit Start vor 17 Uhr gelten als Dienst; Wochenenden, Urlaubstage und Fahrten ab 17 Uhr als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
-    <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.</div>
+    <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.
+    <br><b>Prüfwert:</b> ${pruefwert(fs)} (berechnet aus ${fs.length} Fahrten: Datum, Kilometerstände, Kategorie)</div>
     <div class="pr-sign"><div>Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
   el.innerHTML=html;
 }
