@@ -323,6 +323,44 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .igNote{font-size:13px;padding:9px 11px;border-radius:12px;background:var(--tb-acc-bg);color:var(--tb-text);margin:8px 0}
 .igMut{color:var(--tb-dim);font-size:13px}
 </style>
+<style id="print-report">
+#printReport{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important;color:#111!important;font-size:11px}
+  .page.print-target>*:not(#printReport){display:none!important}
+  #printReport{display:block!important;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#262626}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pr-card{border:1px solid #dbdbdb;border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
+.pr-top{padding:16px 18px 14px}
+.pr-title{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.pr-sub{font-size:12px;color:#737373;margin-top:2px}
+.pr-info{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:12px;font-size:11px;color:#737373}
+.pr-info b{color:#262626;font-weight:600}
+.pr-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 18px 16px}
+.pr-tile{background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:9px 10px}
+.pr-tile i{display:block;font-style:normal;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#737373}
+.pr-tile b{display:block;font-size:15px;margin-top:3px;font-weight:700}
+.pr-tile.d b{color:#1e9e3e}.pr-tile.p b{color:#ed4956}
+.pr-mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 18px;background:#fafafa;border-bottom:1px solid #efefef;break-inside:avoid}
+.pr-mh .n{font-size:14px;font-weight:700}
+.pr-mh .s{font-size:10.5px;color:#737373;margin-top:2px}
+.pr-mh .t{font-size:11px;color:#737373;text-align:right;white-space:nowrap}
+.pr-mh .t b{color:#262626}
+.pr-row{display:grid;grid-template-columns:1.25fr 1.6fr 74px 64px;align-items:center;gap:8px;padding:7px 18px;border-bottom:1px solid #f1f1f1;font-size:11px;break-inside:avoid}
+.pr-row:last-child{border-bottom:none}
+.pr-row .dt b{font-weight:600}
+.pr-row .dt small{color:#8e8e8e;margin-left:4px}
+.pr-row .st{color:#737373;font-variant-numeric:tabular-nums}
+.pr-row .km{text-align:right;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.pr-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:600;text-align:center}
+.pr-pill.d{background:#e6f6ea;color:#1e7d32}.pr-pill.p{background:#fdecee;color:#c62836}
+.pr-sum{background:#fafafa;font-weight:700}
+.pr-sign{display:flex;gap:40px;margin-top:34px;padding:0 6px;break-inside:avoid}
+.pr-sign div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
+.pr-note{font-size:9.5px;color:#8e8e8e;margin:6px 4px 0}
+</style>
 </head>
 <body>
 <header class="igHd header">
@@ -376,6 +414,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 </div>
 
 <div class="page print-target" id="page3">
+  <div id="printReport"></div>
   <div class="print-header">
     <h1>Fahrtenbuch</h1>
     <div class="print-header-grid">
@@ -427,7 +466,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.6.0</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.0</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -872,9 +911,57 @@ function updatePrintHeader(){
   document.getElementById('printDate').textContent   =new Date().toLocaleDateString('de-AT');
 }
 
+function buildPrintReport(){
+  if(!currentPeriod)buildPeriods();
+  const el=document.getElementById('printReport');
+  const fs=getFahrtenForPeriod().slice().sort((a,b)=>new Date(a.datum)-new Date(b.datum));
+  const p=currentPeriod;
+  const zeitraum=p.startsWith('y_')?'Jahr '+p.slice(2):(()=>{const q=p.split('_');return new Date(q[1]+'-'+q[2]+'-01').toLocaleDateString('de-DE',{month:'long',year:'numeric'});})();
+  const num=n=>Number(n).toLocaleString('de-DE');
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const km=(a,t)=>a.filter(f=>!t||f.typ===t).reduce((s,f)=>s+f.km,0);
+  const stand=a=>[Math.min(...a.map(f=>f.kmStart)),Math.max(...a.map(f=>f.kmEnd))];
+  const info=`<div class="pr-info">
+    <div>Fahrer: <b>${esc(settings.fahrer||'–')}</b></div><div>Kennzeichen: <b>${esc(settings.kennzeichen||'–')}</b></div>
+    <div>Fahrzeug: <b>${esc(settings.fahrzeug||'–')}</b></div><div>Arbeitgeber: <b>${esc(settings.arbeitgeber||'–')}</b></div>
+    <div>Zeitraum: <b>${esc(zeitraum)}</b></div><div>Erstellt: <b>${new Date().toLocaleDateString('de-DE')}</b></div></div>`;
+  if(!fs.length){el.innerHTML=`<div class="pr-card"><div class="pr-top"><div class="pr-title">Fahrtenbuch</div><div class="pr-sub">Keine Fahrten im Zeitraum</div>${info}</div></div>`;return;}
+  const dK=km(fs,'dienst'),pK=km(fs,'privat'),gK=dK+pK,[s0,s1]=stand(fs);
+  const pct=gK?Math.round(dK/gK*100):0;
+  let html=`<div class="pr-card"><div class="pr-top"><div class="pr-title">Fahrtenbuch</div><div class="pr-sub">${esc(zeitraum)}</div>${info}</div>
+    <div class="pr-tiles">
+      <div class="pr-tile"><i>Stand Anfang</i><b>${num(s0)} km</b></div>
+      <div class="pr-tile"><i>Stand Ende</i><b>${num(s1)} km</b></div>
+      <div class="pr-tile d"><i>Dienst</i><b>${num(dK)} km</b></div>
+      <div class="pr-tile p"><i>Privat</i><b>${num(pK)} km</b></div>
+      <div class="pr-tile"><i>Gesamt</i><b>${num(gK)} km</b></div>
+    </div></div>`;
+  const byM={};fs.forEach(f=>{(byM[monthKey(f.datum)]=byM[monthKey(f.datum)]||[]).push(f);});
+  Object.keys(byM).sort().forEach(key=>{
+    const mf=byM[key];
+    const lbl=new Date(key+'-01').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+    const [m0,m1]=stand(mf),md=km(mf,'dienst'),mp=km(mf,'privat');
+    const groups={};
+    mf.forEach(f=>{const k=f.datum.substring(0,10)+'_'+f.typ;(groups[k]=groups[k]||[]).push(f);});
+    const rows=Object.keys(groups).sort().map(k=>{
+      const g=groups[k],f0=g[0],[a,b]=stand(g);
+      const d=new Date(f0.datum);
+      return `<div class="pr-row"><div class="dt"><b>${WT[d.getDay()]} ${fmtDatum(f0.datum)}</b>${g.length>1?`<small>${g.length} Fahrten</small>`:''}</div>
+        <div class="st">Stand ${num(a)} → ${num(b)} km</div>
+        <div><span class="pr-pill ${f0.typ==='dienst'?'d':'p'}">${f0.typ==='dienst'?'Dienst':'Privat'}</span></div>
+        <div class="km">${num(km(g))} km</div></div>`;
+    }).join('');
+    html+=`<div class="pr-card"><div class="pr-mh"><div><div class="n">${esc(lbl)}</div><div class="s">Kilometerstand ${num(m0)} → ${num(m1)} km</div></div>
+      <div class="t">Dienst <b>${num(md)} km</b> · Privat <b>${num(mp)} km</b><br>Gesamt <b>${num(md+mp)} km</b></div></div>${rows}</div>`;
+  });
+  html+=`<div class="pr-note">Kilometerstand = Tachostand laut Fahrzeug. Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.</div>
+    <div class="pr-sign"><div>Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
+  el.innerHTML=html;
+}
+window.addEventListener('beforeprint',()=>{try{buildPrintReport();}catch(e){}});
 function doPrint(){
   updatePrintHeader();
-  buildPrintGroups();
+  buildPrintReport();
   window.print();
 }
 
