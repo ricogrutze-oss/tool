@@ -359,7 +359,9 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .pr-sum{background:#fafafa;font-weight:700}
 .pr-sign{display:flex;gap:40px;margin-top:34px;padding:0 6px;break-inside:avoid}
 .pr-sign div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
-.pr-note{font-size:9.5px;color:#8e8e8e;margin:6px 4px 0}
+.pr-src{font-size:9.5px;line-height:1.5;color:#737373;background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:10px 14px;margin-top:4px;break-inside:avoid}
+.pr-src b{color:#262626}
+.pr-lock{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#efefef;color:#737373;font-size:9px;font-weight:600;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -466,7 +468,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.0</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.7.1</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -951,10 +953,13 @@ function buildPrintReport(){
         <div><span class="pr-pill ${f0.typ==='dienst'?'d':'p'}">${f0.typ==='dienst'?'Dienst':'Privat'}</span></div>
         <div class="km">${num(km(g))} km</div></div>`;
     }).join('');
-    html+=`<div class="pr-card"><div class="pr-mh"><div><div class="n">${esc(lbl)}</div><div class="s">Kilometerstand ${num(m0)} → ${num(m1)} km</div></div>
+    html+=`<div class="pr-card"><div class="pr-mh"><div><div class="n">${esc(lbl)}${lockedMonths.includes(key)?'<span class="pr-lock">abgeschlossen</span>':''}</div><div class="s">Kilometerstand ${num(m0)} → ${num(m1)} km</div></div>
       <div class="t">Dienst <b>${num(md)} km</b> · Privat <b>${num(mp)} km</b><br>Gesamt <b>${num(md+mp)} km</b></div></div>${rows}</div>`;
   });
-  html+=`<div class="pr-note">Kilometerstand = Tachostand laut Fahrzeug. Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.</div>
+  const nMan=fs.filter(f=>f.manuell).length;
+  html+=`<div class="pr-src"><b>Datenquelle:</b> Dieser Bericht wurde aus den Fahrzeugdaten erstellt (Fahrtenexport MyŠkoda, ${fs.length} Einzelfahrten). Kilometerstand = Tachostand laut Fahrzeug.
+    <br><b>Einordnung:</b> Fahrten Mo–Fr mit Start vor 17 Uhr gelten als Dienst; Wochenenden, Urlaubstage und Fahrten ab 17 Uhr als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
+    <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.</div>
     <div class="pr-sign"><div>Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
   el.innerHTML=html;
 }
