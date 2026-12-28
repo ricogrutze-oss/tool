@@ -357,9 +357,11 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .pr-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:600;text-align:center}
 .pr-pill.d{background:#e6f6ea;color:#1e7d32}.pr-pill.p{background:#fdecee;color:#c62836}
 .pr-sum{background:#fafafa;font-weight:700}
-.pr-sigimg{position:absolute;left:4px;bottom:100%;max-height:56px;max-width:90%;margin-bottom:2px}
+.pr-sigtop{position:absolute;left:4px;bottom:100%;display:flex;align-items:flex-end;gap:22px;margin-bottom:2px}
+.pr-date{font-size:12px;font-weight:600;color:#262626;padding-bottom:4px}
+.pr-sigimg{max-height:56px;max-width:220px}
 .pr-sign{display:flex;gap:40px;margin-top:56px;padding:0 6px;break-inside:avoid}
-.pr-sign div{position:relative;flex:1;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
+.pr-sign div{position:relative;flex:0 0 60%;border-top:1px solid #333;padding-top:6px;font-size:10px;color:#737373}
 .pr-src{font-size:9.5px;line-height:1.5;color:#737373;background:#fafafa;border:1px solid #efefef;border-radius:12px;padding:10px 14px;margin-top:4px;break-inside:avoid}
 .pr-src b{color:#262626}
 .pr-lock{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#efefef;color:#737373;font-size:9px;font-weight:600;vertical-align:2px}
@@ -469,7 +471,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.8.0</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.8.1</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -998,7 +1000,7 @@ function buildPrintReport(){
     <br><b>Einordnung:</b> Fahrten Mo–Fr mit Start vor 17 Uhr gelten als Dienst; Wochenenden, Urlaubstage und Fahrten ab 17 Uhr als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
     <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.
     <br><b>Prüfwert:</b> ${pruefwert(fs)} (berechnet aus ${fs.length} Fahrten: Datum, Kilometerstände, Kategorie)</div>
-    <div class="pr-sign"><div>${sig?`<img class="pr-sigimg" src="${sig}" alt="">`:''}Datum, Unterschrift Fahrer</div><div>Datum, Unterschrift Arbeitgeber</div></div>`;
+    <div class="pr-sign"><div><span class="pr-sigtop"><span class="pr-date">${new Date().toLocaleDateString('de-DE')}</span>${sig?`<img class="pr-sigimg" src="${sig}" alt="">`:''}</span>Datum, Unterschrift Fahrer</div></div>`;
   el.innerHTML=html;
 }
 window.addEventListener('beforeprint',()=>{try{buildPrintReport();}catch(e){}});
