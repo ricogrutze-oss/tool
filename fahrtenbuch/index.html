@@ -471,7 +471,7 @@ body.hasTabbar{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 
 <div class="page" id="page5">
   <div class="pad">
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.8.1</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--dienst);letter-spacing:2px;margin-bottom:4px">Version 1.8.2</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Škoda Fahrtenbuch · ricogrutze-oss.github.io</div>
     <div class="info-box green">👤 Fahrerdaten erscheinen auf dem Druckbericht</div>
     <div class="set-field"><label>Fahrer / Name</label><input type="text" id="setFahrer" class="set-input" placeholder="Max Mustermann" oninput="saveSettings()"></div>
@@ -997,7 +997,7 @@ function buildPrintReport(){
   const nMan=fs.filter(f=>f.manuell).length;
   let sig='';try{sig=localStorage.getItem('fb_signatur')||'';}catch(e){}
   html+=`<div class="pr-src"><b>Datenquelle:</b> Dieser Bericht wurde aus den Fahrzeugdaten erstellt (Fahrtenexport MyŠkoda, ${fs.length} Einzelfahrten). Kilometerstand = Tachostand laut Fahrzeug.
-    <br><b>Einordnung:</b> Fahrten Mo–Fr mit Start vor 17 Uhr gelten als Dienst; Wochenenden, Urlaubstage und Fahrten ab 17 Uhr als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
+    <br><b>Einordnung:</b> Dienst- und Privatfahrten sind nach Wochentag und Uhrzeit getrennt; Wochenenden und Urlaubstage gelten als Privat${nMan>0?`; ${nMan} Fahrt${nMan>1?'en':''} manuell zugeordnet`:''}.
     <br><b>Darstellung:</b> Mehrere Fahrten eines Tages mit gleicher Kategorie sind zusammengefasst (Stand vom ersten Start bis zum letzten Ziel); die Kilometer sind die Summe der Einzelfahrten.
     <br><b>Prüfwert:</b> ${pruefwert(fs)} (berechnet aus ${fs.length} Fahrten: Datum, Kilometerstände, Kategorie)</div>
     <div class="pr-sign"><div><span class="pr-sigtop"><span class="pr-date">${new Date().toLocaleDateString('de-DE')}</span>${sig?`<img class="pr-sigimg" src="${sig}" alt="">`:''}</span>Datum, Unterschrift Fahrer</div></div>`;
